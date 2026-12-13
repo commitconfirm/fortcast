@@ -2,7 +2,7 @@
 /**
  * Stage 4: Last.fm by artist name (with autocorrect): resolved name, listeners, similar artists (250), tags.
  * Overrides can change the name asked for (`lastfmName`) or skip Last.fm for an artist (`lastfmName: null`).
- * At most 4 requests per second. Answers are cached in .cache/lastfm, so a rerun is free.
+ * At most 4 requests per second. Answers are cached under paths.cache('lastfm') (~/.cache/spotifort/lastfm, or $SPOTIFORT_CACHE_DIR/lastfm), so a rerun is free.
  * Needs LASTFM_API_KEY in .env.local; the key is never written to the cache, logs or errors.
  *
  * Usage: node scripts/lineup-lastfm.js [--refresh]   (--refresh: ignore cached answers)
