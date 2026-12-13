@@ -21,6 +21,9 @@ export const LIBRARY_LABELS = { spotify: 'Spotify library', youtube: 'YouTube Mu
  * more than RELATIVE_STRONG results in the strong band, the bands are assigned by rank instead.
  */
 export const LARGE_POOL = 100;
+
+/** What "unconfirmed" means: shown above the Playing Treefort list and in the badge's pop-up. */
+export const UNCONFIRMED_NOTE = '“unconfirmed” means we matched by name, or our link to the festival act is not verified. Check before you go.';
 export const RELATIVE_STRONG = 10;
 export const RELATIVE_GOOD = 10;
 
