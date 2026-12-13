@@ -22,8 +22,9 @@
 // After a fatal error no new artist starts and no progress is reported, but requests already in flight (up to
 // `concurrency` - 1 others) finish their retries: createApi cannot cancel them.
 //
-// Known limits. The releases request (`include_groups=album,single&limit=10`) returns albums before singles, so for
-// an artist with 10 or more albums a newer single is not seen. Two artists that both use the releases route and
+// Known limits. The releases request (`include_groups=album,single&limit=10`) returns albums before singles; when it
+// comes back with 10 items and none is a single, one more request asks for the singles alone and the two lists are
+// merged by date (that request is best effort: any failure keeps the albums alone). Two artists that both use the releases route and
 // share a release track can end one track short: the second is not topped up, because that would cost more requests.
 // A failure while adding tracks is not thrown: the playlist exists, so the result says how far it got.
 //
@@ -37,6 +38,8 @@ import {
 } from '../core/playlist.js';
 import { log } from '../log.js';
 
+/** The most releases one `GET /artists/{id}/albums` returns (11 is a 400). */
+const RELEASES_PAGE = 10;
 const PLAYLIST_URL = 'https://open.spotify.com/playlist/';
 
 /** Search is stopped for everyone after this many search failures (a 5xx answer or an unreadable 200) in a row. */
@@ -100,6 +103,22 @@ function exhaustReleases(shared, state, reason) {
 }
 
 /**
+ * Spotify lists an artist's releases grouped by type (albums, then singles) and a page holds at most 10, so a page
+ * that is all albums may hide newer singles. Only then, ask for the singles on their own and merge. The extra
+ * request is best effort: any failure (including a 400 for `include_groups`) keeps the albums alone, silently.
+ */
+async function withNewerSingles(api, id, items) {
+  const list = Array.isArray(items) ? items : [];
+  if (list.length < RELEASES_PAGE || list.some((a) => a?.album_type === 'single')) return list;
+  try {
+    const singles = await api.get(`artists/${id}/albums?include_groups=single&limit=${RELEASES_PAGE}`);
+    return Array.isArray(singles?.items) ? [...list, ...singles.items] : list;
+  } catch {
+    return list;
+  }
+}
+
+/**
  * The artist's newest-releases route. Adds the tracks of the newest releases to `state.releaseItems` and stops once
  * `picks` plus the tracks in them that are not in `exclude` make a full set. Mutates `state`.
  * @param {{ picks: object[], exclude: Set<string>|null, onAnswer?: (() => void)|null }} opts
@@ -120,7 +139,8 @@ async function releasesRoute(api, artist, shared, stats, state, { picks, exclude
       state.failed = true;
       continue;
     }
-    for (const release of newestReleases(albums.data?.items, MAX_RELEASES)) {
+    const items = await withNewerSingles(api, id, albums.data?.items);
+    for (const release of newestReleases(items, MAX_RELEASES)) {
       if (enough(artist, state, picks, exclude)) return;
       if (shared.fatal) return;
       if (shared.releasesExhausted) { state.incomplete = true; return; }

@@ -60,7 +60,7 @@ function fakeSpotify({ search, albums, albumTracks, override } = {}) {
         return wrap(v, (items) => ({ tracks: { items } }));
       }
       let m = /^\/v1\/artists\/([A-Za-z0-9]+)\/albums$/.exec(u.pathname);
-      if (m) return wrap(albums ? albums(m[1]) : [], (items) => ({ items }));
+      if (m) return wrap(albums ? albums(m[1], u.searchParams.get('include_groups')) : [], (items) => ({ items }));
       m = /^\/v1\/albums\/([A-Za-z0-9]+)\/tracks$/.exec(u.pathname);
       if (m) return wrap(albumTracks ? albumTracks(m[1]) : [], (items) => ({ items }));
       return json({}, 404);
@@ -248,6 +248,65 @@ describe('createPlaylist: newest releases route', () => {
     expect(f.albumReqs()[0].params.get('limit')).toBe('10');
     expect(f.trackReqs().map((c) => c.path)).toEqual(['/v1/albums/SNEW/tracks', '/v1/albums/ALOLD/tracks']);
     expect(f.trackReqs()[0].params.get('limit')).toBe('50');
+  });
+
+  describe('newer singles behind a full page of albums', () => {
+    const album = (i) => ({ id: `AL${i}`, name: `A${i}`, album_type: 'album', release_date: `20${10 + i}-01-01` });
+    const tenAlbums = Array.from({ length: 10 }, (_, i) => album(i));
+    const single = { id: 'SNEW', name: 'New single', album_type: 'single', release_date: '2026-03-03' };
+
+    it('asks for singles separately only when the page is full of albums', async () => {
+      const f = fakeSpotify({ ...noSearch, albums: (id, groups) => (groups === 'single' ? [single] : tenAlbums) });
+      await lookupTracks(f.api, mkPlan(1));
+      expect(f.albumReqs().map((c) => c.params.get('include_groups'))).toEqual(['album,single', 'single']);
+      expect(f.albumReqs()[1].params.get('limit')).toBe('10');
+      expect(f.trackReqs()[0].path).toBe('/v1/albums/SNEW/tracks');
+    });
+
+    it('makes no extra request under 10 items, or when a single is already in the page', async () => {
+      const nine = tenAlbums.slice(0, 9);
+      const f = fakeSpotify({ ...noSearch, albums: () => nine });
+      await lookupTracks(f.api, mkPlan(1));
+      expect(f.albumReqs()).toHaveLength(1);
+      const g = fakeSpotify({ ...noSearch, albums: () => [...tenAlbums.slice(0, 9), single] });
+      await lookupTracks(g.api, mkPlan(1));
+      expect(g.albumReqs()).toHaveLength(1);
+    });
+
+    it('falls back to the albums alone when the singles request fails', async () => {
+      const f = fakeSpotify({
+        ...noSearch,
+        albums: () => tenAlbums,
+        override: (r) => (r.params.get('include_groups') === 'single' ? json({ error: { status: 400 } }, 400) : undefined),
+      });
+      const res = await lookupTracks(f.api, mkPlan(1));
+      expect(f.albumReqs()).toHaveLength(2);
+      expect(f.trackReqs()[0].path).toBe('/v1/albums/AL9/tracks');
+      expect(res.artists[0].failed).toBe(false);
+    });
+
+    it('falls back when the singles request is unreadable or its network fails', async () => {
+      const f = fakeSpotify({
+        ...noSearch,
+        albums: () => tenAlbums,
+        override: (r) => { if (r.params.get('include_groups') === 'single') throw new TypeError('offline'); },
+      });
+      const res = await lookupTracks(f.api, mkPlan(1));
+      expect(f.trackReqs()[0].path).toBe('/v1/albums/AL9/tracks');
+      expect(res.artists[0].failed).toBe(false);
+    });
+
+    it('orders merged releases by date across precisions', async () => {
+      const albums10 = [{ ...album(0), release_date: '2025' }, ...tenAlbums.slice(1)];
+      const singles = [
+        { id: 'S1', album_type: 'single', release_date: '2025-06' },
+        { id: 'S2', album_type: 'single', release_date: '2025-01-15' },
+        { id: 'S3', album_type: 'single', release_date: '2024' },
+      ];
+      const f = fakeSpotify({ ...noSearch, albums: (id, groups) => (groups === 'single' ? singles : albums10) });
+      await lookupTracks(f.api, mkPlan(1));
+      expect(f.trackReqs().map((c) => c.path)).toEqual(['/v1/albums/S1/tracks', '/v1/albums/S2/tracks', '/v1/albums/AL0/tracks']);
+    });
   });
 
   it('reads at most MAX_RELEASES releases per id', async () => {
