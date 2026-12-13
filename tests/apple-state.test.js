@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { addBatch, addTyped, emptyPool } from '../src/core/pool.js';
 import {
-  APPLE_READY_NOTE, APPLE_REFRESH_NOTE, APPLE_UNAVAILABLE_NOTE, appleFailure, appleImportSummary, appleProgressText, libraryCount, poolChips,
+  APPLE_NOT_AVAILABLE, APPLE_READY_NOTE, APPLE_REFRESH_NOTE, APPLE_UNAVAILABLE_NOTE, appleFailure, appleStartBlock, appleImportSummary, appleProgressText, libraryCount, poolChips,
 } from '../src/app/state.js';
 
 describe('Apple Music chip', () => {
@@ -15,6 +15,18 @@ describe('Apple Music chip', () => {
       { sourceId: 'youtube', label: 'YouTube Music', count: 1, text: 'YouTube Music · 1 artist' },
     ]);
     expect(libraryCount(pool, 'apple')).toBe(2);
+  });
+});
+
+describe('appleStartBlock', () => {
+  it('says why Continue or Sign in must not start: the token has run out, a playlist, or an import', () => {
+    expect(appleStartBlock({ available: true, playlistBusy: false, importing: false })).toBe('');
+    expect(appleStartBlock({ available: false, playlistBusy: false, importing: false })).toBe(APPLE_NOT_AVAILABLE);
+    expect(appleStartBlock({ available: false, playlistBusy: true, importing: true })).toBe(APPLE_NOT_AVAILABLE);
+    expect(appleStartBlock({ available: true, playlistBusy: true, importing: false })).toMatch(/playlist is being made/);
+    expect(appleStartBlock({ available: true, playlistBusy: false, importing: true })).toMatch(/library is being read/);
+    expect(APPLE_NOT_AVAILABLE).toBe('The Apple Music import is not available right now.');
+    expect(APPLE_UNAVAILABLE_NOTE.startsWith(APPLE_NOT_AVAILABLE)).toBe(true);
   });
 });
 

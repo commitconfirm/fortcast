@@ -644,7 +644,21 @@ export const APPLE_SOURCE = 'apple';
 export const APPLE_LOADING_NOTE = 'Loading Apple’s sign-in…';
 export const APPLE_READY_NOTE = 'Apple’s sign-in is ready. Press “Sign in to Apple Music” to open it in a pop-up window.';
 export const APPLE_REFRESH_NOTE = 'Spotifort signs out of Apple Music after each import, so sign in again to refresh your artists.';
-export const APPLE_UNAVAILABLE_NOTE = 'The Apple Music import is not available right now, so your Apple Music artists cannot be refreshed. They stay in your artists until you remove them.';
+export const APPLE_NOT_AVAILABLE = 'The Apple Music import is not available right now.';
+export const APPLE_UNAVAILABLE_NOTE = `${APPLE_NOT_AVAILABLE} Your Apple Music artists cannot be refreshed, and they stay in your artists until you remove them.`;
+
+/**
+ * Why Continue or "Sign in to Apple Music" must not start now, or ''. Checked on every click, not only at page load:
+ * the developer token can run out while the page is open.
+ * @param {{ available: boolean, playlistBusy: boolean, importing: boolean }} p available: appleMusicSource.isAvailable() now
+ * @returns {string}
+ */
+export function appleStartBlock({ available, playlistBusy, importing }) {
+  if (!available) return APPLE_NOT_AVAILABLE;
+  if (playlistBusy) return 'A playlist is being made. Wait for it to finish, then connect.';
+  if (importing) return 'Your library is being read. Wait for it to finish, then connect.';
+  return '';
+}
 
 /**
  * The progress line while the Apple Music library is read.

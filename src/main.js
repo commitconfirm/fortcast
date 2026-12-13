@@ -29,7 +29,7 @@ import {
   sharePicks, shareUrl, sharedFromHash, suggestions, useRelativeBands, validExamples,
   NO_DATA_ACTION_LABEL, noDataText, loginIsDead, playlistFailure, playlistIntro, playlistOutcome, playlistProgressText,
   expireYouTube, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_RELOGIN_NOTE, youtubeRevokeNote,
-  APPLE_LOADING_NOTE, APPLE_READY_NOTE, APPLE_REFRESH_NOTE, APPLE_UNAVAILABLE_NOTE, appleFailure, appleImportSummary, appleProgressText,
+  APPLE_LOADING_NOTE, APPLE_READY_NOTE, APPLE_REFRESH_NOTE, APPLE_UNAVAILABLE_NOTE, appleFailure, appleImportSummary, appleProgressText, appleStartBlock,
 } from './app/state.js';
 import { clearAuth, completeAuth, cryptoAvailable, getAccessToken, hasScopes, startAuth, CryptoNotSupportedError, PLAYLIST_SCOPE } from './auth.js';
 import { createApi, spotifySource, SOURCE_ID as SPOTIFY } from './sources/spotify.js';
@@ -683,9 +683,9 @@ function showAppleError(message) {
   el.appleStatus.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 }
 
-/** Why nothing may start now, or ''. */
+/** Why nothing may start now, or ''. The token's expiry is checked again here: it can run out while the page is open. */
 const appleBusyText = () =>
-  app.playlistBusy ? 'A playlist is being made. Wait for it to finish, then connect.' : app.importing ? 'Your library is being read. Wait for it to finish, then connect.' : '';
+  appleStartBlock({ available: appleMusicSource.isAvailable(), playlistBusy: app.playlistBusy, importing: app.importing });
 
 /** Continue: load and configure MusicKit, then offer the sign-in button (the pop-up needs a click of its own). */
 async function onAppleContinue() {
