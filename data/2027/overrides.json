@@ -1,7 +1,55 @@
 {
+  "Ann Tique": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Agua de Annique). Kept as not on Spotify."
+  },
+  "Ashley Rose Band": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Ashley Ryan). Kept as not on Spotify."
+  },
+  "Brother Fantastic": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Fantastic Cat). Kept as not on Spotify."
+  },
+  "Eunoian": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Eunoia). Kept as not on Spotify."
+  },
   "Fatal Femmes": {
     "spotifyIds": [],
     "note": "Owner decision 2026-11-13: kept as not on Spotify."
+  },
+  "Floor Guy": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Silvita la Flor Guarandeñitha). Kept as not on Spotify."
+  },
+  "GZA": {
+    "lastfmName": "GZA/Genius",
+    "note": "2026-12-13: Last.fm keeps GZA under \"GZA/Genius\" (same artist)."
+  },
+  "Grin Pulled Tight": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Gravity Grin). Kept as not on Spotify."
+  },
+  "Intoxicait": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Intoxicated). Kept as not on Spotify."
+  },
+  "Izze Azalea": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Iggy Azalea). Kept as not on Spotify."
+  },
+  "Jett Setter": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (JETSET'ER). Kept as not on Spotify."
+  },
+  "Joshua Emara": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Joshua Baraka). Kept as not on Spotify."
+  },
+  "Mr Grant Olsen": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Amy Grant). Kept as not on Spotify."
   },
   "PLAYDEAD": {
     "spotifyIds": ["6rZf3CPChuam4RdRiT0lR9"],
@@ -9,9 +57,29 @@
     "unverified": true,
     "note": "Owner decision 2026-11-13: exact-name Spotify artist accepted; unconfirmed, could be a different act with the same name. Last.fm autocorrects to Play Dead, a UK goth band; the \"Playdead\" page has no similar artists or tags, so no Last.fm data is used."
   },
+  "Pace Jackson": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (The Jackson 5). Kept as not on Spotify."
+  },
+  "Paul Arbor and The Stumps": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Paul & Paula). Kept as not on Spotify."
+  },
+  "Paxxwavez": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (aurorawave). Kept as not on Spotify."
+  },
+  "Raccoon Roots": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Raccoon Brothers). Kept as not on Spotify."
+  },
   "Ratboys": {
     "lastfmName": "Ratboy",
     "note": "Last.fm redirects \"Ratboys\" to its misspelling \"Ratboy\", which holds the real band's similar artists and tags (same bio, Chicago indie rock). The \"Ratboys\" page itself has no data. Listener count on the Ratboy page understates the band."
+  },
+  "SID3S": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Sid Sriram). Kept as not on Spotify."
   },
   "SOOT": {
     "spotifyIds": ["0U98BlSqzrAWjctKQwVccL"],
@@ -22,8 +90,28 @@
     "spotifyIds": [],
     "note": "Owner decision 2026-11-13: kept as not on Spotify."
   },
+  "Sergio León": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Sérgio Mendes). Kept as not on Spotify."
+  },
+  "Sheep Bridge Jumpers": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (The Sheepdogs). Kept as not on Spotify."
+  },
   "Sunbloc": {
     "lastfmName": null,
     "note": "Last.fm autocorrects to Sunblock, a trance act. The real \"Sunbloc\" page (Albany NY, alt/punk) has no similar artists or tags. Use no Last.fm data."
+  },
+  "The Only Living Boys": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Wills Van Doorn). Kept as not on Spotify."
+  },
+  "daddybaby": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Daddyboy official001). Kept as not on Spotify."
+  },
+  "hori bai!": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Buddy Holly). Kept as not on Spotify."
   }
 }
