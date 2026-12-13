@@ -51,7 +51,7 @@ describe('signDeveloperToken', () => {
   });
 
   it('refuses a key that is not EC P-256', () => {
-    const rsa = generateKeyPairSync('rsa', { modulusLength: 1024 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
+    const rsa = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
     expect(() => sign({ privateKey: rsa })).toThrow(/P-256/);
     const p384 = generateKeyPairSync('ec', { namedCurve: 'secp384r1' }).privateKey.export({ type: 'pkcs8', format: 'pem' });
     expect(() => sign({ privateKey: p384 })).toThrow(/P-256/);
