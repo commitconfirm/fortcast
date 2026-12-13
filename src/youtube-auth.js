@@ -17,9 +17,11 @@ import { statesMatch } from './utils.js';
 export const YOUTUBE_SCOPE = 'https://www.googleapis.com/auth/youtube.readonly';
 export const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 export const GOOGLE_REVOKE_URL = 'https://oauth2.googleapis.com/revoke';
-export const YOUTUBE_STATE_KEY = 'spotifort_youtube_oauth_state';
+export const YOUTUBE_STATE_KEY = 'fortcast_youtube_oauth_state';
+/** The name used before the rename to Fortcast: a login started just before a deploy still returns under it. */
+export const LEGACY_YOUTUBE_STATE_KEY = 'spotifort_youtube_oauth_state';
 /** Where public/oauth-handoff.js (run first in <head>) leaves the fragment it removed from the address bar. */
-export const HANDOFF_PROPERTY = '__spotifortOAuthFragment';
+export const HANDOFF_PROPERTY = '__fortcastOAuthFragment';
 const STATE_SUFFIX = '.youtube';
 const OAUTH_KEYS = ['access_token', 'error', 'state'];
 const TOKEN_PATTERN = /^[A-Za-z0-9._~+/=-]{10,4096}$/;
@@ -162,7 +164,7 @@ export function takeYouTubeCallback({ now = Date.now() } = {}) {
 
   let storedState = null;
   try {
-    storedState = sessionStorage.getItem(YOUTUBE_STATE_KEY);
+    storedState = sessionStorage.getItem(YOUTUBE_STATE_KEY) ?? sessionStorage.getItem(LEGACY_YOUTUBE_STATE_KEY);
   } catch {
     // storage blocked: the state cannot match
   }
@@ -173,6 +175,7 @@ export function takeYouTubeCallback({ now = Date.now() } = {}) {
   }
   try {
     sessionStorage.removeItem(YOUTUBE_STATE_KEY);
+    sessionStorage.removeItem(LEGACY_YOUTUBE_STATE_KEY);
   } catch {
     // nothing to clear
   }
@@ -204,13 +207,14 @@ export function clearYouTubeAuth() {
   expiresAt = 0;
   try {
     sessionStorage.removeItem(YOUTUBE_STATE_KEY);
+    sessionStorage.removeItem(LEGACY_YOUTUBE_STATE_KEY);
   } catch {
     // storage blocked: nothing to clear
   }
 }
 
 /**
- * Take back Spotifort's access at Google: POST the in-memory token to Google's revoke endpoint, then forget it. Best
+ * Take back the app's access at Google: POST the in-memory token to Google's revoke endpoint, then forget it. Best
  * effort: it never throws, and the token is dropped from memory whatever the outcome. With no good token in memory (a
  * reload, or the hour is up) nothing is sent. The token goes only to oauth2.googleapis.com, in the request body (never
  * in a URL) and is never logged.

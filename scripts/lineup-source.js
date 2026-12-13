@@ -13,10 +13,10 @@
  * performers come back or too much of the lineup would go. Venues, tags and events never fail the stage.
  *
  * Usage: node scripts/lineup-source.js [--print]   (--print: list the names, write nothing)
- * Env:   SPOTIFORT_LINEUP_SOURCE=fallback  skip the API (to test or exercise the fallback)
- *        SPOTIFORT_LINEUP_SOURCE=api       never fall back: fail when the API cannot supply the lineup
+ * Env:   FORTCAST_LINEUP_SOURCE=fallback   skip the API (to test or exercise the fallback)
+ *        FORTCAST_LINEUP_SOURCE=api        never fall back: fail when the API cannot supply the lineup
  */
-import { FESTIVAL, loadEnv, loadOverrides, loadState, saveState, today } from './lib/store.js';
+import { FESTIVAL, envSetting, loadEnv, loadOverrides, loadState, saveState, today } from './lib/store.js';
 import { parseLineupCards, parseRetryAfter } from './lib/lineup-pipeline.js';
 import { mergeLineup } from './lib/state.js';
 import { indexOverrides } from './lib/overrides.js';
@@ -76,9 +76,9 @@ function newSchedule(api, state) {
 }
 
 async function main() {
-  loadEnv(); // only for SPOTIFORT_CACHE_DIR; nothing here needs a credential
-  const mode = (process.env.SPOTIFORT_LINEUP_SOURCE ?? 'auto').toLowerCase();
-  if (!['auto', 'api', 'fallback'].includes(mode)) throw new Error(`SPOTIFORT_LINEUP_SOURCE must be auto, api or fallback (got "${mode}")`);
+  loadEnv(); // only for FORTCAST_CACHE_DIR; nothing here needs a credential
+  const mode = (envSetting('LINEUP_SOURCE') ?? 'auto').toLowerCase();
+  if (!['auto', 'api', 'fallback'].includes(mode)) throw new Error(`FORTCAST_LINEUP_SOURCE (or SPOTIFORT_LINEUP_SOURCE) must be auto, api or fallback (got "${mode}")`);
   const print = process.argv.includes('--print');
   const date = today();
   const state = loadState();
@@ -88,7 +88,7 @@ async function main() {
   let api = null;
   let fallbackReason = null;
   if (mode === 'fallback') {
-    fallbackReason = 'forced by SPOTIFORT_LINEUP_SOURCE=fallback';
+    fallbackReason = 'forced by FORTCAST_LINEUP_SOURCE=fallback';
   } else {
     console.log(`  vendor API ${FESTIVAL.api.baseUrl}/festivals/${FESTIVAL.api.festivalId}`);
     const client = createClient({

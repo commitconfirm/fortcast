@@ -1,16 +1,23 @@
 import { describe, it, expect } from 'vitest';
-import { isSiteOrigin, productionRedirectUri, youtubeOfferedAt } from '../src/core/site.js';
+import { DEFAULT_SITE_ORIGIN, SITE_ORIGINS, isSiteOrigin, productionRedirectUri, youtubeOfferedAt } from '../src/core/site.js';
 
 describe('productionRedirectUri', () => {
   it('uses the page origin on each site origin', () => {
     expect(productionRedirectUri('https://spotifort.com')).toBe('https://spotifort.com/callback');
     expect(productionRedirectUri('https://fortcast.app')).toBe('https://fortcast.app/callback');
   });
-  it('falls back to spotifort.com on previews and lookalikes', () => {
-    expect(productionRedirectUri('https://abc123.spotifort.pages.dev')).toBe('https://spotifort.com/callback');
-    expect(productionRedirectUri('https://fortcast.app.evil.example')).toBe('https://spotifort.com/callback');
-    expect(productionRedirectUri('http://fortcast.app')).toBe('https://spotifort.com/callback');
-    expect(productionRedirectUri('')).toBe('https://spotifort.com/callback');
+  it('falls back to fortcast.app on previews and lookalikes', () => {
+    expect(productionRedirectUri('https://abc123.spotifort.pages.dev')).toBe('https://fortcast.app/callback');
+    expect(productionRedirectUri('https://fortcast.app.evil.example')).toBe('https://fortcast.app/callback');
+    expect(productionRedirectUri('http://fortcast.app')).toBe('https://fortcast.app/callback');
+    expect(productionRedirectUri('')).toBe('https://fortcast.app/callback');
+  });
+});
+
+describe('the site origins', () => {
+  it('lists both domains, with fortcast.app the default', () => {
+    expect(SITE_ORIGINS).toEqual(['https://fortcast.app', 'https://spotifort.com']);
+    expect(DEFAULT_SITE_ORIGIN).toBe('https://fortcast.app');
   });
 });
 

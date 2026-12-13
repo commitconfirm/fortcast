@@ -7,8 +7,8 @@ export const LASTFM_SIMILAR_LIMIT = 250;    // getSimilar limit; the reverse ind
 export const LASTFM_MIN_TAG_COUNT = 10;     // tags below this count are noise
 export const LASTFM_MIN_INTERVAL_MS = 260;  // <= 4 requests per second
 export const MUSICBRAINZ_MIN_INTERVAL_MS = 1100; // strictly one request per second, with margin
-export const MUSICBRAINZ_USER_AGENT = 'Spotifort/2.0 (https://spotifort.com)';
-export const FESTIVAL_CLIENT_NAME = 'Spotifort lineup script (https://spotifort.com)'; // generic client name for the vendor API, the lineup page and the performer feed
+export const MUSICBRAINZ_USER_AGENT = 'Fortcast/2.0 (https://fortcast.app)';
+export const FESTIVAL_CLIENT_NAME = 'Fortcast lineup script (https://fortcast.app)'; // generic client name for the vendor API, the lineup page and the performer feed
 export const FESTIVAL_REST_BASE = 'https://treefortmusicfest.com/wp-json/tmf/v1/performer/'; // fallback; the lineup page's tmfLineup config wins
 export const FESTIVAL_HOST = 'treefortmusicfest.com';
 export const FESTIVAL_MIN_INTERVAL_MS = 400; // one performer request at most every 400 ms

@@ -19,8 +19,22 @@ function redirectUri() {
 }
 const AUTH_URL = 'https://accounts.spotify.com/authorize';
 const TOKEN_URL = 'https://accounts.spotify.com/api/token';
-const VERIFIER_KEY = 'spotifort_pkce_verifier';
-const STATE_KEY = 'spotifort_oauth_state';
+const VERIFIER_KEY = 'fortcast_pkce_verifier';
+const STATE_KEY = 'fortcast_oauth_state';
+// The names used before the rename to Fortcast: a login started just before a deploy still returns under them.
+const LEGACY_VERIFIER_KEY = 'spotifort_pkce_verifier';
+const LEGACY_STATE_KEY = 'spotifort_oauth_state';
+
+/** The stored value under the current name, else under the legacy one. */
+function readStored(key, legacyKey) {
+  return sessionStorage.getItem(key) ?? sessionStorage.getItem(legacyKey);
+}
+
+/** Remove a stored value under both names. */
+function removeStored(key, legacyKey) {
+  sessionStorage.removeItem(key);
+  sessionStorage.removeItem(legacyKey);
+}
 
 let accessToken = null;
 let grantedScopes = [];
@@ -143,7 +157,7 @@ export async function completeAuth(clientId) {
   // read them above, clean the URL now. This is the only clean-up, so every path below has it.
   window.history.replaceState(null, document.title, '/');
 
-  const storedState = sessionStorage.getItem(STATE_KEY);
+  const storedState = readStored(STATE_KEY, LEGACY_STATE_KEY);
   const errorPurpose = storedState ? purposeFromState(storedState) : null;
   const fail = (message, options) => Object.assign(new Error(message, options), { purpose: errorPurpose });
 
@@ -154,18 +168,18 @@ export async function completeAuth(clientId) {
     log.error('OAuth state missing or mismatched — rejecting callback');
     throw fail('The login could not be verified. Please connect again from this page.');
   }
-  sessionStorage.removeItem(STATE_KEY);
+  removeStored(STATE_KEY, LEGACY_STATE_KEY);
   const purpose = purposeFromState(returnedState);
 
   if (error) {
-    sessionStorage.removeItem(VERIFIER_KEY);
+    removeStored(VERIFIER_KEY, LEGACY_VERIFIER_KEY);
     log.error('Spotify auth error returned'); // a fixed string: the raw value comes from the address bar
     if (error !== 'access_denied') throw fail('Spotify could not complete the login. Please try again.');
     throw fail(purpose === 'playlist' ? 'Spotify access was not allowed, so no playlist was made.' : 'Spotify access was not allowed, so nothing was imported.');
   }
 
-  const codeVerifier = sessionStorage.getItem(VERIFIER_KEY);
-  sessionStorage.removeItem(VERIFIER_KEY); // state matched: this login is over whatever follows, so nothing stays behind
+  const codeVerifier = readStored(VERIFIER_KEY, LEGACY_VERIFIER_KEY);
+  removeStored(VERIFIER_KEY, LEGACY_VERIFIER_KEY); // state matched: this login is over whatever follows, so nothing stays behind
   if (!clientId) throw fail('Your Client ID was lost during the login. Please enter it and connect again.');
   if (!codeVerifier) {
     log.warn('Code verifier not found — login interrupted');
@@ -216,8 +230,8 @@ export function clearAuth() {
   accessToken = null;
   grantedScopes = [];
   try {
-    sessionStorage.removeItem(VERIFIER_KEY);
-    sessionStorage.removeItem(STATE_KEY);
+    removeStored(VERIFIER_KEY, LEGACY_VERIFIER_KEY);
+    removeStored(STATE_KEY, LEGACY_STATE_KEY);
   } catch {
     // storage blocked: nothing to clear
   }

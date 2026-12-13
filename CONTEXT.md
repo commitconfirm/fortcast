@@ -1,6 +1,6 @@
-# Spotifort
+# Fortcast
 
-Spotifort tells a visitor which artists to see at a given year's Treefort Music Fest. The visitor names artists they like, and Spotifort shows which of them are playing and which other acts on the festival lineup sound similar.
+Fortcast (formerly Spotifort; https://fortcast.app, with https://spotifort.com still serving the same site) tells a visitor which artists to see at a given year's Treefort Music Fest. The visitor names artists they like, and Fortcast shows which of them are playing and which other acts on the festival lineup sound similar.
 
 ## Language
 
@@ -129,7 +129,7 @@ _Avoid_: Fallback link
 ### Playlist
 
 **Playlist**:
-The Spotify playlist Spotifort makes for a visitor from the Treefort picks, holding a few tracks for each lineup artist that has a Spotify page, up to the **Cap**.
+The Spotify playlist Fortcast makes for a visitor from the Treefort picks, holding a few tracks for each lineup artist that has a Spotify page, up to the **Cap**.
 _Avoid_: Mix, set list, private playlist
 
 **Cap**:

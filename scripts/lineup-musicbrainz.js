@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Stage 3: Spotify id -> MusicBrainz id -> verified links to other platforms and platform ids.
- * One request per second, as MusicBrainz asks. Answers are cached in <cache dir>/musicbrainz (~/.cache/spotifort, or $SPOTIFORT_CACHE_DIR), so a rerun is free.
+ * One request per second, as MusicBrainz asks. Answers are cached in <cache dir>/musicbrainz (~/.cache/fortcast, or $FORTCAST_CACHE_DIR), so a rerun is free.
  *
  * Usage: node scripts/lineup-musicbrainz.js [--refresh]   (--refresh: ignore cached answers)
  */
@@ -14,7 +14,7 @@ import { processItems, progressLine } from './lib/stage.js';
 import { MUSICBRAINZ_MIN_INTERVAL_MS, MUSICBRAINZ_USER_AGENT } from './lib/constants.js';
 
 async function main() {
-  loadEnv(); // only for SPOTIFORT_CACHE_DIR; MusicBrainz needs no key
+  loadEnv(); // only for FORTCAST_CACHE_DIR; MusicBrainz needs no key
   const state = loadState();
   const index = indexOverrides(loadOverrides());
   const ov = (r) => overrideFor(index, r);

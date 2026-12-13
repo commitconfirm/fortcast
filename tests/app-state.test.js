@@ -228,7 +228,7 @@ const planOf = (artists, leftOut = 0, beyondCap = 0) => ({
   leftOut: Array.from({ length: leftOut }, (_, i) => ({ n: 1000 + i, name: `L${i}`, reason: 'unverified' })),
   beyondCap,
 });
-const NAME = 'Spotifort: Treefort 2030 · Nov 23, 2026';
+const NAME = 'Fortcast: Treefort 2030 · Nov 23, 2026';
 const base = {
   url: 'https://open.spotify.com/playlist/PL1', playlistId: 'PL1', name: NAME, trackCount: 6, artistCount: 2, plannedTracks: 6,
   leftOut: [], newestReleases: [], searchExhausted: false, searchStopReason: null, releasesExhausted: false, releasesStopReason: null, error: null,

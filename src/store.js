@@ -7,10 +7,17 @@
 
 import { deserialise, emptyPool, serialise } from './core/pool.js';
 
-export const POOL_KEY = 'spotifort:v1:pool';
-export const CLIENT_ID_KEY = 'spotifort:v1:clientId';
-export const SERVICE_KEY = 'spotifort:v1:service';
-export const YOUTUBE_IMPORTED_KEY = 'spotifort:v1:youtubeImportedAt';
+export const POOL_KEY = 'fortcast:v1:pool';
+export const CLIENT_ID_KEY = 'fortcast:v1:clientId';
+export const SERVICE_KEY = 'fortcast:v1:service';
+export const YOUTUBE_IMPORTED_KEY = 'fortcast:v1:youtubeImportedAt';
+/** The names the same values had before the rename to Fortcast: each current key and the key it replaces. */
+export const LEGACY_KEYS = {
+  [POOL_KEY]: 'spotifort:v1:pool',
+  [CLIENT_ID_KEY]: 'spotifort:v1:clientId',
+  [SERVICE_KEY]: 'spotifort:v1:service',
+  [YOUTUBE_IMPORTED_KEY]: 'spotifort:v1:youtubeImportedAt',
+};
 const CLIENT_ID_PATTERN = /^[a-f0-9]{32}$/i;
 
 /** Listen services a visitor can choose; the first is the default. Same ids as LISTEN_PLATFORMS in core/links.js. */
@@ -68,6 +75,22 @@ export function createStore(storages = {}) {
   const read = (storage, key) => attempt(storage, (s) => s.getItem(key));
   const write = (storage, key, value) => attempt(storage, (s) => (s.setItem(key, value), true)).ok;
   const remove = (storage, key) => attempt(storage, (s) => (s.removeItem(key), true)).ok;
+  /** Remove a key under both its current and its legacy name. */
+  const removeBoth = (storage, key) => {
+    remove(storage, key);
+    remove(storage, LEGACY_KEYS[key]);
+  };
+
+  // One-time, idempotent move from the spotifort names: where the new key is absent and the old one present, copy the
+  // value and drop the old key (only once the copy is written). An existing new key is never overwritten.
+  for (const storage of [local, session]) {
+    for (const [key, legacy] of Object.entries(LEGACY_KEYS)) {
+      const current = read(storage, key);
+      if (!current.ok || current.value !== null) continue;
+      const old = read(storage, legacy);
+      if (old.ok && old.value !== null && write(storage, key, old.value)) remove(storage, legacy);
+    }
+  }
 
   return {
     /**
@@ -79,7 +102,7 @@ export function createStore(storages = {}) {
     saveClientId(id, { remember = false } = {}) {
       if (!isValidClientId(id)) return false;
       const [target, other] = remember ? [local, session] : [session, local];
-      remove(other, CLIENT_ID_KEY);
+      removeBoth(other, CLIENT_ID_KEY);
       memClientId = write(target, CLIENT_ID_KEY, id) ? null : id;
       return true;
     },
@@ -156,17 +179,14 @@ export function createStore(storages = {}) {
 
     /** Forget the YouTube Music import time (its artists were removed from the pool). */
     clearYouTubeImportedAt() {
-      remove(local, YOUTUBE_IMPORTED_KEY);
+      removeBoth(local, YOUTUBE_IMPORTED_KEY);
       memYouTubeImportedAt = null;
     },
 
     /** Clear the pool, the Client ID, the service preference and the YouTube import time from both storages and memory. */
     forgetAll() {
       for (const storage of [local, session]) {
-        remove(storage, POOL_KEY);
-        remove(storage, CLIENT_ID_KEY);
-        remove(storage, SERVICE_KEY);
-        remove(storage, YOUTUBE_IMPORTED_KEY);
+        for (const key of Object.keys(LEGACY_KEYS)) removeBoth(storage, key);
       }
       memClientId = null;
       memPool = null;
