@@ -1,8 +1,9 @@
 // One lineup artist as a list row: [+] expansion (similar lineup artists), name, optional marker and reason, a
 // listen link for the chosen service and a "more" control with the other services. Used by every list on the page.
 
-import { listenFor, similarFor } from '../app/state.js';
+import { listenFor, similarFor, UNCONFIRMED_NOTE } from '../app/state.js';
 import { h, externalLink } from './dom.js';
+import { unconfirmedBadge } from './tooltip.js';
 
 /**
  * Listen link for the chosen service plus the "more" control and its hidden list.
@@ -104,7 +105,7 @@ export function artistRow({ artist, lineup, service, idBase, reason, unconfirmed
   const { links, more } = listenControls(artist, service, idBase);
   const name = h('span', { className: 'artist-name', text: artist.name });
   const badges = [];
-  if (unconfirmed) badges.push(h('span', { className: 'badge', text: 'unconfirmed' }));
+  if (unconfirmed) badges.push(unconfirmedBadge({ id: `${idBase}-unconfirmed`, label: 'unconfirmed', text: UNCONFIRMED_NOTE }));
 
   const li = h(
     'li',

@@ -691,6 +691,56 @@ a {
   border-style: dashed;
 }
 
+/* The "unconfirmed" badge is a button with a pop-up (src/ui/tooltip.js) */
+.artist-main {
+  position: relative;
+}
+
+.badge--tip {
+  position: relative;
+  font-family: inherit;
+  color: var(--black);
+  background: var(--white);
+  cursor: help;
+}
+
+/* the visible box stays small; the press area grows towards the 44px touch target */
+.badge--tip::after {
+  content: '';
+  position: absolute;
+  inset: -12px -8px;
+}
+
+.badge--tip:hover,
+.badge--tip[aria-expanded='true'] {
+  background: var(--black);
+  color: var(--white);
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 10;
+  left: 0;
+  top: 100%;
+  width: max-content;
+  max-width: min(20rem, 100%);
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--white);
+  color: var(--black);
+  border: 3px solid var(--black);
+  box-shadow: 4px 4px 0 var(--black);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.tooltip[hidden] {
+  display: none;
+}
+
 .back-link {
   margin-bottom: 1rem;
 }
