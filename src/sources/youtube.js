@@ -207,7 +207,7 @@ async function readPages(api, path, { maxPages, maxItems = Infinity, sleep, onPa
  * @param {{ get: Function }} api
  * @param {ReturnType<typeof createTally>} tally
  * @param {{ sleep?: Function, onProgress?: Function }} [options] onProgress({ phase: 'liked', done, total })
- * @returns {Promise<{ read: number, via: 'LM'|'likes', capped: boolean }>}
+ * @returns {Promise<{ read: number, total: number, via: 'LM'|'likes', capped: boolean }>}
  */
 export async function fetchLikedMusic(api, tally, { sleep = defaultSleep, onProgress = () => {} } = {}) {
   let done = 0;
@@ -221,7 +221,7 @@ export async function fetchLikedMusic(api, tally, { sleep = defaultSleep, onProg
         onProgress({ phase: 'liked', done, total: Math.max(total, done) });
       },
     });
-    if (r.read > 0) return { read: r.read, via: 'LM', capped: r.cut };
+    if (r.read > 0) return { read: r.read, total: r.total, via: 'LM', capped: r.cut };
     log.warn('Liked Music list empty; reading liked videos instead');
   } catch (err) {
     const fallback = done === 0 && err?.status >= 400 && err.status < 500 && err.kind !== 'auth' && err.kind !== 'quota';
@@ -237,7 +237,7 @@ export async function fetchLikedMusic(api, tally, { sleep = defaultSleep, onProg
       onProgress({ phase: 'liked', done, total: Math.max(total, done) });
     },
   });
-  return { read: r.read, via: 'likes', capped: r.cut };
+  return { read: r.read, total: r.total, via: 'likes', capped: r.cut };
 }
 
 /**
@@ -270,7 +270,7 @@ export async function fetchMyPlaylists(api, { sleep = defaultSleep } = {}) {
  * @param {{ get: Function }} api
  * @param {{ playlists?: { id: string, title: string, itemCount?: number }[], sleep?: Function, onProgress?: Function, cap?: number }} [options]
  *   onProgress: { phase: 'liked', done, total } then { phase: 'playlist', title, index, count, done, total }
- * @returns {Promise<{ items: { name: string, weight: number }[], liked: number, likedCapped: boolean, playlistsRead: string[], failed: string[], cutShort: string[], songs: number, skipped: number }>}
+ * @returns {Promise<{ items: { name: string, weight: number }[], liked: number, likedTotal: number, via: 'LM'|'likes', likedCapped: boolean, playlistsRead: string[], failed: string[], cutShort: string[], songs: number, skipped: number }>}
  */
 export async function importYouTube(api, { playlists = [], sleep = defaultSleep, onProgress = () => {}, cap = PLAYLIST_ITEM_CAP } = {}) {
   const tally = createTally();
@@ -314,7 +314,7 @@ export async function importYouTube(api, { playlists = [], sleep = defaultSleep,
   }
   const items = tally.items();
   log.info(`YouTube import: ${songs} songs read (${liked.via}), ${items.length} artists, ${tally.skipped} not from a Topic channel`);
-  return { items, liked: liked.read, likedCapped: liked.capped, playlistsRead, failed, cutShort, songs, skipped: tally.skipped };
+  return { items, liked: liked.read, likedTotal: liked.total, via: liked.via, likedCapped: liked.capped, playlistsRead, failed, cutShort, songs, skipped: tally.skipped };
 }
 
 /** The YouTube Music source, as the app uses it. */

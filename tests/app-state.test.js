@@ -606,6 +606,28 @@ describe('YouTube Music', () => {
       expect(youtubeImportSummary({ count: 2, liked: 3, skipped: 1, likedCapped: true })).toContain('1 item was not music we can name');
       expect(youtubeImportSummary({ count: 2, liked: 3, likedCapped: true })).toContain('Only the first 10,000 songs of your Liked Music were read.');
     });
+    it('says plainly when liked videos were read instead of Liked Music', () => {
+      const text = youtubeImportSummary({ count: 40, liked: 900, via: 'likes', skipped: 12 });
+      expect(text).toBe(
+        'Imported 40 artists from 900 liked videos. YouTube Music’s Liked Music could not be read, so your liked videos were read instead: YouTube gives at most about 1,000 of them, and they include videos that are not songs. ' +
+          '12 items were not music we can name (only songs on an artist’s “Topic” channel name an artist), so they were skipped.'
+      );
+      expect(text).not.toContain('in your Liked Music.');
+      expect(youtubeImportSummary({ count: 1, liked: 1, via: 'likes' })).toContain('from 1 liked video.');
+      expect(youtubeImportSummary({ count: 5, liked: 9, via: 'likes', playlistsRead: ['A'] })).toContain('from 9 liked videos and 1 playlist.');
+    });
+    it('gives both numbers when clearly fewer songs were read than YouTube reported', () => {
+      const text = youtubeImportSummary({ count: 300, liked: 800, likedTotal: 1071, via: 'LM' });
+      expect(text).toContain(' YouTube reported 1,071 songs in your Liked Music, but only 800 could be read.');
+      expect(text.startsWith('Imported 300 artists from 800 songs in your Liked Music.')).toBe(true);
+    });
+    it('does not warn on a small difference, an exact count, the cap notice or the fallback', () => {
+      expect(youtubeImportSummary({ count: 3, liked: 1065, likedTotal: 1071, via: 'LM' })).not.toContain('YouTube reported');
+      expect(youtubeImportSummary({ count: 3, liked: 1071, likedTotal: 1071, via: 'LM' })).not.toContain('YouTube reported');
+      expect(youtubeImportSummary({ count: 3, liked: 10000, likedTotal: 12000, via: 'LM', likedCapped: true })).not.toContain('YouTube reported');
+      expect(youtubeImportSummary({ count: 3, liked: 900, likedTotal: 3000, via: 'likes' })).not.toContain('YouTube reported');
+      expect(youtubeImportSummary({ count: 3, liked: 10, likedTotal: 19, via: 'LM' })).not.toContain('YouTube reported');
+    });
     it('an import with no nameable artists says so instead of claiming success', () => {
       expect(youtubeImportSummary({ count: 0, liked: 5, skipped: 5 })).toMatch(/^Your YouTube Music had no artists we could name/);
     });
