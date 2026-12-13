@@ -149,7 +149,7 @@ describe('fetchLikedMusic', () => {
     const tally = createTally();
     const progress = [];
     const r = await fetchLikedMusic(yt.api, tally, { sleep: noSleep, onProgress: (p) => progress.push(p) });
-    expect(r).toEqual({ read: 121, via: 'LM', capped: false });
+    expect(r).toEqual({ read: 121, total: 121, via: 'LM', capped: false });
     expect(yt.calls).toHaveLength(3);
     expect(yt.calls[0].searchParams.get('part')).toBe('snippet');
     expect(yt.calls[0].searchParams.get('maxResults')).toBe('50');
@@ -167,7 +167,7 @@ describe('fetchLikedMusic', () => {
       const yt = fakeYouTube({ LM: () => json({ error: { errors: [{ reason: 'playlistNotFound' }] } }, status), likes: pages([video('Gamma - Topic'), video('Not Music')]) });
       const tally = createTally();
       const r = await fetchLikedMusic(yt.api, tally, { sleep: noSleep });
-      expect(r).toEqual({ read: 2, via: 'likes', capped: false });
+      expect(r).toEqual({ read: 2, total: 2, via: 'likes', capped: false });
       expect(yt.calls[1].pathname).toBe('/youtube/v3/videos');
       expect(yt.calls[1].searchParams.get('myRating')).toBe('like');
       expect(tally.items().map((a) => a.name)).toEqual(['Gamma']);
@@ -195,7 +195,7 @@ async function fetchEmptyLm() {
   const yt = fakeYouTube({ LM: [{ items: [], pageInfo: { totalResults: 0 } }], likes: pages([video('Gamma - Topic')]) });
   const tally = createTally();
   const r = await fetchLikedMusic(yt.api, tally, { sleep: noSleep });
-  expect(r).toEqual({ read: 1, via: 'likes', capped: false });
+  expect(r).toEqual({ read: 1, total: 1, via: 'likes', capped: false });
   expect(yt.calls.map((u) => u.pathname.split('/').pop())).toEqual(['playlistItems', 'videos']);
   expect(tally.items().map((a) => a.name)).toEqual(['Gamma']);
 }
@@ -227,7 +227,7 @@ describe('importYouTube', () => {
       { name: 'Alpha', weight: likedSongsWeight(2) },
       { name: 'Beta', weight: likedSongsWeight(2) },
     ]);
-    expect(r).toMatchObject({ liked: 3, songs: 6, skipped: 1, playlistsRead: ['Road trip'], failed: [], cutShort: [], likedCapped: false });
+    expect(r).toMatchObject({ liked: 3, songs: 6, skipped: 1, playlistsRead: ['Road trip'], failed: [], cutShort: [], likedCapped: false, via: 'LM', likedTotal: 3 });
   });
   it('reports progress per playlist', async () => {
     const yt = fakeYouTube({ LM: pages([item('A - Topic')]), PLa: pages([item('B - Topic')]), PLb: pages([]) });
@@ -303,7 +303,11 @@ describe('youtubeSource', () => {
     expect(youtubeSource.id).toBe(SOURCE_ID);
     expect(SOURCE_ID).toBe('youtube');
     expect(youtubeSource.label).toBe('YouTube Music');
+    vi.stubGlobal('window', { location: { origin: 'https://spotifort.com' } });
     expect(youtubeSource.isAvailable()).toBe(true);
+    vi.stubGlobal('window', { location: { origin: 'https://fortcast.app' } });
+    expect(youtubeSource.isAvailable()).toBe(false);
+    vi.unstubAllGlobals();
     expect(youtubeSource.isConnected()).toBe(false);
     await expect(youtubeSource.listPlaylists()).rejects.toMatchObject({ kind: 'auth' });
     await expect(youtubeSource.fetchArtists([])).rejects.toMatchObject({ kind: 'auth' });
