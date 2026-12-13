@@ -105,15 +105,19 @@ export function signDeveloperToken({ privateKey, teamId, keyId, origins, issuedA
  * Decide from the build environment whether the Apple Music import is on, and sign its token if so.
  * @param {{ env: Record<string, string|undefined>, origins: string[], now: number, readFile: (path: string) => string }} p
  *   now in milliseconds; readFile reads APPLE_MUSIC_PRIVATE_KEY_PATH
- * @returns {{ status: 'off', missing: string[] } | { status: 'on', token: string, exp: number, origins: string[] }}
- *   off: some build variables are not set (missing names them)
- * @throws {AppleTokenError} when every variable is set but no good token can be made
+ * @returns {{ status: 'off' } | { status: 'on', token: string, exp: number, origins: string[] }}
+ *   off: none of the signing variables is set (APPLE_MUSIC_TOKEN_DAYS alone does not count)
+ * @throws {AppleTokenError} when some signing variables are set but not all (the message names the missing ones, by
+ *   name only), or all are set but no good token can be made
  */
 export function appleMusicBuildConfig({ env, origins, now, readFile }) {
   const value = (name) => (typeof env[name] === 'string' && env[name].trim() ? env[name] : undefined);
+  const signing = [ENV.teamId, ENV.keyId, ENV.privateKey, ENV.privateKeyPath];
+  if (!signing.some(value)) return { status: 'off' };
+  // Some are set: a half-configured build is a mistake, never a quiet "off".
   const missing = [ENV.teamId, ENV.keyId].filter((n) => !value(n));
   if (!value(ENV.privateKey) && !value(ENV.privateKeyPath)) missing.push(`${ENV.privateKey} or ${ENV.privateKeyPath}`);
-  if (missing.length) return { status: 'off', missing };
+  if (missing.length) throw new AppleTokenError(`some of its build variables are set but these are not set: ${missing.join(', ')}.`);
   const days = parseTokenDays(env[ENV.days]);
   let pem = value(ENV.privateKey);
   if (!pem) {
@@ -146,7 +150,7 @@ export function appleMusicDefines({ env, command, now = Date.now(), readFile, lo
   const origins = command === 'build' ? SITE_ORIGINS : [DEV_ORIGIN];
   const r = appleMusicBuildConfig({ env, origins, now, readFile });
   if (r.status === 'off') {
-    log(`Apple Music import: off (not set: ${r.missing.join(', ')}).`);
+    log(`Apple Music import: off (none of ${ENV.teamId}, ${ENV.keyId}, ${ENV.privateKey}, ${ENV.privateKeyPath} is set).`);
     return { __APPLE_MUSIC_TOKEN__: '""', __APPLE_MUSIC_TOKEN_EXP__: '0', __APPLE_MUSIC_ORIGINS__: '[]' };
   }
   log(`Apple Music import: on; developer token valid until ${new Date(r.exp * 1000).toISOString()} for ${r.origins.join(', ')}.`);

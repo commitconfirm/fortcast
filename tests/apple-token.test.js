@@ -74,9 +74,27 @@ describe('appleMusicBuildConfig', () => {
   const run = (env, readFile = () => { throw Object.assign(new Error('nope'), { code: 'ENOENT' }); }) =>
     appleMusicBuildConfig({ env, origins: ['https://a.example'], now: NOW_MS, readFile });
 
-  it('is off, naming what is missing, when any variable is absent', () => {
-    expect(run({})).toEqual({ status: 'off', missing: ['APPLE_MUSIC_TEAM_ID', 'APPLE_MUSIC_KEY_ID', 'APPLE_MUSIC_PRIVATE_KEY or APPLE_MUSIC_PRIVATE_KEY_PATH'] });
-    expect(run({ ...base, APPLE_MUSIC_KEY_ID: '  ' })).toEqual({ status: 'off', missing: ['APPLE_MUSIC_KEY_ID'] });
+  it('is off when none of the signing variables is set (APPLE_MUSIC_TOKEN_DAYS alone does not count)', () => {
+    expect(run({})).toEqual({ status: 'off' });
+    expect(run({ APPLE_MUSIC_TOKEN_DAYS: '30', APPLE_MUSIC_KEY_ID: '  ' })).toEqual({ status: 'off' });
+  });
+
+  it('fails, naming only the missing variables, when some but not all are set', () => {
+    const message = (env) => {
+      try {
+        run(env);
+      } catch (err) {
+        expect(err).toBeInstanceOf(AppleTokenError);
+        return err.message;
+      }
+      return 'did not throw';
+    };
+    expect(message({ ...base, APPLE_MUSIC_KEY_ID: '  ' })).toMatch(/not set: APPLE_MUSIC_KEY_ID\./);
+    expect(message({ APPLE_MUSIC_TEAM_ID: TEAM })).toMatch(/not set: APPLE_MUSIC_KEY_ID, APPLE_MUSIC_PRIVATE_KEY or APPLE_MUSIC_PRIVATE_KEY_PATH\./);
+    expect(message({ APPLE_MUSIC_PRIVATE_KEY_PATH: '/k.p8' })).toMatch(/not set: APPLE_MUSIC_TEAM_ID, APPLE_MUSIC_KEY_ID\./);
+    const withKey = message({ APPLE_MUSIC_PRIVATE_KEY: PEM });
+    expect(withKey).not.toContain('PRIVATE KEY-----');
+    expect(withKey).not.toContain(PEM.split('\n')[1]);
   });
 
   it('signs with the default lifetime from PEM text', () => {
@@ -120,11 +138,15 @@ describe('appleMusicDefines', () => {
     }
   });
 
-  it('turns the feature off with one notice line when variables are missing', () => {
+  it('turns the feature off with one notice line when no signing variable is set', () => {
     const lines = [];
-    const d = appleMusicDefines({ env: {}, command: 'build', now: NOW_MS, readFile, log: (l) => lines.push(l) });
+    const d = appleMusicDefines({ env: { APPLE_MUSIC_TOKEN_DAYS: '30' }, command: 'build', now: NOW_MS, readFile, log: (l) => lines.push(l) });
     expect(d).toEqual({ __APPLE_MUSIC_TOKEN__: '""', __APPLE_MUSIC_TOKEN_EXP__: '0', __APPLE_MUSIC_ORIGINS__: '[]' });
     expect(lines).toEqual([expect.stringMatching(/^Apple Music import: off/)]);
+  });
+
+  it('fails the build when only some signing variables are set', () => {
+    expect(() => appleMusicDefines({ env: { APPLE_MUSIC_TEAM_ID: TEAM }, command: 'build', readFile, log: () => {} })).toThrow(/not set: APPLE_MUSIC_KEY_ID/);
   });
 
   it('throws (failing the build) when signing fails', () => {
