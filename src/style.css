@@ -1069,8 +1069,9 @@ button.chip:hover {
   margin-top: 0.5rem;
 }
 
-/* Connect YouTube Music */
+/* Connect YouTube Music, Apple Music */
 .youtube-panel h3:focus,
+.apple-panel h3:focus,
 .pool-head h2:focus {
   outline-offset: 4px;
 }

@@ -62,10 +62,10 @@ describe('_headers CSP', () => {
     expect(csp).not.toContain('accounts.google.com');
     expect(directive('frame-src')).toEqual([]);
   });
-  it('script-src lists only self and the Cloudflare beacon', () => {
-    expect(directive('script-src')).toEqual(["'self'", 'https://static.cloudflareinsights.com/beacon.min.js']);
+  it('script-src lists only self, the Cloudflare beacon and Apple’s MusicKit JS host', () => {
+    expect(directive('script-src')).toEqual(["'self'", 'https://static.cloudflareinsights.com/beacon.min.js', 'https://js-cdn.music.apple.com']);
   });
-  it('connect-src lists only self, Spotify, the YouTube Data API, Google’s revoke endpoint and the Cloudflare beacon report host', () => {
+  it('connect-src lists only self, Spotify, the YouTube Data API, Google’s revoke endpoint, the Cloudflare beacon report host and the Apple Music API', () => {
     expect(directive('connect-src')).toEqual([
       "'self'",
       'https://api.spotify.com',
@@ -73,7 +73,18 @@ describe('_headers CSP', () => {
       'https://www.googleapis.com',
       'https://oauth2.googleapis.com',
       'https://cloudflareinsights.com',
+      'https://api.music.apple.com',
     ]);
+  });
+  it('relaxes nothing for MusicKit beyond those two hosts: no frame, style or image source for Apple', () => {
+    expect(directive('style-src')).toEqual(["'self'"]);
+    expect(directive('img-src')).toEqual(["'self'", 'data:']);
+    expect(csp).not.toContain("'unsafe-eval'");
+    expect(csp.match(/apple\.com/g)).toHaveLength(2);
+  });
+  it('lets the page keep its link to a pop-up it opens (Apple’s sign-in answers the opener)', () => {
+    const headers = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
+    expect(headers).toMatch(/^\s*Cross-Origin-Opener-Policy:\s*same-origin-allow-popups\s*$/m);
   });
 });
 
@@ -108,6 +119,10 @@ describe('checkSecrets', () => {
   it('passes ordinary text', () => expect(checkSecrets('a.js', 'const token = x; SPOTIFY_TOKEN')).toEqual([]));
   it('flags a hard-coded client id', () => {
     expect(checkSecrets('a.js', `clientId:"${'a1'.repeat(16)}"`)).toHaveLength(1);
+  });
+  it('flags a private key (the Apple Music signing key must never ship)', () => {
+    expect(checkSecrets('assets/a.js', 'x="-----BEGIN PRIVATE KEY-----\\nMIG..."')).toHaveLength(1);
+    expect(checkSecrets('a.txt', '-----BEGIN EC PRIVATE KEY-----')).toHaveLength(1);
   });
   it('flags env-style secrets', () => {
     expect(checkSecrets('a.txt', 'LASTFM_API_KEY=abc123')).toHaveLength(1);

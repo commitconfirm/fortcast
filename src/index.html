@@ -62,6 +62,7 @@
             <p class="finder-alternatives">
               <button type="button" class="link-button" id="spotify-toggle" aria-expanded="false" aria-controls="spotify-panel">or connect your Spotify library ›</button>
               <button type="button" class="link-button" id="youtube-toggle" aria-expanded="false" aria-controls="youtube-panel" hidden>or connect your YouTube Music library ›</button>
+              <button type="button" class="link-button" id="apple-toggle" aria-expanded="false" aria-controls="apple-panel" hidden>or connect your Apple Music library ›</button>
               <button type="button" class="link-button" id="genre-toggle" aria-expanded="false" aria-controls="genre-panel">or browse by genre ›</button>
             </p>
             <p id="finder-scope" class="finder-scope muted">We asked the internet who sounds like the Treefort lineup and wrote down only that. So no, it hasn’t heard of everyone. Try another name or browse by genre.</p>
@@ -130,6 +131,33 @@
                 </p>
               </form>
               <p id="youtube-status" class="spotify-status" role="alert"></p>
+            </section>
+
+            <section id="apple-panel" class="sub-panel apple-panel" aria-labelledby="apple-heading" hidden>
+              <h3 id="apple-heading" tabindex="-1">Connect your Apple Music library</h3>
+              <p id="apple-note" class="spotify-status" role="status"></p>
+              <div id="apple-intro">
+                <p>
+                  Spotifort can read the artists in your <strong>Apple Music library</strong> and add them to
+                  <strong>My artists</strong>. It reads nothing else. What it reads stays in your browser, and it changes
+                  nothing in your Apple Music account.
+                </p>
+                <p>
+                  Apple shows its own sign-in window, in a pop-up. You need an <strong>Apple Music subscription</strong>.
+                </p>
+                <p class="field-help">
+                  Spotifort signs out of Apple Music as soon as the import ends, so it keeps no access, and Refresh asks you to
+                  sign in again. Artists that Apple Music links to its catalogue are matched to the lineup by their Apple Music
+                  id; the others are matched by name and marked “unconfirmed”. The artists are kept on this device until you
+                  remove them or choose Forget my data.
+                </p>
+                <p class="playlist-buttons">
+                  <button type="button" class="btn btn-primary" id="apple-continue">Continue</button>
+                  <button type="button" class="btn btn-primary" id="apple-sign-in" hidden>Sign in to Apple Music</button>
+                  <button type="button" class="link-button" id="apple-cancel">Cancel</button>
+                </p>
+              </div>
+              <p id="apple-status" class="spotify-status" role="alert"></p>
             </section>
 
             <section id="genre-panel" class="sub-panel" aria-labelledby="genre-heading" hidden>
@@ -206,10 +234,10 @@
           <a href="https://treefortmusicfest.com/" target="_blank" rel="noopener noreferrer" class="partner-link">Treefort Music Fest %FESTIVAL_YEAR%</a>
           <a href="https://developer.spotify.com/documentation/web-api" target="_blank" rel="noopener noreferrer" class="partner-link">Powered by Spotify Web API</a>
         </div>
-        <p class="disclaimer">Not affiliated with, endorsed by, or associated with Treefort Music Fest, Spotify or YouTube.</p>
+        <p class="disclaimer">Not affiliated with, endorsed by, or associated with Treefort Music Fest, Spotify, YouTube or Apple.</p>
         <p class="disclaimer">Use at your own risk — no guarantees of accuracy. <span id="lineup-date"></span></p>
         <p class="disclaimer">Similar-artist data from <a href="https://www.last.fm/" target="_blank" rel="noopener noreferrer">Last.fm</a>.</p>
-        <p class="disclaimer">Privacy: what Spotifort reads from Spotify and YouTube stays in your browser. It changes nothing in either account, except to make a Spotify playlist when you ask for one. Page visits are counted with <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflare Web Analytics</a>, which uses no cookies and does not identify you.</p>
+        <p class="disclaimer">Privacy: what Spotifort reads from Spotify, YouTube and Apple Music stays in your browser. It changes nothing in any of these accounts, except to make a Spotify playlist when you ask for one. Page visits are counted with <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflare Web Analytics</a>, which uses no cookies and does not identify you.</p>
         <p class="disclaimer">The YouTube Music import uses YouTube API Services: <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a> · take back Spotifort’s access in your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account permissions</a>.</p>
         <p class="disclaimer">Your artists (those from YouTube Music for up to 30 days), your listening service and (if you choose) your Spotify Client ID are remembered on this device only. <button type="button" class="link-button" id="forget-footer">Forget my data</button></p>
         <p class="footer-links">

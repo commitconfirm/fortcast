@@ -6,7 +6,7 @@
 //             reload lands on / and makes nothing). Google answers a YouTube Music login in the fragment
 //             (#access_token=), which is taken and removed from the address bar before anything else runs; then the
 //             YouTube chooser opens. A share link (#s=) carries no OAuth key and is never read as a login. The normal
-//             view shows either way.
+//             view shows either way. (Apple Music has no callback: its sign-in is a pop-up on this page.)
 // All decisions live in src/app/state.js (pure, tested); src/ui/* only renders. lineup.json loads up front;
 // similarity.json loads on the first interaction with the search box, or at once when a saved pool exists.
 // "Make a Spotify playlist" (in My artists) opens a panel: intro, then the login, then progress and the outcome.
@@ -17,8 +17,10 @@ import { createStore, isValidClientId, DEFAULT_SERVICE } from './store.js';
 import { loadLineup, loadSimilarity } from './data/load.js';
 import { prepareLineup } from './core/lineup-index.js';
 import { prepareSimilarity } from './core/similarity-index.js';
-import { addBatch, clearSource, emptyPool, removeSources } from './core/pool.js';
+import { addBatch, clearSource, emptyPool, removeSources, MAX_POOL_ENTRIES } from './core/pool.js';
+import { keepLineupIds } from './core/match.js';
 import { takeYouTubeCallback } from './youtube-auth.js';
+import { authorizeAppleMusic, clearMusicKitStorage, musicKitReady, prepareMusicKit, signOutAppleMusic } from './apple-auth.js';
 import { playlistPlan } from './core/playlist.js';
 import { listTags } from './core/recommend.js';
 import { PLATFORM_LABELS } from './core/links.js';
@@ -27,11 +29,14 @@ import {
   sharePicks, shareUrl, sharedFromHash, suggestions, useRelativeBands, validExamples,
   NO_DATA_ACTION_LABEL, noDataText, loginIsDead, playlistFailure, playlistIntro, playlistOutcome, playlistProgressText,
   expireYouTube, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_RELOGIN_NOTE, youtubeRevokeNote,
+  APPLE_LOADING_NOTE, APPLE_READY_NOTE, APPLE_REFRESH_NOTE, APPLE_UNAVAILABLE_NOTE, appleFailure, appleImportSummary, appleProgressText,
 } from './app/state.js';
 import { clearAuth, completeAuth, cryptoAvailable, getAccessToken, hasScopes, startAuth, CryptoNotSupportedError, PLAYLIST_SCOPE } from './auth.js';
 import { createApi, spotifySource, SOURCE_ID as SPOTIFY } from './sources/spotify.js';
 import { createPlaylist } from './sources/spotify-playlist.js';
 import { youtubeSource, SOURCE_ID as YOUTUBE } from './sources/youtube.js';
+import { appleMusicSource, ARTIST_CAP as APPLE_ARTIST_CAP, SOURCE_ID as APPLE } from './sources/apple-music.js';
+import { showAppleStep } from './ui/apple.js';
 import { formatDate } from './utils.js';
 import { h, clear, announce } from './ui/dom.js';
 import { createCombobox } from './ui/combobox.js';
@@ -84,6 +89,14 @@ const el = {
   youtubeNoPlaylists: $('youtube-no-playlists'),
   youtubeChooserCancel: $('youtube-chooser-cancel'),
   youtubeStatus: $('youtube-status'),
+  appleToggle: $('apple-toggle'),
+  applePanel: $('apple-panel'),
+  appleHeading: $('apple-heading'),
+  appleNote: $('apple-note'),
+  appleContinue: $('apple-continue'),
+  appleSignIn: $('apple-sign-in'),
+  appleCancel: $('apple-cancel'),
+  appleStatus: $('apple-status'),
   genreToggle: $('genre-toggle'),
   genrePanel: $('genre-panel'),
   genreTags: $('genre-tags'),
@@ -129,6 +142,10 @@ const el = {
   announcer: $('announcer'),
   lineupDate: $('lineup-date'),
 };
+
+// MusicKit JS keeps Apple's Music User Token in localStorage; this site never keeps a token in storage. A tab closed
+// during an Apple Music import could have left it behind, so remove it now (without loading MusicKit).
+clearMusicKitStorage();
 
 const store = createStore();
 // YouTube's rules: artists from its API are removed from the saved pool after 30 days unless imported again.
@@ -233,16 +250,18 @@ function renderPool() {
       app.importGen++;
       // Best effort: the data below is removed whatever happens at Google.
       const revoked = sourceId === YOUTUBE ? revokeYouTube() : null;
+      if (sourceId === APPLE) signOutAppleMusic(); // and any MusicKit token left in storage; never loads MusicKit
       setPool(clearSource(app.pool, sourceId));
       if (sourceId === YOUTUBE) store.clearYouTubeImportedAt();
       el.importStatus.hidden = true;
       renderPool();
-      const removed = sourceId === YOUTUBE ? 'Removed your YouTube Music artists.' : 'Removed your Spotify library.';
+      const removed =
+        sourceId === YOUTUBE ? 'Removed your YouTube Music artists.' : sourceId === APPLE ? 'Removed your Apple Music artists.' : 'Removed your Spotify library.';
       announce(el.announcer, removed);
       focusAfterRemoval(el.poolChips, 0, el.input);
       revoked?.then((note) => note && announce(el.announcer, `${removed} ${note}`));
     },
-    onRefreshLibrary: (sourceId) => (sourceId === YOUTUBE ? refreshYouTube() : refreshSpotify()),
+    onRefreshLibrary: (sourceId) => (sourceId === YOUTUBE ? refreshYouTube() : sourceId === APPLE ? refreshApple() : refreshSpotify()),
   });
 }
 
@@ -634,6 +653,128 @@ async function handleYouTubeCallback(answer) {
   await openYouTubeChooser();
 }
 
+// --- Apple Music ---------------------------------------------------------------------------------
+// Read-only. Continue loads MusicKit JS from Apple (never before); "Sign in to Apple Music" opens Apple's pop-up from its
+// own click. The Music User Token lives in a local variable for one import, then MusicKit is signed out and its storage
+// keys removed (src/apple-auth.js), so every Refresh signs in again. The import shares the "My artists" progress line.
+
+const appleEls = { continueBtn: el.appleContinue, signInBtn: el.appleSignIn, note: el.appleNote };
+
+function setApplePanel(open) {
+  togglePanel(el.appleToggle, el.applePanel, open);
+}
+
+/** Open the panel: on Continue, or on the sign-in button when MusicKit is already loaded in this page. */
+function openAppleIntro({ note = '', focus = false } = {}) {
+  setApplePanel(true);
+  el.appleStatus.textContent = '';
+  const ready = musicKitReady();
+  showAppleStep(appleEls, ready ? 'ready' : 'intro', note || (ready ? APPLE_READY_NOTE : ''));
+  if (focus) {
+    el.applePanel.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    (ready ? el.appleSignIn : el.appleHeading).focus({ preventScroll: true });
+  }
+}
+
+function showAppleError(message) {
+  setApplePanel(true);
+  showAppleStep(appleEls, musicKitReady() ? 'ready' : 'intro');
+  el.appleStatus.textContent = message;
+  el.appleStatus.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+}
+
+/** Why nothing may start now, or ''. */
+const appleBusyText = () =>
+  app.playlistBusy ? 'A playlist is being made. Wait for it to finish, then connect.' : app.importing ? 'Your library is being read. Wait for it to finish, then connect.' : '';
+
+/** Continue: load and configure MusicKit, then offer the sign-in button (the pop-up needs a click of its own). */
+async function onAppleContinue() {
+  el.appleStatus.textContent = '';
+  const busy = appleBusyText();
+  if (busy) return showAppleError(busy);
+  showAppleStep(appleEls, 'loading', APPLE_LOADING_NOTE);
+  try {
+    await prepareMusicKit(appleMusicSource.developerToken());
+  } catch (err) {
+    log.error('Could not load Apple’s sign-in:', err?.message);
+    showAppleError(appleFailure(err).text);
+    el.appleContinue.focus();
+    return;
+  }
+  showAppleStep(appleEls, 'ready', APPLE_READY_NOTE);
+  el.appleSignIn.focus();
+}
+
+/** "Sign in to Apple Music": authorize() runs first, straight from this click, so the browser lets its pop-up open. */
+function onAppleSignIn() {
+  const busy = appleBusyText();
+  if (busy) return showAppleError(busy);
+  const pending = authorizeAppleMusic();
+  const gen = app.importGen;
+  el.appleStatus.textContent = '';
+  showAppleStep(appleEls, 'waiting', 'Waiting for Apple’s sign-in window…');
+  pending.then(
+    (userToken) => {
+      if (gen !== app.importGen || app.importing || app.playlistBusy) {
+        signOutAppleMusic(); // forgotten or busy meanwhile: use nothing
+        showAppleStep(appleEls, 'ready', APPLE_READY_NOTE);
+        return;
+      }
+      setApplePanel(false);
+      runAppleImport(userToken);
+    },
+    (err) => {
+      signOutAppleMusic(); // MusicKit may have stored something before failing
+      showAppleError(appleFailure(err).text);
+      el.appleSignIn.focus();
+    }
+  );
+}
+
+async function runAppleImport(userToken) {
+  const gen = app.importGen;
+  setImporting(true);
+  ensureSimilarity();
+  renderPool();
+  setImportStatus('Connecting to Apple Music…');
+  el.poolHeading.focus(); // the panel that started this is now hidden
+  let result = null;
+  let failure = null;
+  try {
+    result = await appleMusicSource.fetchArtists(userToken, (p) => {
+      if (gen === app.importGen) setImportStatus(appleProgressText(p), p.total ? p : undefined);
+    });
+  } catch (err) {
+    failure = err;
+  }
+  // Finished or failed: sign out and remove MusicKit's token from storage before anything is reported.
+  await signOutAppleMusic();
+  setImporting(false);
+  if (gen !== app.importGen) return renderPool(); // forgotten or removed while it ran: keep nothing
+  if (failure || !app.lineup) {
+    log.error('Apple Music import failed:', failure?.message);
+    renderPool();
+    const f = appleFailure(failure);
+    setImportStatus(f.text, undefined, f.reconnect ? { action: { label: 'Sign in again', onClick: () => openAppleIntro({ focus: true }) } } : {});
+    return;
+  }
+  const { items, byId } = keepLineupIds(result.items, app.lineup, 'appleMusic');
+  setPool(addBatch(clearSource(app.pool, APPLE), APPLE, items));
+  const count = libraryCount(app.pool, APPLE);
+  const poolFull = app.pool.entries.length >= MAX_POOL_ENTRIES && count < items.length;
+  setImportStatus(appleImportSummary({ count, read: result.read, byId, capped: result.capped, poolFull, cap: APPLE_ARTIST_CAP }));
+}
+
+/** "Refresh from Apple Music": sign in again (no sign-in is kept), or say why that cannot happen now. */
+function refreshApple() {
+  if (app.importing) return;
+  if (!appleMusicSource.isAvailable()) {
+    setImportStatus(APPLE_UNAVAILABLE_NOTE);
+    return;
+  }
+  openAppleIntro({ note: APPLE_REFRESH_NOTE, focus: true });
+}
+
 // --- playlist ------------------------------------------------------------------------------------
 
 /** The Treefort picks in page order (matches, then recommendations), as the playlist engine wants them; capped at 100. */
@@ -942,6 +1083,7 @@ function forgetEverything() {
   app.playlistMade = false;
   app.importGen++; // an import still running is discarded when it ends
   const revoked = revokeYouTube(); // before the token is dropped below; best effort
+  signOutAppleMusic(); // MusicKit's own storage keys too; never loads MusicKit
   store.forgetAll();
   clearAuth();
   app.service = DEFAULT_SERVICE;
@@ -963,6 +1105,9 @@ function forgetEverything() {
   el.youtubeNote.textContent = '';
   el.youtubeStatus.textContent = '';
   resetYouTubeContinue();
+  setApplePanel(false);
+  el.appleStatus.textContent = '';
+  showAppleStep(appleEls, musicKitReady() ? 'ready' : 'intro');
   combobox.clearInput();
   renderServices();
   if (!el.genrePanel.hidden) renderGenrePanel(genreArgs());
@@ -1029,6 +1174,19 @@ function wireStaticControls() {
       });
     }
     el.youtubeChooser.addEventListener('submit', onYouTubeImport);
+  }
+  if (appleMusicSource.isAvailable()) {
+    el.appleToggle.hidden = false;
+    el.appleToggle.addEventListener('click', () => {
+      if (el.appleToggle.getAttribute('aria-expanded') === 'true') setApplePanel(false);
+      else openAppleIntro({ focus: true });
+    });
+    el.appleContinue.addEventListener('click', onAppleContinue);
+    el.appleSignIn.addEventListener('click', onAppleSignIn);
+    el.appleCancel.addEventListener('click', () => {
+      setApplePanel(false);
+      el.appleToggle.focus();
+    });
   }
   el.poolAdd.addEventListener('click', () => {
     el.input.focus();
