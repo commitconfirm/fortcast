@@ -92,8 +92,8 @@
                 In the app creation form, set the <strong>Redirect URI</strong> to exactly:
               </p>
               <div class="copy-block">
-                <code>https://spotifort.com/callback</code>
-                <button class="copy-btn" data-copy="https://spotifort.com/callback" type="button">Copy</button>
+                <code data-site-callback>https://spotifort.com/callback</code>
+                <button class="copy-btn" data-copy="https://spotifort.com/callback" data-site-copy type="button">Copy</button>
               </div>
               <p class="warning">
                 <strong>This must be exact or authentication will fail.</strong>
@@ -124,7 +124,7 @@
                 a 32-character string of letters and numbers. Copy it (you want the Client ID, not the Client Secret).
               </p>
               <p>
-                Then go to <a href="/">spotifort.com</a>, choose <strong>or connect your Spotify library</strong>
+                Then go to <a href="/" data-site-host>spotifort.com</a>, choose <strong>or connect your Spotify library</strong>
                 (or <strong>Make a Spotify playlist</strong>, once you have some picks), paste your Client ID into the
                 field, and continue.
               </p>
@@ -166,11 +166,11 @@
             <h3>"Invalid redirect URI" error</h3>
             <p>
               Double-check that your Redirect URI is exactly
-              <code>https://spotifort.com/callback</code>. Common mistakes:
+              <code data-site-callback>https://spotifort.com/callback</code>. Common mistakes:
             </p>
             <ul>
-              <li>Trailing slash: <code>https://spotifort.com/callback/</code> (wrong)</li>
-              <li>HTTP instead of HTTPS: <code>http://spotifort.com/callback</code> (wrong)</li>
+              <li>Trailing slash: <code data-site-callback="/">https://spotifort.com/callback/</code> (wrong)</li>
+              <li>HTTP instead of HTTPS: <code data-site-callback="http">http://spotifort.com/callback</code> (wrong)</li>
               <li>Typo in domain: <code>https://spotifot.com/callback</code> (wrong)</li>
             </ul>
 

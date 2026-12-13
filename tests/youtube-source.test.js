@@ -303,7 +303,11 @@ describe('youtubeSource', () => {
     expect(youtubeSource.id).toBe(SOURCE_ID);
     expect(SOURCE_ID).toBe('youtube');
     expect(youtubeSource.label).toBe('YouTube Music');
+    vi.stubGlobal('window', { location: { origin: 'https://spotifort.com' } });
     expect(youtubeSource.isAvailable()).toBe(true);
+    vi.stubGlobal('window', { location: { origin: 'https://fortcast.app' } });
+    expect(youtubeSource.isAvailable()).toBe(false);
+    vi.unstubAllGlobals();
     expect(youtubeSource.isConnected()).toBe(false);
     await expect(youtubeSource.listPlaylists()).rejects.toMatchObject({ kind: 'auth' });
     await expect(youtubeSource.fetchArtists([])).rejects.toMatchObject({ kind: 'auth' });

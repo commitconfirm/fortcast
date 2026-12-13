@@ -1,0 +1,33 @@
+import { describe, it, expect } from 'vitest';
+import { isSiteOrigin, productionRedirectUri, youtubeOfferedAt } from '../src/core/site.js';
+
+describe('productionRedirectUri', () => {
+  it('uses the page origin on each site origin', () => {
+    expect(productionRedirectUri('https://spotifort.com')).toBe('https://spotifort.com/callback');
+    expect(productionRedirectUri('https://fortcast.app')).toBe('https://fortcast.app/callback');
+  });
+  it('falls back to spotifort.com on previews and lookalikes', () => {
+    expect(productionRedirectUri('https://abc123.spotifort.pages.dev')).toBe('https://spotifort.com/callback');
+    expect(productionRedirectUri('https://fortcast.app.evil.example')).toBe('https://spotifort.com/callback');
+    expect(productionRedirectUri('http://fortcast.app')).toBe('https://spotifort.com/callback');
+    expect(productionRedirectUri('')).toBe('https://spotifort.com/callback');
+  });
+});
+
+describe('isSiteOrigin', () => {
+  it('is an exact match', () => {
+    expect(isSiteOrigin('https://fortcast.app')).toBe(true);
+    expect(isSiteOrigin('https://www.fortcast.app')).toBe(false);
+  });
+});
+
+describe('youtubeOfferedAt', () => {
+  const registeredOrigins = ['https://spotifort.com', 'http://127.0.0.1:9090'];
+  it('needs a client id and a registered origin', () => {
+    expect(youtubeOfferedAt({ clientId: 'id', origin: 'https://spotifort.com', registeredOrigins })).toBe(true);
+    expect(youtubeOfferedAt({ clientId: 'id', origin: 'http://127.0.0.1:9090', registeredOrigins })).toBe(true);
+    expect(youtubeOfferedAt({ clientId: 'id', origin: 'https://fortcast.app', registeredOrigins })).toBe(false);
+    expect(youtubeOfferedAt({ clientId: 'id', origin: 'https://x.pages.dev', registeredOrigins })).toBe(false);
+    expect(youtubeOfferedAt({ clientId: '', origin: 'https://spotifort.com', registeredOrigins })).toBe(false);
+  });
+});

@@ -1,3 +1,7 @@
 // The Google OAuth client used by the optional YouTube Music import. A client id is public by design (it is sent in
 // the login URL); there is no client secret anywhere in this app. Leave it empty to hide the YouTube Music entry point.
 export const YOUTUBE_CLIENT_ID = '920332785826-9u62l0q0hrbh995em2rmmpple15mkgsq.apps.googleusercontent.com';
+
+// The origins whose /callback is registered as a redirect URI with this Google client. The import is offered only on
+// these; on any other origin (another domain, a preview) Google would refuse the login, so the entry point is hidden.
+export const YOUTUBE_REGISTERED_ORIGINS = ['https://spotifort.com', 'http://127.0.0.1:9090', 'http://localhost:9090'];
