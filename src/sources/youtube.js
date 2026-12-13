@@ -13,7 +13,8 @@
 // token is only ever sent to https://www.googleapis.com/youtube/.
 
 import { clearYouTubeAuth, getYouTubeToken, revokeYouTubeToken, startYouTubeAuth } from '../youtube-auth.js';
-import { YOUTUBE_CLIENT_ID } from '../youtube.config.js';
+import { YOUTUBE_CLIENT_ID, YOUTUBE_REGISTERED_ORIGINS } from '../youtube.config.js';
+import { youtubeOfferedAt } from '../core/site.js';
 import { likedSongsWeight } from '../core/pool.js';
 import { normalizeName } from '../core/normalize.js';
 import { log } from '../log.js';
@@ -321,8 +322,10 @@ export async function importYouTube(api, { playlists = [], sleep = defaultSleep,
 export const youtubeSource = {
   id: SOURCE_ID,
   label: 'YouTube Music',
-  /** @returns {boolean} whether the YouTube Music import is offered at all (a client id is configured) */
-  isAvailable: () => Boolean(YOUTUBE_CLIENT_ID),
+  /** @returns {boolean} whether the import is offered here (a client id is set and this origin is registered with Google) */
+  isAvailable: () =>
+    typeof window !== 'undefined' &&
+    youtubeOfferedAt({ clientId: YOUTUBE_CLIENT_ID, origin: window.location.origin, registeredOrigins: YOUTUBE_REGISTERED_ORIGINS }),
   /** Redirects to Google. */
   connect: () => startYouTubeAuth(YOUTUBE_CLIENT_ID),
   /** @returns {boolean} whether a token from this page load is still good (so no new login is needed) */

@@ -7,12 +7,16 @@
 // The Client ID is not stored here: src/store.js is the one place that persists it, and callers pass it in.
 
 import { log } from './log.js';
+import { productionRedirectUri } from './core/site.js';
 import { AUTH_PURPOSES, purposeFromState, stateWithPurpose, statesMatch } from './utils.js';
 
 export const LIBRARY_SCOPES = 'user-library-read user-top-read user-follow-read';
 export const PLAYLIST_SCOPE = 'playlist-modify-private';
 const SCOPES_FOR = { library: LIBRARY_SCOPES, playlist: PLAYLIST_SCOPE };
-const REDIRECT_URI = import.meta.env.DEV ? 'http://127.0.0.1:9090/callback' : 'https://spotifort.com/callback';
+/** The one redirect URI for this page, used for both the authorize request and the token exchange. */
+function redirectUri() {
+  return import.meta.env.DEV ? 'http://127.0.0.1:9090/callback' : productionRedirectUri(window.location.origin);
+}
 const AUTH_URL = 'https://accounts.spotify.com/authorize';
 const TOKEN_URL = 'https://accounts.spotify.com/api/token';
 const VERIFIER_KEY = 'spotifort_pkce_verifier';
@@ -107,7 +111,7 @@ export async function startAuth(clientId, purpose = 'library') {
   const params = new URLSearchParams({
     client_id: clientId,
     response_type: 'code',
-    redirect_uri: REDIRECT_URI,
+    redirect_uri: redirectUri(),
     scope: SCOPES_FOR[purpose],
     code_challenge_method: 'S256',
     code_challenge: codeChallenge,
@@ -172,7 +176,7 @@ export async function completeAuth(clientId) {
     const response = await fetch(TOKEN_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ client_id: clientId, grant_type: 'authorization_code', code, redirect_uri: REDIRECT_URI, code_verifier: codeVerifier }),
+      body: new URLSearchParams({ client_id: clientId, grant_type: 'authorization_code', code, redirect_uri: redirectUri(), code_verifier: codeVerifier }),
     });
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
