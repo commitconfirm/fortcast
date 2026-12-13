@@ -1,5 +1,26 @@
 import { describe, it, expect } from 'vitest';
-import { DEFAULT_SITE_ORIGIN, SITE_ORIGINS, isSiteOrigin, productionRedirectUri, youtubeOfferedAt } from '../src/core/site.js';
+import { APPLE_TOKEN_MARGIN_MS, DEFAULT_SITE_ORIGIN, SITE_ORIGINS, appleMusicOfferedAt, isSiteOrigin, productionRedirectUri, youtubeOfferedAt } from '../src/core/site.js';
+
+describe('appleMusicOfferedAt', () => {
+  const now = Date.UTC(2026, 11, 13);
+  const ok = { token: 'eyJ.x.y', expiresAt: now / 1000 + 30 * 86400, origins: SITE_ORIGINS, origin: 'https://fortcast.app', now };
+  it('needs a token that has not expired, on an origin it was signed for', () => {
+    expect(appleMusicOfferedAt(ok)).toBe(true);
+    expect(appleMusicOfferedAt({ ...ok, origin: 'https://spotifort.com' })).toBe(true);
+    expect(appleMusicOfferedAt({ ...ok, token: '' })).toBe(false);
+    expect(appleMusicOfferedAt({ ...ok, expiresAt: 0 })).toBe(false);
+    expect(appleMusicOfferedAt({ ...ok, expiresAt: now / 1000 - 1 })).toBe(false);
+    expect(appleMusicOfferedAt({ ...ok, origin: 'https://x.pages.dev' })).toBe(false);
+    expect(appleMusicOfferedAt({ ...ok, origin: 'http://127.0.0.1:9090' })).toBe(false);
+    expect(appleMusicOfferedAt({ ...ok, origins: ['http://127.0.0.1:9090'], origin: 'http://127.0.0.1:9090' })).toBe(true);
+    expect(appleMusicOfferedAt({ ...ok, origins: [] })).toBe(false);
+  });
+  it('treats a token within the margin of its expiry as expired', () => {
+    const edge = now / 1000 + APPLE_TOKEN_MARGIN_MS / 1000;
+    expect(appleMusicOfferedAt({ ...ok, expiresAt: edge })).toBe(false);
+    expect(appleMusicOfferedAt({ ...ok, expiresAt: edge + 1 })).toBe(true);
+  });
+});
 
 describe('productionRedirectUri', () => {
   it('uses the page origin on each site origin', () => {
