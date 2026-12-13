@@ -119,6 +119,52 @@ describe('importAppleLibrary', () => {
     expect(exact.capped).toBe(false);
   });
 
+  it('stops everything once one middle page has failed for good: no new requests, no progress, the page’s error', async () => {
+    const all = Array.from({ length: 1200 }, (_, i) => artist(i));
+    const started = [];
+    const progressAfter = [];
+    let rejected = false;
+    const pageError = new AppleMusicError('gateway', { kind: 'http', status: 502 });
+    const tick = () => new Promise((r) => setTimeout(r, 2));
+    // A real client over a fake fetch: offset 300 answers 502 twice (its one retry included); the others answer slowly.
+    const fetch = async (url, init) => {
+      const offset = Number(new URL(url).searchParams.get('offset'));
+      started.push(offset);
+      await tick();
+      if (init?.signal?.aborted) throw new DOMException('aborted', 'AbortError');
+      if (offset === 300) return { ok: false, status: 502, json: async () => ({}) };
+      return { ok: true, status: 200, json: async () => ({ data: all.slice(offset, offset + 100), next: 'x', meta: { total: 1200 } }) };
+    };
+    const api = createAppleApi({ developerToken: 'D', userToken: 'U', fetch, sleep: noSleep });
+    const run = importAppleLibrary(api, { onProgress: () => rejected && progressAfter.push(1) });
+    let reason;
+    await run.catch((err) => {
+      reason = err;
+      rejected = true;
+    });
+    const countAtRejection = started.length;
+    await new Promise((r) => setTimeout(r, 30)); // let any stray worker run
+    expect(reason).toMatchObject({ kind: 'http', status: 502 });
+    expect(started.filter((o) => o === 300)).toHaveLength(2);
+    expect(started.length).toBe(countAtRejection);
+    expect(started.length).toBeLessThan(12 + 1); // never all 12 pages
+    expect(Math.max(...started)).toBeLessThan(1200);
+    expect(progressAfter).toEqual([]);
+  });
+
+  it('does not retry a request whose import was already stopped', async () => {
+    const calls = [];
+    const controller = new AbortController();
+    const fetch = async () => {
+      calls.push(1);
+      controller.abort();
+      throw new TypeError('network');
+    };
+    const api = createAppleApi({ developerToken: 'D', userToken: 'U', fetch, sleep: noSleep });
+    await expect(api.get('x', { signal: controller.signal })).rejects.toBeTruthy();
+    expect(calls).toHaveLength(1);
+  });
+
   it('fails the whole import when a page fails', async () => {
     const api = { get: async (p) => (p.endsWith('offset=0') ? { data: Array.from({ length: 100 }, (_, i) => artist(i)), next: 'x', meta: { total: 300 } } : Promise.reject(new AppleMusicError('busy', { kind: 'rate' }))) };
     await expect(importAppleLibrary(api)).rejects.toMatchObject({ kind: 'rate' });

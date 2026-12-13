@@ -740,12 +740,15 @@ async function runAppleImport(userToken) {
   el.poolHeading.focus(); // the panel that started this is now hidden
   let result = null;
   let failure = null;
+  let settled = false; // a progress report arriving after the import ended must not replace its outcome
   try {
     result = await appleMusicSource.fetchArtists(userToken, (p) => {
-      if (gen === app.importGen) setImportStatus(appleProgressText(p), p.total ? p : undefined);
+      if (!settled && gen === app.importGen) setImportStatus(appleProgressText(p), p.total ? p : undefined);
     });
   } catch (err) {
     failure = err;
+  } finally {
+    settled = true;
   }
   // Finished or failed: sign out and remove MusicKit's token from storage before anything is reported.
   await signOutAppleMusic();

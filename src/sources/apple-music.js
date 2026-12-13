@@ -58,19 +58,24 @@ export function libraryArtistsPath(offset) {
 /**
  * A GET client for the Apple Music API.
  * @param {{ developerToken: string, userToken: string, fetch?: typeof fetch, sleep?: (ms: number) => Promise<void> }} options
- * @returns {{ get: (path: string) => Promise<any> }}
+ * @returns {{ get: (path: string, options?: { signal?: AbortSignal }) => Promise<any> }} a signal that is aborted
+ *   cancels the request and stops its retry
  */
 export function createAppleApi({ developerToken, userToken, fetch: fetchFn = (...a) => globalThis.fetch(...a), sleep = defaultSleep }) {
-  async function get(path) {
+  async function get(path, { signal } = {}) {
     const url = new URL(path, API_BASE).href;
     // Both tokens must only ever go to Apple's API host.
     if (!url.startsWith(API_BASE)) throw new Error('Refusing to send the tokens to an unexpected host');
     const init = { headers: { Authorization: `Bearer ${developerToken}`, 'Music-User-Token': userToken } };
+    if (signal) init.signal = signal;
+    const stopped = () => new AppleMusicError('The import was stopped.', { kind: 'aborted' });
     for (let attempt = 1; ; attempt++) {
+      if (signal?.aborted) throw stopped();
       let res;
       try {
         res = await fetchFn(url, init);
       } catch {
+        if (signal?.aborted) throw stopped();
         if (attempt < 2) {
           await sleep(1000);
           continue;
@@ -78,7 +83,7 @@ export function createAppleApi({ developerToken, userToken, fetch: fetchFn = (..
         throw new AppleMusicError('Could not reach Apple Music. Check your connection and try again.', { kind: 'network' });
       }
       if (res.ok) return res.json();
-      if (res.status >= 500 && attempt < 2) {
+      if (res.status >= 500 && attempt < 2 && !signal?.aborted) {
         await sleep(1000);
         continue;
       }
@@ -119,18 +124,35 @@ const totalOf = (page) => (Number.isInteger(page?.meta?.total) && page.meta.tota
 export async function importAppleLibrary(api, { onProgress = () => {}, cap = ARTIST_CAP, concurrency = CONCURRENCY } = {}) {
   const pages = new Map(); // offset -> data
   let requests = 0;
+  // Once one page has failed for good the import is over: the other readers start no request, report no progress,
+  // and their requests in flight are aborted (the user token must not go on being used).
+  const controller = new AbortController();
+  let failed = false;
   const fetchPage = async (offset) => {
+    if (failed) return null;
     requests++;
-    const page = await api.get(libraryArtistsPath(offset));
-    pages.set(offset, pageData(page));
-    return page;
+    try {
+      const page = await api.get(libraryArtistsPath(offset), { signal: controller.signal });
+      if (failed) return null;
+      pages.set(offset, pageData(page));
+      return page;
+    } catch (err) {
+      if (!failed) {
+        failed = true;
+        controller.abort();
+      }
+      throw err;
+    }
+  };
+  const report = (p) => {
+    if (!failed) onProgress(p);
   };
   let done = 0;
   const first = await fetchPage(0);
   const reported = totalOf(first);
   const target = () => Math.min(cap, Math.max(reported ?? 0, done));
   done += pageData(first).length;
-  onProgress({ phase: 'artists', done: Math.min(done, cap), total: target() });
+  report({ phase: 'artists', done: Math.min(done, cap), total: target() });
 
   let more = hasMore(first);
   let offset = PAGE_LIMIT;
@@ -141,9 +163,10 @@ export async function importAppleLibrary(api, { onProgress = () => {}, cap = ART
     let last = first;
     await mapLimit(offsets, Math.max(1, Math.min(concurrency, CONCURRENCY)), async (o) => {
       const page = await fetchPage(o);
+      if (failed) return; // another page failed: take no more offsets, say nothing more
       done += pageData(page).length;
       if (o === offsets[offsets.length - 1]) last = page;
-      onProgress({ phase: 'artists', done: Math.min(done, cap), total: target() });
+      report({ phase: 'artists', done: Math.min(done, cap), total: target() });
     });
     offset = PAGE_LIMIT * (offsets.length + 1);
     more = hasMore(last);
@@ -152,7 +175,7 @@ export async function importAppleLibrary(api, { onProgress = () => {}, cap = ART
   while (more && offset < cap) {
     const page = await fetchPage(offset);
     done += pageData(page).length;
-    onProgress({ phase: 'artists', done: Math.min(done, cap), total: target() });
+    report({ phase: 'artists', done: Math.min(done, cap), total: target() });
     more = hasMore(page);
     offset += PAGE_LIMIT;
   }
