@@ -3,7 +3,7 @@
 State last updated 2026-12-13. 413 artists on the lineup.
 Fix anything below by adding an entry to `data/2027/overrides.json`, then run `npm run lineup:build`.
 
-similarity.json: reverse-index cutoff 0.1 (lowest that fits the size budget), 18211 names, 576.3 KB raw.
+similarity.json: reverse-index cutoff 0.1 (lowest that fits the size budget), 18138 names, 574.4 KB raw.
 
 ## Lineup source
 Source this run: the vendor API. 413 performers included.
@@ -48,29 +48,26 @@ Excluded by tag, not matched against music services (37):
 - TRICA (🫶 Treefort For Good, Forts, All Ages, Kidfort)
 
 ## Spotify ids by source
-override 25, festival artist link 364, festival album link 3, search 21, none 0
+override 29, festival artist link 364, festival album link 3, search 17, none 0
 
 ## Festival link differs from earlier search result (0)
 The festival link wins. Check the earlier result was wrong, not the festival link.
 - none
 
 ## Festival Spotify link is not an artist or album page (4)
-- Jeffrey Lewis & The Voltage: user: https://open.spotify.com/user/fg6ylt9wluyvy6ogfdnvjwsak (resolved by search, inexact)
+- Jeffrey Lewis & The Voltage: user: https://open.spotify.com/user/fg6ylt9wluyvy6ogfdnvjwsak (resolved by override, manual)
 - Sautrah: user: https://open.spotify.com/user/sautrah (resolved by override, manual)
 - Pace Jackson: user: https://open.spotify.com/user/v8vry6u90ev8d1wdcl4sqe19z (resolved by override, manual)
 - Scotty Mac &The Nugs: track: https://open.spotify.com/track/5T6HQ5uPVSLxesjFeUZBha (resolved by search, exact)
 
-## No festival Spotify link, resolved by search: the weakest matches (19)
+## No festival Spotify link, resolved by search: the weakest matches (16)
 - LP Giobbi -> LP Giobbi https://open.spotify.com/artist/3oKnyRhYWzNsTiss5n4Z1J (ambiguous)
 - Thomas Dollbaum -> Thomas Dollbaum https://open.spotify.com/artist/3TBOFVWrSRdDxKjNxBdlKZ (exact)
 - Built to Spill -> Built To Spill https://open.spotify.com/artist/3kbBWco9PZ5eSQsNScwG6U (exact)
 - emlo -> Emlo https://open.spotify.com/artist/1BHivWEpmuwIT1rBtmI0fb (exact)
-- FOMO Music Collective -> Fomo Music https://open.spotify.com/artist/6NXs46xsiRohyViQfBAoGB (inexact, unverified)
-- Girl Ultra -> Girl Ultra https://open.spotify.com/artist/7i1CyQ1fogh4bkj3EPj3ls (ambiguous, unverified)
 - GZA -> GZA https://open.spotify.com/artist/6ns6XAOsw4B0nDUIovAOUO (exact)
 - Industry Plant -> Industry Plant https://open.spotify.com/artist/5n0OgnVm61XqQKxOweJpJs (ambiguous, unverified)
 - Jackson Cole -> jackson cole https://open.spotify.com/artist/0TmeD4Q2ALK1uGU8T4BwMh (ambiguous, unverified)
-- jilly.FM -> Jilly FM https://open.spotify.com/artist/7BHX9sPUBWNMUBoPUVF18i (inexact, unverified)
 - kg.lin -> KG-Lin https://open.spotify.com/artist/3PN0XvjZXhVej9TkMD6dGg (inexact, unverified)
 - Landon Wordswell -> Landon Wordswell https://open.spotify.com/artist/02D5bR6gCw7i1Rlb9RJw8o (ambiguous)
 - Legz -> Legz https://open.spotify.com/artist/1PVmbY8oddaC4WIF1mCPTC (exact)
@@ -316,36 +313,32 @@ The festival link wins. Check the earlier result was wrong, not the festival lin
 ## Renamed by the festival, number kept (0)
 - none
 
-## Spotify: inexact matches, top hit used (4)
-- Jeffrey Lewis & The Voltage -> Jeffrey Lewis https://open.spotify.com/artist/2Icsf5D1lAs2EFx6kggg5D
-- FOMO Music Collective -> Fomo Music https://open.spotify.com/artist/6NXs46xsiRohyViQfBAoGB
-- jilly.FM -> Jilly FM https://open.spotify.com/artist/7BHX9sPUBWNMUBoPUVF18i
+## Spotify: inexact matches, top hit used (1)
 - kg.lin -> KG-Lin https://open.spotify.com/artist/3PN0XvjZXhVej9TkMD6dGg
 
-## Spotify: several artists share the exact name, first used (5)
+## Spotify: several artists share the exact name, first used (4)
 
 ### Confirmed by MusicBrainz, not flagged (2)
 LP Giobbi, Landon Wordswell
 
-### Needs a human look, flagged unverified (3)
-- Girl Ultra -> https://open.spotify.com/artist/7i1CyQ1fogh4bkj3EPj3ls
+### Needs a human look, flagged unverified (2)
 - Industry Plant -> https://open.spotify.com/artist/5n0OgnVm61XqQKxOweJpJs
 - Jackson Cole -> https://open.spotify.com/artist/0TmeD4Q2ALK1uGU8T4BwMh
 
-## Spotify: owner-accepted unconfirmed matches, flagged unverified (2)
-- PLAYDEAD -> https://open.spotify.com/artist/6rZf3CPChuam4RdRiT0lR9
-- SOOT -> https://open.spotify.com/artist/0U98BlSqzrAWjctKQwVccL
+## Spotify: owner-accepted unconfirmed matches, flagged unverified (0)
+- none
 
 ## Last.fm autocorrected to a different artist, data not used (0)
 - none
 
-## No Last.fm similar artists (55)
+## No Last.fm similar artists (56)
 - Bad Quitters: Last.fm returned an empty list (77 listeners)
 - Fatal Femmes: Last.fm returned an empty list (18 listeners)
 - JÜN: Last.fm returned an empty list (71 listeners)
 - PLAYDEAD: skipped by override
 - Sam & Louise Sullivan: Last.fm returned an empty list (11 listeners)
 - Sautrah: Last.fm returned an empty list (3 listeners)
+- SOOT: stale (override changed the name)
 - Sunbloc: skipped by override
 - Alyssa Joy Claffey: Last.fm returned an empty list (1 listeners)
 - Andrew Sheppard & Mothership: not found on Last.fm
