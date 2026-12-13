@@ -82,9 +82,18 @@ describe('_headers CSP', () => {
     expect(csp).not.toContain("'unsafe-eval'");
     expect(csp.match(/apple\.com/g)).toHaveLength(2);
   });
-  it('lets the page keep its link to a pop-up it opens (Apple’s sign-in answers the opener)', () => {
+  it('lets only the app page (/ and /callback) keep its link to a pop-up it opens (Apple’s sign-in answers the opener)', () => {
     const headers = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
-    expect(headers).toMatch(/^\s*Cross-Origin-Opener-Policy:\s*same-origin-allow-popups\s*$/m);
+    const blocks = Object.fromEntries(headers.split(/\n(?=\S)/).filter((b) => b.startsWith('/')).map((b) => {
+      const [path, ...lines] = b.split('\n');
+      return [path.trim(), lines.map((l) => l.trim()).filter((l) => /Cross-Origin-Opener-Policy/.test(l))];
+    }));
+    expect(blocks['/*']).toEqual(['Cross-Origin-Opener-Policy: same-origin']);
+    // The detach must come first, or Cloudflare joins both values with a comma.
+    const relaxed = ['! Cross-Origin-Opener-Policy', 'Cross-Origin-Opener-Policy: same-origin-allow-popups'];
+    expect(blocks['/']).toEqual(relaxed);
+    expect(blocks['/callback']).toEqual(relaxed);
+    expect(Object.keys(blocks).filter((k) => blocks[k].length)).toEqual(['/*', '/', '/callback']);
   });
 });
 
