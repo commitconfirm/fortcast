@@ -721,10 +721,10 @@ a {
   position: absolute;
   z-index: 10;
   left: 0;
-  top: 100%;
+  bottom: 100%;
   width: max-content;
   max-width: min(20rem, 100%);
-  margin-top: 0.25rem;
+  margin-bottom: 0.5rem;
   padding: 0.5rem 0.75rem;
   background: var(--white);
   color: var(--black);
