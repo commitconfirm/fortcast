@@ -9,7 +9,7 @@ import {
   useRelativeBands, validExamples, LARGE_POOL, RELATIVE_STRONG,
   playlistIntro, playlistProgressText, leftOutGroups, searchStopText, releasesStopText, playlistOutcome, playlistFailure,
   PLAYLIST_VISIBILITY_NOTE, beyondCapText, loginIsDead,
-  expireYouTube, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_MAX_AGE_DAYS,
+  NO_DATA_ACTION_LABEL, noDataText, expireYouTube, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_MAX_AGE_DAYS,
 } from '../src/app/state.js';
 import { matchPool } from '../src/core/match.js';
 
@@ -228,7 +228,7 @@ const planOf = (artists, leftOut = 0, beyondCap = 0) => ({
   leftOut: Array.from({ length: leftOut }, (_, i) => ({ n: 1000 + i, name: `L${i}`, reason: 'unverified' })),
   beyondCap,
 });
-const NAME = 'Spotifort: Treefort 2030 · Nov 23, 2026';
+const NAME = 'Fortcast: Treefort 2030 · Nov 23, 2026';
 const base = {
   url: 'https://open.spotify.com/playlist/PL1', playlistId: 'PL1', name: NAME, trackCount: 6, artistCount: 2, plannedTracks: 6,
   leftOut: [], newestReleases: [], searchExhausted: false, searchStopReason: null, releasesExhausted: false, releasesStopReason: null, error: null,
@@ -606,6 +606,28 @@ describe('YouTube Music', () => {
       expect(youtubeImportSummary({ count: 2, liked: 3, skipped: 1, likedCapped: true })).toContain('1 item was not music we can name');
       expect(youtubeImportSummary({ count: 2, liked: 3, likedCapped: true })).toContain('Only the first 10,000 songs of your Liked Music were read.');
     });
+    it('says plainly when liked videos were read instead of Liked Music', () => {
+      const text = youtubeImportSummary({ count: 40, liked: 900, via: 'likes', skipped: 12 });
+      expect(text).toBe(
+        'Imported 40 artists from 900 liked videos. YouTube Music’s Liked Music could not be read, so your liked videos were read instead: YouTube gives at most about 1,000 of them, and they include videos that are not songs. ' +
+          '12 items were not music we can name (only songs on an artist’s “Topic” channel name an artist), so they were skipped.'
+      );
+      expect(text).not.toContain('in your Liked Music.');
+      expect(youtubeImportSummary({ count: 1, liked: 1, via: 'likes' })).toContain('from 1 liked video.');
+      expect(youtubeImportSummary({ count: 5, liked: 9, via: 'likes', playlistsRead: ['A'] })).toContain('from 9 liked videos and 1 playlist.');
+    });
+    it('gives both numbers when clearly fewer songs were read than YouTube reported', () => {
+      const text = youtubeImportSummary({ count: 300, liked: 800, likedTotal: 1071, via: 'LM' });
+      expect(text).toContain(' YouTube reported 1,071 songs in your Liked Music, but only 800 could be read.');
+      expect(text.startsWith('Imported 300 artists from 800 songs in your Liked Music.')).toBe(true);
+    });
+    it('does not warn on a small difference, an exact count, the cap notice or the fallback', () => {
+      expect(youtubeImportSummary({ count: 3, liked: 1065, likedTotal: 1071, via: 'LM' })).not.toContain('YouTube reported');
+      expect(youtubeImportSummary({ count: 3, liked: 1071, likedTotal: 1071, via: 'LM' })).not.toContain('YouTube reported');
+      expect(youtubeImportSummary({ count: 3, liked: 10000, likedTotal: 12000, via: 'LM', likedCapped: true })).not.toContain('YouTube reported');
+      expect(youtubeImportSummary({ count: 3, liked: 900, likedTotal: 3000, via: 'likes' })).not.toContain('YouTube reported');
+      expect(youtubeImportSummary({ count: 3, liked: 10, likedTotal: 19, via: 'LM' })).not.toContain('YouTube reported');
+    });
     it('an import with no nameable artists says so instead of claiming success', () => {
       expect(youtubeImportSummary({ count: 0, liked: 5, skipped: 5 })).toMatch(/^Your YouTube Music had no artists we could name/);
     });
@@ -629,5 +651,15 @@ describe('youtubeRevokeNote', () => {
     expect(youtubeRevokeNote('failed')).toBe(YOUTUBE_REVOKE_FAILED_NOTE);
     expect(youtubeRevokeNote('unconfirmed')).toBe('');
     expect(youtubeRevokeNote('none')).toBe('');
+  });
+});
+
+describe('noDataText', () => {
+  it('says why in plain words, keeps the typed name verbatim, and does not sound like an error', () => {
+    const t = noDataText('The Beatles');
+    expect(t).toBe('No one playing Treefort this year is a close enough match to “The Beatles” in our similar-artist data. That’s common for very well-known artists.');
+    expect(t).not.toMatch(/don't have|error|unknown/i);
+    expect(noDataText('<b>x</b>')).toContain('“<b>x</b>”');
+    expect(NO_DATA_ACTION_LABEL).toBe('Pick the genres you like instead');
   });
 });

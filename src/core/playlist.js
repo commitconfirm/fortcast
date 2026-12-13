@@ -12,7 +12,7 @@ export const MAX_PLAYLIST_ARTISTS = 100;
 export const MAX_RELEASES = 3;
 export const ADD_BATCH_SIZE = 100;
 export const LEFT_OUT = Object.freeze({ UNVERIFIED: 'unverified', NO_SPOTIFY: 'no-spotify', NO_TRACKS: 'no-tracks', QUOTA: 'quota', LOOKUP_FAILED: 'lookup-failed' });
-export const PLAYLIST_DESCRIPTION = 'Made with spotifort.com. Not affiliated with Treefort Music Fest or Spotify.';
+export const PLAYLIST_DESCRIPTION = 'Made with fortcast.app. Not affiliated with Treefort Music Fest or Spotify.';
 
 const MAX_TITLE = 300;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -255,11 +255,11 @@ export function newestReleases(albums, max = MAX_RELEASES) {
 /**
  * @param {number|string} year festival year
  * @param {Date} date when not a valid Date, the name has no date
- * @returns {string} e.g. "Spotifort: Treefort 2027 · Nov 23, 2026"
+ * @returns {string} e.g. "Fortcast: Treefort 2027 · Nov 23, 2026"
  */
 export function playlistName(year, date) {
-  if (!(date instanceof Date) || Number.isNaN(date.getTime())) return `Spotifort: Treefort ${year}`;
-  return `Spotifort: Treefort ${year} \u00b7 ${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) return `Fortcast: Treefort ${year}`;
+  return `Fortcast: Treefort ${year} \u00b7 ${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
 }
 
 /**

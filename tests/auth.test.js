@@ -68,6 +68,30 @@ describe('startAuth', () => {
   });
 });
 
+describe('stored login values', () => {
+  it('are kept under the fortcast names', async () => {
+    const { store } = stubBrowser();
+    await startAuth(CLIENT);
+    expect([...store.keys()].sort()).toEqual(['fortcast_oauth_state', 'fortcast_pkce_verifier']);
+  });
+  it('a login started under the spotifort names (before a deploy) still completes, and both names are removed', async () => {
+    const first = stubBrowser();
+    await startAuth(CLIENT);
+    const legacy = new Map([['spotifort_oauth_state', first.store.get('fortcast_oauth_state')], ['spotifort_pkce_verifier', first.store.get('fortcast_pkce_verifier')]]);
+    const back = stubBrowser({ search: `?code=c&state=${encodeURIComponent(legacy.get('spotifort_oauth_state'))}` });
+    for (const [k, v] of legacy) back.store.set(k, v);
+    vi.stubGlobal('fetch', tokenFetch({ access_token: 'tok' }));
+    await expect(completeAuth(CLIENT)).resolves.toEqual({ token: 'tok', purpose: 'library' });
+    expect(back.store.size).toBe(0);
+  });
+  it('clearAuth removes both the old and the new names', () => {
+    const { store } = stubBrowser();
+    for (const k of ['fortcast_oauth_state', 'fortcast_pkce_verifier', 'spotifort_oauth_state', 'spotifort_pkce_verifier']) store.set(k, 'x');
+    clearAuth();
+    expect(store.size).toBe(0);
+  });
+});
+
 describe('completeAuth', () => {
   it('returns the purpose of a playlist login and records the scopes Spotify granted', async () => {
     const { result } = await roundTrip('playlist', { tokenBody: { access_token: 'tok', scope: 'playlist-modify-private' } });

@@ -62,12 +62,13 @@ export function retryAfterSeconds(value) {
  * could create a second playlist or add a batch of tracks twice. A 429
  * whose body says QUOTA_EXCEEDED is a daily quota, not a rate limit: it throws kind 'quota' at once, with no wait.
  * @param {{ token: string, fetch?: typeof fetch, sleep?: (ms: number) => Promise<void> }} options
- * @returns {{ get: (path: string) => Promise<any>, post: (path: string, body: unknown) => Promise<any> }}
+ * @returns {{ get: (path: string, options?: { signal?: AbortSignal }) => Promise<any>, post: (path: string, body: unknown) => Promise<any> }}
+ *   a GET whose signal is aborted cancels the request and is never retried;
  *   path relative to /v1/, e.g. 'me/tracks?limit=50'. post resolves with the parsed JSON, or null when the body is
  *   empty or not JSON.
  */
 export function createApi({ token, fetch: fetchFn = (...a) => globalThis.fetch(...a), sleep = defaultSleep }) {
-  async function request(method, path, body) {
+  async function request(method, path, body, signal) {
     const url = new URL(path, API_BASE).href;
     // The bearer token must only ever go to Spotify's API host.
     if (!url.startsWith(API_ORIGIN)) throw new Error('Refusing to send the access token to an unexpected host');
@@ -77,11 +78,15 @@ export function createApi({ token, fetch: fetchFn = (...a) => globalThis.fetch(.
       init.headers['Content-Type'] = 'application/json';
       init.body = JSON.stringify(body);
     }
+    if (signal) init.signal = signal;
+    const stopped = () => new SpotifyError('The import was stopped.', { kind: 'aborted' });
     for (let attempt = 1; ; attempt++) {
+      if (signal?.aborted) throw stopped();
       let res;
       try {
         res = await fetchFn(url, init);
       } catch (err) {
+        if (signal?.aborted) throw stopped();
         if (method === 'POST' || attempt >= MAX_ATTEMPTS) throw new SpotifyError('Could not reach Spotify. Check your connection and try again.', { kind: 'network' });
         await sleep(500 * 2 ** (attempt - 1));
         continue;
@@ -99,6 +104,7 @@ export function createApi({ token, fetch: fetchFn = (...a) => globalThis.fetch(.
         log.warn('Spotify 429', { status: res.status, retryAfter: res.headers?.get?.('Retry-After') ?? null, body: errBody, request: `${method} ${pathOnly(url)}` });
         if (errBody?.error?.reason === 'QUOTA_EXCEEDED') throw new SpotifyError(QUOTA_MESSAGE, { kind: 'quota', status: 429 });
       }
+      if (signal?.aborted) throw stopped();
       if (attempt < MAX_ATTEMPTS && res.status === 429) {
         const wait = retryAfterSeconds(res.headers?.get?.('Retry-After'));
         log.warn(`Spotify rate limit; waiting ${wait}s`);
@@ -116,7 +122,7 @@ export function createApi({ token, fetch: fetchFn = (...a) => globalThis.fetch(.
     }
   }
   return {
-    get: (path) => request('GET', path),
+    get: (path, { signal } = {}) => request('GET', path, undefined, signal),
     post: (path, body) => request('POST', path, body),
   };
 }
@@ -153,6 +159,10 @@ function countPage(items, counts) {
  */
 export async function fetchLikedSongs(api, onProgress = () => {}) {
   const counts = new Map();
+  // Once one page has failed the import is over: the other readers start no request, report no progress, and their
+  // requests in flight are aborted, so the failure the caller shows is the last thing it hears.
+  const controller = new AbortController();
+  let failed = false;
   const first = await api.get(`me/tracks?limit=${PAGE_SIZE}&offset=0`);
   const total = Number.isInteger(first?.total) && first.total >= 0 ? first.total : 0;
   countPage(first?.items, counts);
@@ -161,7 +171,18 @@ export async function fetchLikedSongs(api, onProgress = () => {}) {
   const offsets = [];
   for (let o = PAGE_SIZE; o < total; o += PAGE_SIZE) offsets.push(o);
   await mapLimit(offsets, CONCURRENCY, async (offset) => {
-    const page = await api.get(`me/tracks?limit=${PAGE_SIZE}&offset=${offset}`);
+    if (failed) return;
+    let page;
+    try {
+      page = await api.get(`me/tracks?limit=${PAGE_SIZE}&offset=${offset}`, { signal: controller.signal });
+    } catch (err) {
+      if (!failed) {
+        failed = true;
+        controller.abort();
+      }
+      throw err;
+    }
+    if (failed) return;
     countPage(page?.items, counts);
     done += Array.isArray(page?.items) ? page.items.length : 0;
     onProgress({ phase: 'liked', done: Math.min(done, total), total });

@@ -114,45 +114,45 @@ tags: indie rock; similar entries: 250
 tags: shoegaze, grunge, alternative rock, post-hardcore, alternative metal; similar entries: 250
 1. Modern Color  1.00 [direct] (d 1.00, g 0.78, t 0.70)
 2. Midrift  0.73 [direct] (d 0.43, g 0.61, t 0.60)
-3. Worlds Worst  0.68 [direct] (d 0.46, g 0.48, t 0.40)
+3. Worlds Worst  0.68 [direct] (d 0.46, g 0.48, t 0.39)
 4. Her New Knife  0.63 [neighbours] (d 0.27, g 0.55, t 0.61)
-5. smush  0.62 [neighbours] (d 0.24, g 0.51, t 0.72)
-6. Pure Hex  0.61 [neighbours] (d 0.22, g 0.51, t 0.73)
+5. smush  0.62 [neighbours] (d 0.24, g 0.51, t 0.71)
+6. Pure Hex  0.61 [neighbours] (d 0.22, g 0.51, t 0.72)
 7. Bleary Eyed  0.54 [neighbours] (d 0.24, g 0.41, t 0.50)
-8. Misfire SD  0.51 [neighbours] (d 0.17, g 0.39, t 0.64)
-9. Balance and Composure  0.37 [direct] (d 0.27, g 0.14, t 0.17)
+8. Misfire SD  0.51 [neighbours] (d 0.17, g 0.39, t 0.63)
+9. Balance and Composure  0.37 [direct] (d 0.27, g 0.14, t 0.18)
 10. Wishy  0.35 [tags] (d 0.14, g 0.12, t 0.59)
-11. Drug Church  0.27 [direct] (d 0.20, g 0.08, t 0.13)
+11. Drug Church  0.28 [direct] (d 0.20, g 0.08, t 0.14)
 12. Horse Jumper of Love  0.25 [neighbours] (d 0.00, g 0.25, t 0.32)
 
 ### Truth Club
 tags: post-punk, indie rock, alternative rock; similar entries: 250
 1. Bleary Eyed  1.00 [direct] (d 1.00, g 0.16, t 0.12)
 2. Robber Robber  0.63 [direct] (d 0.47, g 0.37, t 0.16)
-3. Iceage  0.50 [neighbours] (d 0.18, g 0.33, t 0.71)
+3. Iceage  0.51 [neighbours] (d 0.18, g 0.33, t 0.72)
 4. Palehound  0.46 [direct] (d 0.37, g 0.17, t 0.09)
 5. Ribbon Skirt  0.44 [neighbours] (d 0.21, g 0.32, t 0.29)
 6. Lily Seabird  0.41 [direct] (d 0.30, g 0.17, t 0.15)
 7. Golomb  0.41 [direct] (d 0.21, g 0.30, t 0.14)
-8. Telehealth  0.36 [neighbours] (d 0.09, g 0.30, t 0.34)
+8. Telehealth  0.36 [neighbours] (d 0.09, g 0.30, t 0.35)
 9. Lime Garden  0.34 [neighbours] (d 0.16, g 0.26, t 0.15)
-10. La Sécurité  0.32 [neighbours] (d 0.00, g 0.36, t 0.30)
-11. Summer Cannibals  0.32 [direct] (d 0.22, g 0.11, t 0.19)
+10. La Sécurité  0.32 [neighbours] (d 0.00, g 0.36, t 0.31)
+11. Summer Cannibals  0.32 [direct] (d 0.22, g 0.11, t 0.18)
 12. Ok Cowgirl  0.31 [direct] (d 0.20, g 0.12, t 0.19)
 
 ### Drug Church
 tags: hardcore, post-hardcore, hardcore punk, punk, emo; similar entries: 250
 1. Soul Glo  0.86 [direct] (d 0.71, g 0.54, t 0.66)
 2. One Step Closer  0.84 [direct] (d 0.62, g 0.68, t 0.63)
-3. Balance and Composure  0.55 [direct] (d 0.35, g 0.28, t 0.45)
-4. Ingrown  0.51 [neighbours] (d 0.22, g 0.38, t 0.47)
+3. Balance and Composure  0.55 [direct] (d 0.35, g 0.28, t 0.46)
+4. Ingrown  0.51 [neighbours] (d 0.22, g 0.38, t 0.46)
 5. Truck Violence  0.37 [direct] (d 0.22, g 0.13, t 0.38)
 6. Niis  0.36 [neighbours] (d 0.14, g 0.22, t 0.40)
 7. Love Letter  0.32 [tags] (d 0.08, g 0.08, t 0.74)
-8. Modern Color  0.31 [direct] (d 0.15, g 0.14, t 0.30)
-9. Enter Shikari  0.29 [tags] (d 0.11, g 0.12, t 0.41)
-10. Narrow Head  0.27 [direct] (d 0.20, g 0.08, t 0.13)
-11. Iceage  0.26 [direct] (d 0.11, g 0.11, t 0.32)
+8. Modern Color  0.31 [direct] (d 0.15, g 0.14, t 0.31)
+9. Enter Shikari  0.29 [tags] (d 0.11, g 0.12, t 0.42)
+10. Narrow Head  0.28 [direct] (d 0.20, g 0.08, t 0.14)
+11. Iceage  0.26 [direct] (d 0.11, g 0.11, t 0.33)
 12. Trauma Kit  0.18 [tags] (d 0.00, g 0.00, t 0.61)
 
 ### Black Lips
@@ -243,32 +243,32 @@ tags: experimental, electronic, art pop, ambient, freak folk; similar entries: 2
 
 ### Sleaford Mods
 tags: post-punk, crank wave, spoken word, rap punk, punk; similar entries: 250
-1. Fat Dog  0.62 [neighbours] (d 0.30, g 0.56, t 0.32)
+1. Fat Dog  0.62 [neighbours] (d 0.30, g 0.56, t 0.33)
 2. Iceage  0.45 [neighbours] (d 0.13, g 0.38, t 0.46)
-3. Poison Ruïn  0.33 [direct] (d 0.16, g 0.10, t 0.45)
-4. Truth Club  0.29 [tags] (d 0.00, g 0.21, t 0.56)
+3. Poison Ruïn  0.33 [direct] (d 0.16, g 0.10, t 0.46)
+4. Truth Club  0.29 [tags] (d 0.00, g 0.21, t 0.57)
 5. La Sécurité  0.28 [neighbours] (d 0.00, g 0.35, t 0.15)
-6. Telehealth  0.15 [neighbours] (d 0.00, g 0.14, t 0.20)
+6. Telehealth  0.16 [neighbours] (d 0.00, g 0.14, t 0.21)
 7. Lime Garden  0.15 [neighbours] (d 0.01, g 0.20, t 0.00)
-8. Ribbon Skirt  0.13 [neighbours] (d 0.00, g 0.14, t 0.12)
-9. Delivery  0.09 [neighbours] (d 0.03, g 0.09, t 0.00)
-10. low-fi  0.09 [tags] (d 0.00, g 0.00, t 0.29)
-11. Destrends  0.08 [tags] (d 0.00, g 0.00, t 0.27)
+8. Ribbon Skirt  0.13 [neighbours] (d 0.00, g 0.14, t 0.13)
+9. low-fi  0.09 [tags] (d 0.00, g 0.00, t 0.30)
+10. Delivery  0.09 [neighbours] (d 0.03, g 0.09, t 0.00)
+11. Destrends  0.09 [tags] (d 0.00, g 0.00, t 0.28)
 
 ### Iceage
 tags: post-punk, punk, post-hardcore, rock, hardcore punk; similar entries: 250
 1. Soul Glo  0.60 [direct] (d 0.53, g 0.16, t 0.13)
-2. Truth Club  0.50 [neighbours] (d 0.18, g 0.33, t 0.71)
-3. Fat Dog  0.48 [neighbours] (d 0.19, g 0.37, t 0.41)
+2. Truth Club  0.51 [neighbours] (d 0.18, g 0.33, t 0.72)
+3. Fat Dog  0.48 [neighbours] (d 0.19, g 0.37, t 0.42)
 4. Sleaford Mods  0.45 [neighbours] (d 0.13, g 0.38, t 0.46)
 5. Poison Ruïn  0.45 [direct] (d 0.22, g 0.20, t 0.58)
 6. Truck Violence  0.44 [direct] (d 0.28, g 0.25, t 0.21)
 7. Telehealth  0.44 [direct] (d 0.28, g 0.21, t 0.26)
 8. Robber Robber  0.38 [direct] (d 0.25, g 0.24, t 0.00)
-9. Ribbon Skirt  0.28 [direct] (d 0.17, g 0.14, t 0.16)
-10. Drug Church  0.26 [direct] (d 0.11, g 0.11, t 0.32)
-11. SOOT  0.24 [tags] (d 0.03, g 0.03, t 0.67)
-12. La Sécurité  0.24 [neighbours] (d 0.02, g 0.26, t 0.19)
+9. Ribbon Skirt  0.29 [direct] (d 0.17, g 0.14, t 0.16)
+10. Drug Church  0.26 [direct] (d 0.11, g 0.11, t 0.33)
+11. La Sécurité  0.24 [neighbours] (d 0.02, g 0.26, t 0.19)
+12. Twisted Teens  0.16 [neighbours] (d 0.03, g 0.14, t 0.14)
 
 ### Guitar Wolf
 tags: punk, garage punk, garage rock, rock, j-rock; similar entries: 250
@@ -277,23 +277,23 @@ tags: punk, garage punk, garage rock, rock, j-rock; similar entries: 250
 3. Twisted Teens  0.31 [tags] (d 0.13, g 0.12, t 0.47)
 4. Carrion Kids  0.24 [tags] (d 0.00, g 0.00, t 0.81)
 5. Street Play  0.22 [tags] (d 0.00, g 0.02, t 0.70)
-6. Grocery Bag  0.18 [tags] (d 0.00, g 0.08, t 0.45)
+6. Grocery Bag  0.18 [tags] (d 0.00, g 0.08, t 0.46)
 7. Forty Feet Tall  0.15 [neighbours] (d 0.00, g 0.12, t 0.24)
 8. Iceage  0.13 [tags] (d 0.00, g 0.04, t 0.33)
 9. The Black Tones  0.11 [tags] (d 0.00, g 0.00, t 0.37)
-10. Fai Laci  0.09 [tags] (d 0.00, g 0.00, t 0.30)
+10. Fai Laci  0.09 [tags] (d 0.00, g 0.00, t 0.31)
 
 ## Neighbour counts
-- 0 neighbours: 90
+- 0 neighbours: 91
 - 1-2: 27
 - 3-7: 48
-- 8-12: 248
-- artists with fewer than three neighbours: 117
+- 8-12: 247
+- artists with fewer than three neighbours: 118
 
 ## Dominant signal of all neighbour links
-- direct: 1333 (42%)
-- neighbours: 660 (21%)
-- tags: 1173 (37%)
+- direct: 1332 (42%)
+- neighbours: 663 (21%)
+- tags: 1161 (37%)
 
 ## Reverse index targets (top 5 lineup artists)
 - Phoebe Bridgers (22 targets): Emma Ogier 52, Kate Stephenson 43, Fenne Lily 37, Slow Pulp 36, Alex Amen 32

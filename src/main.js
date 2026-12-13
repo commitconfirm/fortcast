@@ -1,4 +1,4 @@
-// Spotifort main page: bootstrap and orchestration. Three states share this one page:
+// Fortcast main page: bootstrap and orchestration. Three states share this one page:
 //   normal    the finder, "My artists" and the two result lists
 //   shared    a read-only list of someone's picks, when the URL carries a valid #s=... fragment
 //   callback  /callback after a login (the same page). Spotify answers in the query (?code=); the login's purpose
@@ -25,7 +25,7 @@ import { PLATFORM_LABELS } from './core/links.js';
 import {
   MANUAL_SOURCES, addByName, addSuggestion, computeResults, diagnostics, formatCount, importSummaryText, libraryCount, poolChips, resolveName,
   sharePicks, shareUrl, sharedFromHash, suggestions, useRelativeBands, validExamples,
-  loginIsDead, playlistFailure, playlistIntro, playlistOutcome, playlistProgressText,
+  NO_DATA_ACTION_LABEL, noDataText, loginIsDead, playlistFailure, playlistIntro, playlistOutcome, playlistProgressText,
   expireYouTube, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_RELOGIN_NOTE, youtubeRevokeNote,
 } from './app/state.js';
 import { clearAuth, completeAuth, cryptoAvailable, getAccessToken, hasScopes, startAuth, CryptoNotSupportedError, PLAYLIST_SCOPE } from './auth.js';
@@ -197,8 +197,8 @@ function showMessage(text, { action } = {}) {
 }
 
 function showNoData(name) {
-  showMessage(`We don't have data for “${name}”. Nothing at Treefort this year is linked to it in our similar-artist data.`, {
-    action: { label: 'Browse by genre instead', onClick: () => openGenrePanel({ focus: true }) },
+  showMessage(noDataText(name), {
+    action: { label: NO_DATA_ACTION_LABEL, onClick: () => openGenrePanel({ focus: true }) },
   });
 }
 
@@ -916,7 +916,7 @@ function showNormal({ focus = false } = {}) {
 // --- forget --------------------------------------------------------------------------------------
 
 /**
- * Start taking back Spotifort's access at Google. The token is captured and cleared at once; the answer is awaited
+ * Start taking back the app's access at Google. The token is captured and cleared at once; the answer is awaited
  * by nobody's data removal. Resolves to the sentence to show, or '' (never rejects).
  * @returns {Promise<string>}
  */

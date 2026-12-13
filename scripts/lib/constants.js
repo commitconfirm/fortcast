@@ -7,8 +7,8 @@ export const LASTFM_SIMILAR_LIMIT = 250;    // getSimilar limit; the reverse ind
 export const LASTFM_MIN_TAG_COUNT = 10;     // tags below this count are noise
 export const LASTFM_MIN_INTERVAL_MS = 260;  // <= 4 requests per second
 export const MUSICBRAINZ_MIN_INTERVAL_MS = 1100; // strictly one request per second, with margin
-export const MUSICBRAINZ_USER_AGENT = 'Spotifort/2.0 (https://spotifort.com)';
-export const FESTIVAL_CLIENT_NAME = 'Spotifort lineup script (https://spotifort.com)'; // generic client name for the vendor API, the lineup page and the performer feed
+export const MUSICBRAINZ_USER_AGENT = 'Fortcast/2.0 (https://fortcast.app)';
+export const FESTIVAL_CLIENT_NAME = 'Fortcast lineup script (https://fortcast.app)'; // generic client name for the vendor API, the lineup page and the performer feed
 export const FESTIVAL_REST_BASE = 'https://treefortmusicfest.com/wp-json/tmf/v1/performer/'; // fallback; the lineup page's tmfLineup config wins
 export const FESTIVAL_HOST = 'treefortmusicfest.com';
 export const FESTIVAL_MIN_INTERVAL_MS = 400; // one performer request at most every 400 ms
@@ -38,7 +38,7 @@ export const TAGS_IN_OUTPUT = 5;            // tags shipped per artist in lineup
 // The gzip budgets are what visitors download; scripts/check-dist.js guards the built site against them with
 // GZIP_GUARD_HEADROOM on top, so a zlib difference of a percent or two cannot flip the check.
 //
-// BUDGET_SIMILARITY_RAW = 1000 KB: 2027 is 340 KB raw (122 KB gzip) at cutoff 0.1, about 3x headroom; the
+// BUDGET_SIMILARITY_RAW = 1000 KB: at 413 artists 2027 is 590,172 bytes raw (about 209 KB gzip) at cutoff 0.1, about 1.7x headroom; the
 // pessimistic tripled lineup (docs/ARCHITECTURE.md) was 913 KB raw (211 KB gzip) at cutoff 0.15 and still fits.
 // The raw-to-gzip ratio of this file is 2.8 to 4.3, so 1000 KB raw is roughly 230 to 350 KB gzip: about the
 // 250 KB gzip target, with the ladder stepping up before a visitor-facing download gets bigger than that.

@@ -69,21 +69,25 @@ jobs:
 
       # The pipeline's raw API answers live outside the repository. Restore the newest cache and save a new one
       # after every run (also after a failed run, so the partial progress is kept).
+      # Caches saved before the rename to Fortcast are named spotifort-api-*: the second restore key still finds
+      # them. The directory name below stays as it was, because it is part of what makes a cache restorable.
       # The directory is created up front: a run with nothing to look up writes nothing to it, and the save step
       # would warn about a missing path.
       - name: Set cache directory
         if: steps.secrets.outputs.ready == 'true'
         run: |
           mkdir -p "${RUNNER_TEMP}/spotifort-cache"
-          echo "SPOTIFORT_CACHE_DIR=${RUNNER_TEMP}/spotifort-cache" >> "$GITHUB_ENV"
+          echo "FORTCAST_CACHE_DIR=${RUNNER_TEMP}/spotifort-cache" >> "$GITHUB_ENV"
 
       - name: Restore API cache
         if: steps.secrets.outputs.ready == 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/spotifort-cache
-          key: spotifort-api-${{ github.run_id }}
-          restore-keys: spotifort-api-
+          key: fortcast-api-${{ github.run_id }}
+          restore-keys: |
+            fortcast-api-
+            spotifort-api-
 
       - name: "Pipeline: source"
         if: steps.secrets.outputs.ready == 'true'
@@ -115,7 +119,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/spotifort-cache
-          key: spotifort-api-${{ github.run_id }}
+          key: fortcast-api-${{ github.run_id }}
 
       - name: Detect changes
         id: changes

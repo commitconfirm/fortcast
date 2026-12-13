@@ -15,6 +15,10 @@
     "spotifyIds": [],
     "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Eunoia). Kept as not on Spotify."
   },
+  "FOMO Music Collective": {
+    "spotifyIds": [],
+    "note": "2026-12-13: no festival Spotify link; the Spotify result \"Fomo Music\" is a Colombian vallenato catalogue, while the festival act is a Boise collective. Kept as not on Spotify."
+  },
   "Fatal Femmes": {
     "spotifyIds": [],
     "note": "Owner decision 2026-11-13: kept as not on Spotify."
@@ -27,6 +31,21 @@
     "lastfmName": "GZA/Genius",
     "note": "2026-12-13: Last.fm keeps GZA under \"GZA/Genius\" (same artist)."
   },
+  "Girl Ultra": {
+    "spotifyIds": [
+      "7i1CyQ1fogh4bkj3EPj3ls"
+    ],
+    "mbid": "722c286b-39aa-4757-ad40-d2e5550bd254",
+    "links": {
+      "bandcamp": "https://girlultra.bandcamp.com/",
+      "soundcloud": "https://soundcloud.com/girlultra",
+      "deezer": null
+    },
+    "ids": {
+      "deezer": null
+    },
+    "note": "2026-12-13: Spotify match confirmed. MusicBrainz lists this Spotify artist, its Twitter and its SoundCloud, matching the festival's links. The pipeline had attached an unrelated MusicBrainz artist (CLUBZ, 1c27ff8d-14fc-41c1-8ed7-96aa00671369); its Bandcamp, SoundCloud and Deezer links are replaced with the festival's own."
+  },
   "Grin Pulled Tight": {
     "spotifyIds": [],
     "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Gravity Grin). Kept as not on Spotify."
@@ -38,6 +57,12 @@
   "Izze Azalea": {
     "spotifyIds": [],
     "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Iggy Azalea). Kept as not on Spotify."
+  },
+  "Jeffrey Lewis & The Voltage": {
+    "spotifyIds": [
+      "2Icsf5D1lAs2EFx6kggg5D"
+    ],
+    "note": "2026-12-13: Spotify match confirmed. MusicBrainz (6a46ba2a-507d-455e-8588-fb39b3d04685) lists this Spotify artist and the same Bandcamp the festival gave."
   },
   "Jett Setter": {
     "spotifyIds": [],
@@ -52,10 +77,11 @@
     "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Amy Grant). Kept as not on Spotify."
   },
   "PLAYDEAD": {
-    "spotifyIds": ["6rZf3CPChuam4RdRiT0lR9"],
+    "spotifyIds": [
+      "6rZf3CPChuam4RdRiT0lR9"
+    ],
     "lastfmName": null,
-    "unverified": true,
-    "note": "Owner decision 2026-11-13: exact-name Spotify artist accepted; unconfirmed, could be a different act with the same name. Last.fm autocorrects to Play Dead, a UK goth band; the \"Playdead\" page has no similar artists or tags, so no Last.fm data is used."
+    "note": "2026-12-13: Spotify match confirmed: the Spotify artist's track matches the band's own release \"10 Years of the Fall\" (playdead.us). Last.fm autocorrects to Play Dead, a UK goth band; the \"Playdead\" page has no similar artists or tags, so no Last.fm data is used."
   },
   "Pace Jackson": {
     "spotifyIds": [],
@@ -82,9 +108,14 @@
     "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Sid Sriram). Kept as not on Spotify."
   },
   "SOOT": {
-    "spotifyIds": ["0U98BlSqzrAWjctKQwVccL"],
-    "unverified": true,
-    "note": "Owner decision 2026-11-13: exact-name Spotify artist accepted; unconfirmed, could be a different act with the same name."
+    "spotifyIds": [],
+    "mbid": null,
+    "lastfmName": null,
+    "links": {
+      "bandcamp": null,
+      "youtube": null
+    },
+    "note": "2026-12-13: kept as not on Spotify. The Spotify and MusicBrainz match is a Nashville noise-rock band; the festival act is from Boise. The MusicBrainz match, its Bandcamp and YouTube links and the Last.fm data fetched for that band are not used."
   },
   "Sautrah": {
     "spotifyIds": [],
@@ -113,5 +144,11 @@
   "hori bai!": {
     "spotifyIds": [],
     "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Buddy Holly). Kept as not on Spotify."
+  },
+  "jilly.FM": {
+    "spotifyIds": [
+      "7BHX9sPUBWNMUBoPUVF18i"
+    ],
+    "note": "2026-12-13: Spotify match confirmed: the Spotify top track \"Hot.Like.Me\" matches the single \"Hot Like Me\" linked on the festival's page."
   }
 }

@@ -21,6 +21,9 @@ export const LIBRARY_LABELS = { spotify: 'Spotify library', youtube: 'YouTube Mu
  * more than RELATIVE_STRONG results in the strong band, the bands are assigned by rank instead.
  */
 export const LARGE_POOL = 100;
+
+/** What "unconfirmed" means: shown above the Playing Treefort list and in the badge's pop-up. */
+export const UNCONFIRMED_NOTE = '“unconfirmed” means we matched by name, or our link to the festival act is not verified. Check before you go.';
 export const RELATIVE_STRONG = 10;
 export const RELATIVE_GOOD = 10;
 
@@ -286,7 +289,7 @@ export function diagnostics(pool, results) {
 // --- playlist ------------------------------------------------------------------------------------
 // Wording for the "Make a Spotify playlist" panel. The engine is src/sources/spotify-playlist.js. Two rules hold for
 // every string here (tested): an outcome where a playlist may already exist ('incomplete', 'unconfirmed') never says to
-// try again, and nothing calls what Spotifort makes a "private playlist" (the API cannot make one).
+// try again, and nothing calls what the app makes a "private playlist" (the API cannot make one).
 
 /** Shown after a playlist was made: what Spotify does with its visibility, and how to change it. */
 export const PLAYLIST_VISIBILITY_NOTE = 'Spotify labels this playlist “Public Playlist”, and anyone who has its link can open it. It is not shown on your profile. To change that, open it in Spotify, open its ••• menu and choose Make private.';
@@ -530,7 +533,7 @@ export function loginIsDead(kind) {
 
 // --- YouTube Music import ------------------------------------------------------------------------
 // Wording for the YouTube Music panel and chooser, and the 30-day limit on keeping its artists. The engine is
-// src/sources/youtube.js. Spotifort only reads from YouTube, so nothing here talks about changing anything there.
+// src/sources/youtube.js. The app only reads from YouTube, so nothing here talks about changing anything there.
 
 export const YOUTUBE_SOURCE = 'youtube';
 /** YouTube's rules: data from its API may be kept this long without being refreshed. */
@@ -602,15 +605,19 @@ export function youtubeProgressText(p) {
 
 /**
  * The status line after a YouTube Music import. `count` is the pool's own count for the source (libraryCount).
- * @param {{ count: number, liked: number, playlistsRead?: string[], failed?: string[], cutShort?: string[], skipped?: number, likedCapped?: boolean }} r
+ * @param {{ count: number, liked: number, playlistsRead?: string[], failed?: string[], cutShort?: string[], skipped?: number, likedCapped?: boolean, via?: 'LM'|'likes', likedTotal?: number }} r
  * @returns {string}
  */
-export function youtubeImportSummary({ count, liked, playlistsRead = [], failed = [], cutShort = [], skipped = 0, likedCapped = false }) {
-  const from = [`${plural(liked, 'song', 'songs')} in your Liked Music`];
+export function youtubeImportSummary({ count, liked, playlistsRead = [], failed = [], cutShort = [], skipped = 0, likedCapped = false, via = 'LM', likedTotal = 0 }) {
+  const fallback = via === 'likes';
+  const from = [fallback ? plural(liked, 'liked video', 'liked videos') : `${plural(liked, 'song', 'songs')} in your Liked Music`];
   if (playlistsRead.length) from.push(plural(playlistsRead.length, 'playlist', 'playlists'));
   let text = count
     ? `Imported ${plural(count, 'artist', 'artists')} from ${joinNames(from)}.`
     : `Your YouTube Music had no artists we could name (read: ${joinNames(from)}).`;
+  if (fallback) text += ' YouTube Music’s Liked Music could not be read, so your liked videos were read instead: YouTube gives at most about 1,000 of them, and they include videos that are not songs.';
+  // totalResults is approximate, so ignore gaps under 10 items or 2% of the total
+  else if (!likedCapped && likedTotal - liked >= Math.max(10, likedTotal * 0.02)) text += ` YouTube reported ${plural(likedTotal, 'song', 'songs')} in your Liked Music, but only ${formatCount(liked)} could be read.`;
   if (skipped) text += ` ${plural(skipped, 'item was', 'items were')} not music we can name (only songs on an artist’s “Topic” channel name an artist), so ${skipped === 1 ? 'it was' : 'they were'} skipped.`;
   if (likedCapped) text += ' Only the first 10,000 songs of your Liked Music were read.';
   if (cutShort.length) text += ` Spotifort reads at most 5,000 playlist songs in one import, so ${joinNames(cutShort.map((t) => `“${t}”`))} ${cutShort.length === 1 ? 'was' : 'were'} not read in full.`;
@@ -628,4 +635,17 @@ export function youtubeFailure(err) {
   if (err?.kind === 'quota') return { text: 'YouTube’s daily limit for Spotifort has been reached. Try again tomorrow.', reconnect: false };
   if (err?.kind === 'network') return { text: 'YouTube could not be reached, so nothing was imported. Check your connection and try again.', reconnect: false };
   return { text: 'Reading your YouTube Music failed, so nothing was imported. Please try again.', reconnect: false };
+}
+
+/** The button after the no-data message; it opens the genre picker. */
+export const NO_DATA_ACTION_LABEL = 'Pick the genres you like instead';
+
+/**
+ * What to say when a typed name has no data: nobody on the lineup is a close enough match. Not an error,
+ * and common for very well-known artists. The name is returned inside plain text; the caller renders it as text.
+ * @param {string} name the name as the visitor typed it
+ * @returns {string}
+ */
+export function noDataText(name) {
+  return `No one playing Treefort this year is a close enough match to “${name}” in our similar-artist data. That’s common for very well-known artists.`;
 }

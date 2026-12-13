@@ -1,6 +1,6 @@
 // The two result lists ("Playing Treefort", "Recommended for you") and their designed empty, loading and error states.
 
-import { formatCount, groupByBand, reasonText } from '../app/state.js';
+import { formatCount, groupByBand, reasonText, UNCONFIRMED_NOTE } from '../app/state.js';
 import { h, clear } from './dom.js';
 import { artistRow } from './rows.js';
 
@@ -76,7 +76,7 @@ export function renderResults(container, vm) {
   playing.append(h('h2', { attrs: { id: 'playing-heading' } }, 'Playing Treefort ', h('span', { className: 'count', text: `(${formatCount(matches.length)})` })));
   if (matches.length) {
     if (matches.some((m) => !m.confirmed)) {
-      playing.append(h('p', { className: 'list-note', text: '“unconfirmed” means we matched by name, or our link to the festival act is not verified. Check before you go.' }));
+      playing.append(h('p', { className: 'list-note', text: UNCONFIRMED_NOTE }));
     }
     playing.append(
       h(

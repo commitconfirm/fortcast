@@ -13,7 +13,8 @@
 // token is only ever sent to https://www.googleapis.com/youtube/.
 
 import { clearYouTubeAuth, getYouTubeToken, revokeYouTubeToken, startYouTubeAuth } from '../youtube-auth.js';
-import { YOUTUBE_CLIENT_ID } from '../youtube.config.js';
+import { YOUTUBE_CLIENT_ID, YOUTUBE_REGISTERED_ORIGINS } from '../youtube.config.js';
+import { youtubeOfferedAt } from '../core/site.js';
 import { likedSongsWeight } from '../core/pool.js';
 import { normalizeName } from '../core/normalize.js';
 import { log } from '../log.js';
@@ -207,7 +208,7 @@ async function readPages(api, path, { maxPages, maxItems = Infinity, sleep, onPa
  * @param {{ get: Function }} api
  * @param {ReturnType<typeof createTally>} tally
  * @param {{ sleep?: Function, onProgress?: Function }} [options] onProgress({ phase: 'liked', done, total })
- * @returns {Promise<{ read: number, via: 'LM'|'likes', capped: boolean }>}
+ * @returns {Promise<{ read: number, total: number, via: 'LM'|'likes', capped: boolean }>}
  */
 export async function fetchLikedMusic(api, tally, { sleep = defaultSleep, onProgress = () => {} } = {}) {
   let done = 0;
@@ -221,7 +222,7 @@ export async function fetchLikedMusic(api, tally, { sleep = defaultSleep, onProg
         onProgress({ phase: 'liked', done, total: Math.max(total, done) });
       },
     });
-    if (r.read > 0) return { read: r.read, via: 'LM', capped: r.cut };
+    if (r.read > 0) return { read: r.read, total: r.total, via: 'LM', capped: r.cut };
     log.warn('Liked Music list empty; reading liked videos instead');
   } catch (err) {
     const fallback = done === 0 && err?.status >= 400 && err.status < 500 && err.kind !== 'auth' && err.kind !== 'quota';
@@ -237,7 +238,7 @@ export async function fetchLikedMusic(api, tally, { sleep = defaultSleep, onProg
       onProgress({ phase: 'liked', done, total: Math.max(total, done) });
     },
   });
-  return { read: r.read, via: 'likes', capped: r.cut };
+  return { read: r.read, total: r.total, via: 'likes', capped: r.cut };
 }
 
 /**
@@ -270,7 +271,7 @@ export async function fetchMyPlaylists(api, { sleep = defaultSleep } = {}) {
  * @param {{ get: Function }} api
  * @param {{ playlists?: { id: string, title: string, itemCount?: number }[], sleep?: Function, onProgress?: Function, cap?: number }} [options]
  *   onProgress: { phase: 'liked', done, total } then { phase: 'playlist', title, index, count, done, total }
- * @returns {Promise<{ items: { name: string, weight: number }[], liked: number, likedCapped: boolean, playlistsRead: string[], failed: string[], cutShort: string[], songs: number, skipped: number }>}
+ * @returns {Promise<{ items: { name: string, weight: number }[], liked: number, likedTotal: number, via: 'LM'|'likes', likedCapped: boolean, playlistsRead: string[], failed: string[], cutShort: string[], songs: number, skipped: number }>}
  */
 export async function importYouTube(api, { playlists = [], sleep = defaultSleep, onProgress = () => {}, cap = PLAYLIST_ITEM_CAP } = {}) {
   const tally = createTally();
@@ -314,22 +315,24 @@ export async function importYouTube(api, { playlists = [], sleep = defaultSleep,
   }
   const items = tally.items();
   log.info(`YouTube import: ${songs} songs read (${liked.via}), ${items.length} artists, ${tally.skipped} not from a Topic channel`);
-  return { items, liked: liked.read, likedCapped: liked.capped, playlistsRead, failed, cutShort, songs, skipped: tally.skipped };
+  return { items, liked: liked.read, likedTotal: liked.total, via: liked.via, likedCapped: liked.capped, playlistsRead, failed, cutShort, songs, skipped: tally.skipped };
 }
 
 /** The YouTube Music source, as the app uses it. */
 export const youtubeSource = {
   id: SOURCE_ID,
   label: 'YouTube Music',
-  /** @returns {boolean} whether the YouTube Music import is offered at all (a client id is configured) */
-  isAvailable: () => Boolean(YOUTUBE_CLIENT_ID),
+  /** @returns {boolean} whether the import is offered here (a client id is set and this origin is registered with Google) */
+  isAvailable: () =>
+    typeof window !== 'undefined' &&
+    youtubeOfferedAt({ clientId: YOUTUBE_CLIENT_ID, origin: window.location.origin, registeredOrigins: YOUTUBE_REGISTERED_ORIGINS }),
   /** Redirects to Google. */
   connect: () => startYouTubeAuth(YOUTUBE_CLIENT_ID),
   /** @returns {boolean} whether a token from this page load is still good (so no new login is needed) */
   isConnected: () => Boolean(getYouTubeToken()),
   /** Forget the token (after a 401). */
   disconnect: () => clearYouTubeAuth(),
-  /** Take back Spotifort's access at Google (best effort, never rejects); the token is forgotten either way. */
+  /** Take back the app's access at Google (best effort, never rejects); the token is forgotten either way. */
   revoke: () => revokeYouTubeToken(),
   /** @returns {Promise<{ id: string, title: string, itemCount: number }[]>} */
   listPlaylists() {

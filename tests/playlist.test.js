@@ -26,7 +26,7 @@ describe('constants', () => {
     expect([TRACKS_PER_ARTIST, MAX_RELEASES, ADD_BATCH_SIZE]).toEqual([3, 3, 100]);
     expect(LEFT_OUT).toEqual({ UNVERIFIED: 'unverified', NO_SPOTIFY: 'no-spotify', NO_TRACKS: 'no-tracks', QUOTA: 'quota', LOOKUP_FAILED: 'lookup-failed' });
     expect(Object.isFrozen(LEFT_OUT)).toBe(true);
-    expect(PLAYLIST_DESCRIPTION).toBe('Made with spotifort.com. Not affiliated with Treefort Music Fest or Spotify.');
+    expect(PLAYLIST_DESCRIPTION).toBe('Made with fortcast.app. Not affiliated with Treefort Music Fest or Spotify.');
   });
 });
 
@@ -420,13 +420,13 @@ describe('newestReleases', () => {
 describe('playlistName', () => {
   it('builds the name from the festival year and a local date', () => {
     expect(festival.year).toBe(2027);
-    expect(playlistName(festival.year, new Date(2026, 10, 23))).toBe('Spotifort: Treefort 2027 \u00b7 Nov 23, 2026');
-    expect(playlistName(2027, new Date(2027, 0, 5))).toBe('Spotifort: Treefort 2027 \u00b7 Jan 5, 2027');
+    expect(playlistName(festival.year, new Date(2026, 10, 23))).toBe('Fortcast: Treefort 2027 \u00b7 Nov 23, 2026');
+    expect(playlistName(2027, new Date(2027, 0, 5))).toBe('Fortcast: Treefort 2027 \u00b7 Jan 5, 2027');
   });
   it('drops the date when it is not a valid Date', () => {
-    expect(playlistName(2027, new Date('nope'))).toBe('Spotifort: Treefort 2027');
-    expect(playlistName(2027, undefined)).toBe('Spotifort: Treefort 2027');
-    expect(playlistName(2027, '2026-11-23')).toBe('Spotifort: Treefort 2027');
+    expect(playlistName(2027, new Date('nope'))).toBe('Fortcast: Treefort 2027');
+    expect(playlistName(2027, undefined)).toBe('Fortcast: Treefort 2027');
+    expect(playlistName(2027, '2026-11-23')).toBe('Fortcast: Treefort 2027');
   });
 });
 

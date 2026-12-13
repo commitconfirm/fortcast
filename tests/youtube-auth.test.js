@@ -70,7 +70,7 @@ describe('youtubeAuthUrl / startYouTubeAuth', () => {
     const state = url.searchParams.get('state');
     expect(state).toMatch(/^[A-Za-z0-9_-]{32}\.youtube$/);
     expect(store.get(YOUTUBE_STATE_KEY)).toBe(state);
-    expect(store.has('spotifort_oauth_state')).toBe(false); // the Spotify login's key is untouched
+    expect(store.has('fortcast_oauth_state')).toBe(false); // the Spotify login's key is untouched
     expect(url.searchParams.get('redirect_uri')).toBe('https://spotifort.com/callback');
   });
   it('refuses without a client id, storing nothing', () => {
@@ -173,6 +173,16 @@ describe('takeYouTubeCallback', () => {
     expect(takeYouTubeCallback({ now: NOW })).toBeNull();
     expect(share.replaceState).not.toHaveBeenCalled();
   });
+  it('a login started under the spotifort name (before a deploy) still completes, and both names are removed', () => {
+    const first = stubBrowser();
+    startYouTubeAuth(CLIENT);
+    const state = new URL(first.clicked[0]).searchParams.get('state');
+    expect(first.store.has('fortcast_youtube_oauth_state')).toBe(true);
+    const back = stubBrowser({ hash: `#access_token=${TOKEN}&state=${encodeURIComponent(state)}` });
+    back.store.set('spotifort_youtube_oauth_state', state);
+    expect(takeYouTubeCallback({ now: NOW })).toEqual({ ok: true });
+    expect(back.store.size).toBe(0);
+  });
   it('clearYouTubeAuth forgets the token and a half-finished login', () => {
     const { back } = roundTrip(`#access_token=${TOKEN}&state=STATE`);
     back.store.set(YOUTUBE_STATE_KEY, 'pending.youtube');
@@ -192,6 +202,11 @@ describe('the handoff from public/oauth-handoff.js', () => {
     return { window, replaceState };
   }
 
+  it('uses the fortcast property name, in the script and in the reader', () => {
+    expect(HANDOFF_PROPERTY).toBe('__fortcastOAuthFragment');
+    expect(source).toContain('window.__fortcastOAuthFragment');
+    expect(source).not.toMatch(/spotifort/i);
+  });
   it('moves an OAuth fragment into memory and drops it from the address bar, keeping path and query', () => {
     for (const hash of [`#access_token=${TOKEN}&state=x.youtube`, '#error=access_denied&state=x.youtube', '#state=x.youtube']) {
       const { window, replaceState } = runHandoff({ hash, search: '?a=1' });

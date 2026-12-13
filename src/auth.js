@@ -7,16 +7,34 @@
 // The Client ID is not stored here: src/store.js is the one place that persists it, and callers pass it in.
 
 import { log } from './log.js';
+import { productionRedirectUri } from './core/site.js';
 import { AUTH_PURPOSES, purposeFromState, stateWithPurpose, statesMatch } from './utils.js';
 
 export const LIBRARY_SCOPES = 'user-library-read user-top-read user-follow-read';
 export const PLAYLIST_SCOPE = 'playlist-modify-private';
 const SCOPES_FOR = { library: LIBRARY_SCOPES, playlist: PLAYLIST_SCOPE };
-const REDIRECT_URI = import.meta.env.DEV ? 'http://127.0.0.1:9090/callback' : 'https://spotifort.com/callback';
+/** The one redirect URI for this page, used for both the authorize request and the token exchange. */
+function redirectUri() {
+  return import.meta.env.DEV ? 'http://127.0.0.1:9090/callback' : productionRedirectUri(window.location.origin);
+}
 const AUTH_URL = 'https://accounts.spotify.com/authorize';
 const TOKEN_URL = 'https://accounts.spotify.com/api/token';
-const VERIFIER_KEY = 'spotifort_pkce_verifier';
-const STATE_KEY = 'spotifort_oauth_state';
+const VERIFIER_KEY = 'fortcast_pkce_verifier';
+const STATE_KEY = 'fortcast_oauth_state';
+// The names used before the rename to Fortcast: a login started just before a deploy still returns under them.
+const LEGACY_VERIFIER_KEY = 'spotifort_pkce_verifier';
+const LEGACY_STATE_KEY = 'spotifort_oauth_state';
+
+/** The stored value under the current name, else under the legacy one. */
+function readStored(key, legacyKey) {
+  return sessionStorage.getItem(key) ?? sessionStorage.getItem(legacyKey);
+}
+
+/** Remove a stored value under both names. */
+function removeStored(key, legacyKey) {
+  sessionStorage.removeItem(key);
+  sessionStorage.removeItem(legacyKey);
+}
 
 let accessToken = null;
 let grantedScopes = [];
@@ -107,7 +125,7 @@ export async function startAuth(clientId, purpose = 'library') {
   const params = new URLSearchParams({
     client_id: clientId,
     response_type: 'code',
-    redirect_uri: REDIRECT_URI,
+    redirect_uri: redirectUri(),
     scope: SCOPES_FOR[purpose],
     code_challenge_method: 'S256',
     code_challenge: codeChallenge,
@@ -139,7 +157,7 @@ export async function completeAuth(clientId) {
   // read them above, clean the URL now. This is the only clean-up, so every path below has it.
   window.history.replaceState(null, document.title, '/');
 
-  const storedState = sessionStorage.getItem(STATE_KEY);
+  const storedState = readStored(STATE_KEY, LEGACY_STATE_KEY);
   const errorPurpose = storedState ? purposeFromState(storedState) : null;
   const fail = (message, options) => Object.assign(new Error(message, options), { purpose: errorPurpose });
 
@@ -150,18 +168,18 @@ export async function completeAuth(clientId) {
     log.error('OAuth state missing or mismatched — rejecting callback');
     throw fail('The login could not be verified. Please connect again from this page.');
   }
-  sessionStorage.removeItem(STATE_KEY);
+  removeStored(STATE_KEY, LEGACY_STATE_KEY);
   const purpose = purposeFromState(returnedState);
 
   if (error) {
-    sessionStorage.removeItem(VERIFIER_KEY);
+    removeStored(VERIFIER_KEY, LEGACY_VERIFIER_KEY);
     log.error('Spotify auth error returned'); // a fixed string: the raw value comes from the address bar
     if (error !== 'access_denied') throw fail('Spotify could not complete the login. Please try again.');
     throw fail(purpose === 'playlist' ? 'Spotify access was not allowed, so no playlist was made.' : 'Spotify access was not allowed, so nothing was imported.');
   }
 
-  const codeVerifier = sessionStorage.getItem(VERIFIER_KEY);
-  sessionStorage.removeItem(VERIFIER_KEY); // state matched: this login is over whatever follows, so nothing stays behind
+  const codeVerifier = readStored(VERIFIER_KEY, LEGACY_VERIFIER_KEY);
+  removeStored(VERIFIER_KEY, LEGACY_VERIFIER_KEY); // state matched: this login is over whatever follows, so nothing stays behind
   if (!clientId) throw fail('Your Client ID was lost during the login. Please enter it and connect again.');
   if (!codeVerifier) {
     log.warn('Code verifier not found — login interrupted');
@@ -172,7 +190,7 @@ export async function completeAuth(clientId) {
     const response = await fetch(TOKEN_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ client_id: clientId, grant_type: 'authorization_code', code, redirect_uri: REDIRECT_URI, code_verifier: codeVerifier }),
+      body: new URLSearchParams({ client_id: clientId, grant_type: 'authorization_code', code, redirect_uri: redirectUri(), code_verifier: codeVerifier }),
     });
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
@@ -212,8 +230,8 @@ export function clearAuth() {
   accessToken = null;
   grantedScopes = [];
   try {
-    sessionStorage.removeItem(VERIFIER_KEY);
-    sessionStorage.removeItem(STATE_KEY);
+    removeStored(VERIFIER_KEY, LEGACY_VERIFIER_KEY);
+    removeStored(STATE_KEY, LEGACY_STATE_KEY);
   } catch {
     // storage blocked: nothing to clear
   }
