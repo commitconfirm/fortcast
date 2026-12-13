@@ -18,13 +18,13 @@
 
 ## What Is This?
 
-Fortcast (formerly Spotifort; https://fortcast.app, with https://spotifort.com still serving the same site) helps you find your acts at [Treefort Music Fest](https://treefortmusicfest.com/) 2027 (March 31 – April 4, Boise, Idaho). Type a few artists you like, no account needed, and it lists who you already like that is playing and recommends other acts on the lineup that sound like them, with a reason for each and a link to listen on Spotify, Apple Music, YouTube Music, Tidal or Bandcamp. If you want, connect your Spotify or YouTube Music library to add all your artists at once.
+Fortcast (formerly Spotifort; https://fortcast.app, with https://spotifort.com still serving the same site) helps you find your acts at [Treefort Music Fest](https://treefortmusicfest.com/) 2027 (March 31 – April 4, Boise, Idaho). Type a few artists you like, no account needed, and it lists who you already like that is playing and recommends other acts on the lineup that sound like them, with a reason for each and a link to listen on Spotify, Apple Music, YouTube Music, Tidal or Bandcamp. If you want, connect your Spotify, YouTube Music or Apple Music library to add all your artists at once.
 
 ## Privacy First
 
-All processing happens **client-side in your browser**. Spotifort has no backend, no database, no cookies, and no advertising or cross-site tracking. Anonymous, cookieless page-visit counts are collected with Cloudflare Web Analytics. What Spotifort reads from Spotify and YouTube never leaves your device; it changes nothing in either account, except to make a Spotify playlist when you ask for one. The Spotify and Google access tokens are held in memory only.
+All processing happens **client-side in your browser**. Spotifort has no backend, no database, no cookies, and no advertising or cross-site tracking. Anonymous, cookieless page-visit counts are collected with Cloudflare Web Analytics. What Spotifort reads from Spotify, YouTube and Apple Music never leaves your device; it changes nothing in any of these accounts, except to make a Spotify playlist when you ask for one. The Spotify and Google access tokens are held in memory only, and Spotifort signs out of Apple Music as soon as each Apple Music import ends.
 
-What is remembered, on your device only (`localStorage`): the artists you added, which listening service you chose, and your Spotify Client ID if you leave "Remember my Client ID on this device" ticked. Artists from YouTube Music are kept with the time of the import and removed after 30 days, as YouTube's rules require; your YouTube playlists themselves are never stored. "Forget my data" clears all of it.
+What is remembered, on your device only (`localStorage`): the artists you added, which listening service you chose, and your Spotify Client ID if you leave "Remember my Client ID on this device" ticked. Artists from YouTube Music are kept with the time of the import and removed after 30 days, as YouTube's rules require; your YouTube playlists themselves are never stored. Artists from Apple Music are kept like the others (names, and Apple Music ids only for lineup artists). "Forget my data" clears all of it.
 
 ## How It Works
 
@@ -59,6 +59,10 @@ Choose "or connect your YouTube Music library" and continue to Google. There is 
 
 The YouTube Music import uses the YouTube API Services: by using it you agree to the [YouTube Terms of Service](https://www.youtube.com/t/terms); see also the [Google Privacy Policy](https://policies.google.com/privacy). Removing your YouTube Music artists or using "Forget my data" also asks Google to revoke Spotifort's access when the token is still in memory; you can take Spotifort's access back at any time in your [Google Account permissions](https://myaccount.google.com/permissions).
 
+### Optional: connect Apple Music
+
+Choose "or connect your Apple Music library", press Continue, then "Sign in to Apple Music": Apple shows its own sign-in window in a pop-up (allow pop-ups for the site if your browser asks). You need an Apple Music subscription, and there is no setup. Spotifort reads only the list of artists in your Apple Music library and changes nothing in your Apple Music account. Artists that Apple Music links to its catalogue match the lineup by their Apple Music id; the others match by name and are marked "unconfirmed". MusicKit JS, Apple's sign-in script, is loaded from Apple only when you press Continue. It keeps its sign-in in the site's storage, so Spotifort signs out and removes it as soon as the import ends; Refresh signs in again.
+
 ## Lineup Data
 
 The Treefort lineup is built ahead of time into static JSON from the [official Treefort website](https://treefortmusicfest.com/lineup/), Spotify, [MusicBrainz](https://musicbrainz.org/) and [Last.fm](https://www.last.fm/) (see Updating Lineup Data below). It may not reflect last-minute changes.
@@ -71,6 +75,7 @@ You can view the full lineup data, with listen links, tags and which matches are
 - [Vite](https://vitejs.dev/) build tool
 - [Spotify Web API](https://developer.spotify.com/documentation/web-api) with PKCE authentication
 - [YouTube Data API](https://developers.google.com/youtube/v3) (read-only) with the OAuth 2.0 implicit flow, for the YouTube Music import; the public Google client id is in `src/youtube.config.js` (empty hides the feature)
+- [Apple Music API](https://developer.apple.com/documentation/applemusicapi) and MusicKit JS (read-only, loaded from Apple on request) for the Apple Music import; the developer token is signed at build time (see Development)
 - Hosted on [Cloudflare Pages](https://pages.cloudflare.com/)
 
 ## Development
@@ -102,6 +107,20 @@ npm test
 # After a build, check dist/ against the CSP and build rules
 npm run check:dist
 ```
+
+#### Apple Music import (optional)
+
+The Apple Music import is off unless the build can sign an Apple Music developer token. Set these in the build environment (Cloudflare Pages build variables for production, `.env.local` locally; see `.env.local.example`):
+
+| Variable | What |
+|---|---|
+| `APPLE_MUSIC_TEAM_ID` | the Apple Developer Team ID (10 characters) |
+| `APPLE_MUSIC_KEY_ID` | the Media Services key's id (10 characters) |
+| `APPLE_MUSIC_PRIVATE_KEY` | the key's PEM text (newlines may be written `\n`), or instead: |
+| `APPLE_MUSIC_PRIVATE_KEY_PATH` | the path to the `.p8` file (local use; keep it outside the repository and any synced folder) |
+| `APPLE_MUSIC_TOKEN_DAYS` | optional: days the token is valid for, default 45, at most 180 |
+
+With all of them, `npm run build` signs a token for https://fortcast.app and https://spotifort.com, and `npm run dev` one for http://127.0.0.1:9090 only; the bundle holds the token, never the key. Without them the build prints one notice and the import stays hidden; with values that cannot make a good token the build fails. A weekly workflow (`.github/workflows/redeploy.yml`) calls the Cloudflare Pages deploy hook in the repository secret `CLOUDFLARE_DEPLOY_HOOK`, so the site is rebuilt with a fresh token before the old one expires; without the secret it does nothing.
 
 Every change lands through a pull request. CI runs the tests, build, `npm audit` (high and critical fail) and `check:dist` on each PR; `main` deploys to fortcast.app and spotifort.com.
 
@@ -146,7 +165,7 @@ Similar artists, tags and listener counts come from [Last.fm](https://www.last.f
 
 ## Disclaimer
 
-**This project is not affiliated with, endorsed by, or associated with Treefort Music Fest, Spotify or YouTube.** This is an independent, open-source community tool built by an enthusiast.
+**This project is not affiliated with, endorsed by, or associated with Treefort Music Fest, Spotify, YouTube or Apple.** This is an independent, open-source community tool built by an enthusiast.
 
 Use at your own risk. No guarantees of accuracy or availability. Lineup data may not reflect the most current information.
 

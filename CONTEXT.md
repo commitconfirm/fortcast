@@ -45,12 +45,20 @@ A lineup artist the visitor adds by hand from the search box suggestions. It is 
 _Avoid_: Selected artist
 
 **Library import**:
-Reading a visitor's listening library from a streaming service and adding its artists to the pool as one source. Today this is Spotify and YouTube Music; both can be connected at once, each as its own source.
+Reading a visitor's listening library from a streaming service and adding its artists to the pool as one source. Today this is Spotify, YouTube Music and Apple Music; all three can be connected at once, each as its own source.
 _Avoid_: Sync, connect
 
 **Client ID**:
 The visitor's own Spotify developer app identifier, which they bring and paste in so that Spotify access works for them alone. The YouTube Music import uses one shared, public Google client id instead, which the visitor never sees.
 _Avoid_: API key, Spotify app
+
+**Developer token**:
+The Apple Music API's credential for the site itself (not the visitor), signed at build time with a private key the site never ships, valid for a limited time and only on the site's origins. The visitor's own sign-in gives a separate **Music User Token**, used for one import and then signed out.
+_Avoid_: API key, Client ID (that is Spotify's, and the visitor's)
+
+**Catalogue id**:
+Apple Music's id for an artist in its catalogue, as opposed to the id of that artist in one visitor's library. An Apple Music library artist that has one matches the lineup by it; one without is matched by name.
+_Avoid_: Library id
 
 **Topic channel**:
 A YouTube channel named "Artist - Topic" that YouTube makes for an artist's songs. In a YouTube Music import it is the only thing that names an artist; the name is the channel title without " - Topic", and items on any other channel are skipped.
@@ -158,6 +166,7 @@ _Avoid_: Latest albums, new music
 - The **Pool** has many artists, each from one or more **Pool sources**; an artist is a lineup artist or an **Outside artist**.
 - A **Library import** is one **Pool source**; a **Typed pick** and a **Picked artist** are the hand-added sources.
 - A YouTube Music import names artists from **Topic channels** only, so its **Matches** are always **Unconfirmed**.
+- An Apple Music import matches by **Catalogue id** where the library artist has one that is a lineup artist's, and otherwise by name (**Unconfirmed**).
 - Every pool artist that is a lineup artist becomes a **Match**; a **Match** is **Unconfirmed** when it is by name only or the lineup artist is **Unverified**.
 - Every other lineup artist that sounds like pool artists becomes a **Recommendation** with one **Band** and a **Reason**.
 - **Treefort picks** are the **Matches** plus the **Recommendations**; a share link carries them and opens as a **Shared picks view**.
