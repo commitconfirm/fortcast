@@ -42,8 +42,9 @@ export const TAGS_IN_OUTPUT = 5;            // tags shipped per artist in lineup
 // pessimistic tripled lineup (docs/ARCHITECTURE.md) was 913 KB raw (211 KB gzip) at cutoff 0.15 and still fits.
 // The raw-to-gzip ratio of this file is 2.8 to 4.3, so 1000 KB raw is roughly 230 to 350 KB gzip: about the
 // 250 KB gzip target, with the ladder stepping up before a visitor-facing download gets bigger than that.
-// BUDGET_LINEUP_RAW = 256 KB: lineup.json is 129 KB raw (28 KB gzip, ratio about 4.7), 256 KB is about 55 KB gzip.
-export const BUDGET_LINEUP_RAW = 256 * 1024;
+// BUDGET_LINEUP_RAW = 280 KB: at 413 artists lineup.json is 264 KB raw (57 KB gzip, ratio about 4.65), so 280 KB
+// raw is about the 60 KB gzip budget.
+export const BUDGET_LINEUP_RAW = 280 * 1024;
 export const BUDGET_SIMILARITY_RAW = 1000 * 1024;
 export const BUDGET_LINEUP_GZIP = 60 * 1024;
 export const BUDGET_SIMILARITY_GZIP = 250 * 1024;
