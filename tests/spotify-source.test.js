@@ -196,6 +196,41 @@ describe('fetchLikedSongs', () => {
     expect(progress[0]).toEqual({ phase: 'liked', done: 50, total: 1234 });
     expect(progress.at(-1)).toEqual({ phase: 'liked', done: 1234, total: 1234 });
   });
+  it('stops everything once one page has failed: no new requests, no progress, the page’s error', async () => {
+    const started = [];
+    const progressAfter = [];
+    let rejected = false;
+    const fetch = async (url, init) => {
+      const offset = Number(new URL(url).searchParams.get('offset'));
+      started.push(offset);
+      await new Promise((r) => setTimeout(r, 2));
+      if (init?.signal?.aborted) throw new DOMException('aborted', 'AbortError');
+      if (offset === 300) return json({}, 403);
+      return json({ total: 1200, items: [] });
+    };
+    const api = createApi({ token: 'tok', fetch, sleep: noSleep });
+    let reason;
+    await fetchLikedSongs(api, () => rejected && progressAfter.push(1)).catch((err) => {
+      reason = err;
+      rejected = true;
+    });
+    const countAtRejection = started.length;
+    await new Promise((r) => setTimeout(r, 30)); // let any stray worker run
+    expect(reason).toMatchObject({ kind: 'forbidden', status: 403 });
+    expect(started.length).toBe(countAtRejection);
+    expect(started.length).toBeLessThan(24); // never all 24 pages
+    expect(progressAfter).toEqual([]);
+  });
+  it('does not retry a request whose import was already stopped', async () => {
+    const controller = new AbortController();
+    const fetch = vi.fn(async () => {
+      controller.abort();
+      throw new TypeError('network');
+    });
+    const api = createApi({ token: 'tok', fetch, sleep: noSleep });
+    await expect(api.get('me/tracks', { signal: controller.signal })).rejects.toBeTruthy();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
   it('handles an empty library and skips local files without ids', async () => {
     const empty = await fetchLikedSongs(createApi({ token: 'tok', fetch: fakeSpotify({ songs: 0 }).fetch, sleep: noSleep }));
     expect(empty).toEqual({ counts: new Map(), songs: 0 });
