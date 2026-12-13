@@ -65,7 +65,7 @@ describe('_headers CSP', () => {
   it('script-src lists only self, the Cloudflare beacon and Apple’s MusicKit JS host', () => {
     expect(directive('script-src')).toEqual(["'self'", 'https://static.cloudflareinsights.com/beacon.min.js', 'https://js-cdn.music.apple.com']);
   });
-  it('connect-src lists only self, Spotify, the YouTube Data API, Google’s revoke endpoint, the Cloudflare beacon report host and the Apple Music API', () => {
+  it('connect-src lists only self, Spotify, the YouTube Data API, Google’s revoke endpoint, the Cloudflare beacon report host, the Apple Music API and Apple’s sign-out host', () => {
     expect(directive('connect-src')).toEqual([
       "'self'",
       'https://api.spotify.com',
@@ -74,13 +74,14 @@ describe('_headers CSP', () => {
       'https://oauth2.googleapis.com',
       'https://cloudflareinsights.com',
       'https://api.music.apple.com',
+      'https://play.itunes.apple.com',
     ]);
   });
-  it('relaxes nothing for MusicKit beyond those two hosts: no frame, style or image source for Apple', () => {
+  it('relaxes nothing for MusicKit beyond those three hosts: no frame, style or image source for Apple', () => {
     expect(directive('style-src')).toEqual(["'self'"]);
     expect(directive('img-src')).toEqual(["'self'", 'data:']);
     expect(csp).not.toContain("'unsafe-eval'");
-    expect(csp.match(/apple\.com/g)).toHaveLength(2);
+    expect(csp.match(/apple\.com/g)).toHaveLength(3);
   });
   it('lets only the app page (/ and /callback) keep its link to a pop-up it opens (Apple’s sign-in answers the opener)', () => {
     const headers = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
