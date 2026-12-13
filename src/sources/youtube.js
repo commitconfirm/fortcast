@@ -332,7 +332,7 @@ export const youtubeSource = {
   isConnected: () => Boolean(getYouTubeToken()),
   /** Forget the token (after a 401). */
   disconnect: () => clearYouTubeAuth(),
-  /** Take back Spotifort's access at Google (best effort, never rejects); the token is forgotten either way. */
+  /** Take back the app's access at Google (best effort, never rejects); the token is forgotten either way. */
   revoke: () => revokeYouTubeToken(),
   /** @returns {Promise<{ id: string, title: string, itemCount: number }[]>} */
   listPlaylists() {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createStore, isValidClientId, isValidService, POOL_KEY, CLIENT_ID_KEY, SERVICE_KEY, YOUTUBE_IMPORTED_KEY } from '../src/store.js';
+import { createStore, isValidClientId, isValidService, POOL_KEY, CLIENT_ID_KEY, SERVICE_KEY, YOUTUBE_IMPORTED_KEY, LEGACY_KEYS } from '../src/store.js';
 import { emptyPool, addTyped, addBatch } from '../src/core/pool.js';
 import * as storeModule from '../src/store.js';
 
@@ -161,9 +161,66 @@ describe('forgetAll', () => {
   });
 });
 
+describe('keys', () => {
+  it('use the fortcast prefix, with the spotifort names as legacy keys', () => {
+    expect([POOL_KEY, CLIENT_ID_KEY, SERVICE_KEY, YOUTUBE_IMPORTED_KEY]).toEqual(['fortcast:v1:pool', 'fortcast:v1:clientId', 'fortcast:v1:service', 'fortcast:v1:youtubeImportedAt']);
+    expect(LEGACY_KEYS).toEqual({
+      'fortcast:v1:pool': 'spotifort:v1:pool', 'fortcast:v1:clientId': 'spotifort:v1:clientId',
+      'fortcast:v1:service': 'spotifort:v1:service', 'fortcast:v1:youtubeImportedAt': 'spotifort:v1:youtubeImportedAt',
+    });
+  });
+});
+
+describe('migration from the spotifort names', () => {
+  const OLD = { pool: 'spotifort:v1:pool', clientId: 'spotifort:v1:clientId', service: 'spotifort:v1:service', at: 'spotifort:v1:youtubeImportedAt' };
+  it('copies each old key to the new one and removes the old, in both storages', () => {
+    const local = memStorage({ [OLD.pool]: 'P', [OLD.service]: 'tidal', [OLD.at]: '1800000000000', [OLD.clientId]: ID, other: 'keep' });
+    const session = memStorage({ [OLD.clientId]: ID });
+    createStore({ local, session });
+    expect(local.data).toEqual({ [POOL_KEY]: 'P', [SERVICE_KEY]: 'tidal', [YOUTUBE_IMPORTED_KEY]: '1800000000000', [CLIENT_ID_KEY]: ID, other: 'keep' });
+    expect(session.data).toEqual({ [CLIENT_ID_KEY]: ID });
+  });
+  it('the migrated values are what the store loads', () => {
+    const local = memStorage({ [OLD.service]: 'tidal', [OLD.clientId]: ID });
+    const s = createStore({ local, session: memStorage() });
+    expect(s.loadService()).toBe('tidal');
+    expect(s.loadClientId()).toBe(ID);
+  });
+  it('is idempotent', () => {
+    const local = memStorage({ [OLD.service]: 'tidal' });
+    createStore({ local, session: memStorage() });
+    const after = { ...local.data };
+    createStore({ local, session: memStorage() });
+    expect(local.data).toEqual(after);
+  });
+  it('never overwrites an existing new key', () => {
+    const local = memStorage({ [OLD.service]: 'tidal', [SERVICE_KEY]: 'bandcamp' });
+    createStore({ local, session: memStorage() });
+    expect(local.data[SERVICE_KEY]).toBe('bandcamp');
+  });
+  it('keeps the old key when the new one cannot be written', () => {
+    const local = { ...memStorage({ [OLD.service]: 'tidal' }), setItem() { throw new Error('quota'); } };
+    createStore({ local, session: memStorage() });
+    expect(local.data[OLD.service]).toBe('tidal');
+  });
+  it('does not throw when storage is missing or throws', () => {
+    expect(() => createStore({ local: throwing(), session: throwing() })).not.toThrow();
+    expect(() => createStore({ local: null, session: null })).not.toThrow();
+  });
+  it('forgetAll clears both the old and the new names in both storages', () => {
+    const all = { [POOL_KEY]: 'x', [OLD.pool]: 'x', [CLIENT_ID_KEY]: ID, [OLD.clientId]: ID, [SERVICE_KEY]: 'tidal', [OLD.service]: 'tidal', [YOUTUBE_IMPORTED_KEY]: '1', [OLD.at]: '1', other: 'keep' };
+    const local = memStorage(all), session = memStorage(all);
+    const s = createStore({ local, session });
+    Object.assign(local.data, all); Object.assign(session.data, all); // put the old names back after the migration ran
+    s.forgetAll();
+    expect(local.data).toEqual({ other: 'keep' });
+    expect(session.data).toEqual({ other: 'keep' });
+  });
+});
+
 describe('surface', () => {
   it('has no generic setter and nowhere to put a token', () => {
-    expect(Object.keys(storeModule).sort()).toEqual(['CLIENT_ID_KEY', 'DEFAULT_SERVICE', 'POOL_KEY', 'SERVICES', 'SERVICE_KEY', 'YOUTUBE_IMPORTED_KEY', 'createStore', 'isValidClientId', 'isValidService']);
+    expect(Object.keys(storeModule).sort()).toEqual(['CLIENT_ID_KEY', 'DEFAULT_SERVICE', 'LEGACY_KEYS', 'POOL_KEY', 'SERVICES', 'SERVICE_KEY', 'YOUTUBE_IMPORTED_KEY', 'createStore', 'isValidClientId', 'isValidService']);
     const s = createStore({ local: memStorage(), session: memStorage() });
     expect(Object.keys(s).sort()).toEqual([
       'clearYouTubeImportedAt', 'forgetAll', 'loadClientId', 'loadPool', 'loadService', 'loadYouTubeImportedAt', 'saveClientId', 'savePool', 'saveService', 'saveYouTubeImportedAt',

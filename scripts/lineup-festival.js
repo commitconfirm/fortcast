@@ -39,7 +39,7 @@ async function discoverBase(headers) {
 }
 
 export async function fetchFestivalLinks({ refresh = false } = {}) {
-  loadEnv(); // only for SPOTIFORT_CACHE_DIR; the feed needs no key
+  loadEnv(); // only for FORTCAST_CACHE_DIR; the feed needs no key
   const state = loadState();
   if (state.source?.kind === 'api') {
     console.log('Festival feed: skipped. The last lineup source was the vendor API, which already supplied the links.');

@@ -31,7 +31,7 @@ function harness(responses, opts = {}) {
 }
 
 let dir;
-beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'spotifort-http-')); });
+beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'fortcast-http-')); });
 afterEach(() => { rmSync(dir, { recursive: true, force: true }); });
 
 describe('redact', () => {

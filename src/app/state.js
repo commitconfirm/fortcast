@@ -286,7 +286,7 @@ export function diagnostics(pool, results) {
 // --- playlist ------------------------------------------------------------------------------------
 // Wording for the "Make a Spotify playlist" panel. The engine is src/sources/spotify-playlist.js. Two rules hold for
 // every string here (tested): an outcome where a playlist may already exist ('incomplete', 'unconfirmed') never says to
-// try again, and nothing calls what Spotifort makes a "private playlist" (the API cannot make one).
+// try again, and nothing calls what the app makes a "private playlist" (the API cannot make one).
 
 /** Shown after a playlist was made: what Spotify does with its visibility, and how to change it. */
 export const PLAYLIST_VISIBILITY_NOTE = 'Spotify labels this playlist “Public Playlist”, and anyone who has its link can open it. It is not shown on your profile. To change that, open it in Spotify, open its ••• menu and choose Make private.';
@@ -530,7 +530,7 @@ export function loginIsDead(kind) {
 
 // --- YouTube Music import ------------------------------------------------------------------------
 // Wording for the YouTube Music panel and chooser, and the 30-day limit on keeping its artists. The engine is
-// src/sources/youtube.js. Spotifort only reads from YouTube, so nothing here talks about changing anything there.
+// src/sources/youtube.js. The app only reads from YouTube, so nothing here talks about changing anything there.
 
 export const YOUTUBE_SOURCE = 'youtube';
 /** YouTube's rules: data from its API may be kept this long without being refreshed. */

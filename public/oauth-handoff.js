@@ -9,7 +9,7 @@
     if (new URLSearchParams(window.location.search).has('code')) return;
     var params = new URLSearchParams(hash.slice(1));
     if (!params.has('access_token') && !params.has('error') && !params.has('state')) return;
-    window.__spotifortOAuthFragment = hash;
+    window.__fortcastOAuthFragment = hash;
     window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
   } catch (e) {
     // leave the page as it is; src/youtube-auth.js still reads and cleans the fragment

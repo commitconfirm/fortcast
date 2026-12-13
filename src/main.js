@@ -1,4 +1,4 @@
-// Spotifort main page: bootstrap and orchestration. Three states share this one page:
+// Fortcast main page: bootstrap and orchestration. Three states share this one page:
 //   normal    the finder, "My artists" and the two result lists
 //   shared    a read-only list of someone's picks, when the URL carries a valid #s=... fragment
 //   callback  /callback after a login (the same page). Spotify answers in the query (?code=); the login's purpose
@@ -916,7 +916,7 @@ function showNormal({ focus = false } = {}) {
 // --- forget --------------------------------------------------------------------------------------
 
 /**
- * Start taking back Spotifort's access at Google. The token is captured and cleared at once; the answer is awaited
+ * Start taking back the app's access at Google. The token is captured and cleared at once; the answer is awaited
  * by nobody's data removal. Resolves to the sentence to show, or '' (never rejects).
  * @returns {Promise<string>}
  */

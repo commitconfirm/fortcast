@@ -13,8 +13,21 @@ export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const YEAR = festival.year;
 export const FESTIVAL = festival;
 
-/** Raw API answers live outside the repository (which sits in a synced folder): ~/.cache/spotifort, or $SPOTIFORT_CACHE_DIR. */
-export const cacheRoot = (env = process.env) => (env.SPOTIFORT_CACHE_DIR ? resolve(env.SPOTIFORT_CACHE_DIR) : join(homedir(), '.cache', 'spotifort'));
+/** A pipeline setting from the environment: FORTCAST_<name>, else the older SPOTIFORT_<name> (an empty value counts as unset). */
+export const envSetting = (name, env = process.env) => env[`FORTCAST_${name}`] || env[`SPOTIFORT_${name}`] || undefined;
+
+/**
+ * Raw API answers live outside the repository (which sits in a synced folder): $FORTCAST_CACHE_DIR (or the older
+ * $SPOTIFORT_CACHE_DIR), else ~/.cache/fortcast. When only the older ~/.cache/spotifort exists it is kept in use, so
+ * the cache (and Spotify's search quota it saves) is not lost to the rename.
+ */
+export const cacheRoot = (env = process.env, home = homedir(), exists = existsSync) => {
+  const set = envSetting('CACHE_DIR', env);
+  if (set) return resolve(set);
+  const current = join(home, '.cache', 'fortcast');
+  const legacy = join(home, '.cache', 'spotifort');
+  return !exists(current) && exists(legacy) ? legacy : current;
+};
 
 export const paths = {
   state: join(ROOT, 'data', String(YEAR), 'state.json'),

@@ -1,4 +1,4 @@
-# Spotifort
+# Fortcast
 
 [![CI](https://github.com/commitconfirm/spotifort/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/commitconfirm/spotifort/actions/workflows/ci.yml)
 
@@ -18,7 +18,7 @@
 
 ## What Is This?
 
-Spotifort helps you find your acts at [Treefort Music Fest](https://treefortmusicfest.com/) 2027 (March 31 – April 4, Boise, Idaho). Type a few artists you like, no account needed, and it lists who you already like that is playing and recommends other acts on the lineup that sound like them, with a reason for each and a link to listen on Spotify, Apple Music, YouTube Music, Tidal or Bandcamp. If you want, connect your Spotify or YouTube Music library to add all your artists at once.
+Fortcast (formerly Spotifort; https://fortcast.app, with https://spotifort.com still serving the same site) helps you find your acts at [Treefort Music Fest](https://treefortmusicfest.com/) 2027 (March 31 – April 4, Boise, Idaho). Type a few artists you like, no account needed, and it lists who you already like that is playing and recommends other acts on the lineup that sound like them, with a reason for each and a link to listen on Spotify, Apple Music, YouTube Music, Tidal or Bandcamp. If you want, connect your Spotify or YouTube Music library to add all your artists at once.
 
 ## Privacy First
 
@@ -44,14 +44,14 @@ Recommendations come from [Last.fm](https://www.last.fm/) similar-artist data co
 
 ### Why Do I Need a Client ID?
 
-Spotify's [February 2026 API changes](https://developer.spotify.com/blog/2026-02-06-update-on-developer-access-and-platform-security) restrict Development Mode apps to 5 authorized users. Rather than limiting Spotifort to 5 people, each user creates their own Spotify Developer app — making you user #1 on your own app. This is the only way an independent, open-source project can work within Spotify's current restrictions.
+Spotify's [February 2026 API changes](https://developer.spotify.com/blog/2026-02-06-update-on-developer-access-and-platform-security) restrict Development Mode apps to 5 authorized users. Rather than limiting Fortcast to 5 people, each user creates their own Spotify Developer app — making you user #1 on your own app. This is the only way an independent, open-source project can work within Spotify's current restrictions.
 
 For the full story on what changed and what Spotifort could be without these restrictions, see [Why Does Spotifort Need a Client ID?](https://spotifort.com/why)
 
 **Requirements (Spotify only):**
 - Spotify Premium account (required by Spotify for Developer Mode)
 - A desktop/laptop computer to create the Developer app (Spotify's dashboard doesn't work on mobile)
-- Once set up, Spotifort works on any device
+- Once set up, Fortcast works on any device
 
 ### Optional: connect YouTube Music
 
@@ -103,7 +103,7 @@ npm test
 npm run check:dist
 ```
 
-Every change lands through a pull request. CI runs the tests, build, `npm audit` (high and critical fail) and `check:dist` on each PR; `main` deploys to spotifort.com.
+Every change lands through a pull request. CI runs the tests, build, `npm audit` (high and critical fail) and `check:dist` on each PR; `main` deploys to fortcast.app and spotifort.com.
 
 ### Updating Lineup Data
 
@@ -132,7 +132,7 @@ What it writes:
 | `data/<year>/review.md` | matches to check, new and removed artists | the build |
 | `public/data/<year>/lineup.json`, `similarity.json` | static data the site loads | the build |
 
-To fix a wrong match, add the artist to `overrides.json` (see `docs/ARCHITECTURE.md`) and run `npm run lineup:build`. Raw API answers are cached in `~/.cache/spotifort/`, outside the repository; set `SPOTIFORT_CACHE_DIR` to put them elsewhere.
+To fix a wrong match, add the artist to `overrides.json` (see `docs/ARCHITECTURE.md`) and run `npm run lineup:build`. Raw API answers are cached in `~/.cache/fortcast/` (an existing `~/.cache/spotifort/` is kept in use), outside the repository; set `FORTCAST_CACHE_DIR` (or the older `SPOTIFORT_CACHE_DIR`) to put them elsewhere.
 
 ### Lineup updates
 
