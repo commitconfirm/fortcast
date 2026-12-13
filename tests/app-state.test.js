@@ -9,7 +9,7 @@ import {
   useRelativeBands, validExamples, LARGE_POOL, RELATIVE_STRONG,
   playlistIntro, playlistProgressText, leftOutGroups, searchStopText, releasesStopText, playlistOutcome, playlistFailure,
   PLAYLIST_VISIBILITY_NOTE, beyondCapText, loginIsDead,
-  expireYouTube, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_MAX_AGE_DAYS,
+  NO_DATA_ACTION_LABEL, noDataText, expireYouTube, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_MAX_AGE_DAYS,
 } from '../src/app/state.js';
 import { matchPool } from '../src/core/match.js';
 
@@ -629,5 +629,15 @@ describe('youtubeRevokeNote', () => {
     expect(youtubeRevokeNote('failed')).toBe(YOUTUBE_REVOKE_FAILED_NOTE);
     expect(youtubeRevokeNote('unconfirmed')).toBe('');
     expect(youtubeRevokeNote('none')).toBe('');
+  });
+});
+
+describe('noDataText', () => {
+  it('says why in plain words, keeps the typed name verbatim, and does not sound like an error', () => {
+    const t = noDataText('The Beatles');
+    expect(t).toBe('No one playing Treefort this year is a close enough match to “The Beatles” in our similar-artist data. That’s common for very well-known artists.');
+    expect(t).not.toMatch(/don't have|error|unknown/i);
+    expect(noDataText('<b>x</b>')).toContain('“<b>x</b>”');
+    expect(NO_DATA_ACTION_LABEL).toBe('Pick the genres you like instead');
   });
 });

@@ -629,3 +629,16 @@ export function youtubeFailure(err) {
   if (err?.kind === 'network') return { text: 'YouTube could not be reached, so nothing was imported. Check your connection and try again.', reconnect: false };
   return { text: 'Reading your YouTube Music failed, so nothing was imported. Please try again.', reconnect: false };
 }
+
+/** The button after the no-data message; it opens the genre picker. */
+export const NO_DATA_ACTION_LABEL = 'Pick the genres you like instead';
+
+/**
+ * What to say when a typed name has no data: nobody on the lineup is a close enough match. Not an error,
+ * and common for very well-known artists. The name is returned inside plain text; the caller renders it as text.
+ * @param {string} name the name as the visitor typed it
+ * @returns {string}
+ */
+export function noDataText(name) {
+  return `No one playing Treefort this year is a close enough match to “${name}” in our similar-artist data. That’s common for very well-known artists.`;
+}
