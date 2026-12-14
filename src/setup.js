@@ -1,25 +1,4 @@
-// Setup guide page: the callback of the domain in use, copy buttons and fallback for missing screenshots
-
-import { isSiteOrigin } from './core/site.js';
-
-// The static HTML names fortcast.app. On another site origin, rewrite those spots to the domain in use, because each
-// visitor registers the callback of the domain they are on.
-if (isSiteOrigin(window.location.origin) && window.location.origin !== 'https://fortcast.app') {
-  const { origin, host, protocol } = window.location;
-  const callback = `${origin}/callback`;
-  document.querySelectorAll('[data-site-callback]').forEach((el) => {
-    const variant = el.dataset.siteCallback;
-    if (variant === '/') el.textContent = `${callback}/`;
-    else if (variant === 'http') el.textContent = `${protocol === 'https:' ? 'http:' : 'https:'}//${host}/callback`;
-    else el.textContent = callback;
-  });
-  document.querySelectorAll('[data-site-copy]').forEach((el) => {
-    el.dataset.copy = callback;
-  });
-  document.querySelectorAll('[data-site-host]').forEach((el) => {
-    el.textContent = host;
-  });
-}
+// Setup guide page: copy buttons and fallback for missing screenshots
 
 // Show the placeholder when a screenshot is missing. 'error' does not bubble and the image may
 // already have failed before this deferred module runs, so check both.

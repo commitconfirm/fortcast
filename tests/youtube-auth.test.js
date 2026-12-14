@@ -28,7 +28,7 @@ function stubBrowser({ search = '', hash = '', handoff } = {}) {
   const replaceState = vi.fn();
   vi.stubGlobal('sessionStorage', sessionStorage);
   vi.stubGlobal('document', document);
-  const win = { location: { search, hash, origin: 'https://spotifort.com', pathname: '/callback' }, history: { replaceState } };
+  const win = { location: { search, hash, origin: 'https://fortcast.app', pathname: '/callback' }, history: { replaceState } };
   if (handoff !== undefined) win[HANDOFF_PROPERTY] = handoff;
   vi.stubGlobal('window', win);
   return { store, clicked, replaceState, win };
@@ -52,11 +52,11 @@ afterEach(() => {
 
 describe('youtubeAuthUrl / startYouTubeAuth', () => {
   it('builds an implicit-flow URL with only the read-only scope and no include_granted_scopes', () => {
-    const url = new URL(youtubeAuthUrl({ clientId: CLIENT, redirectUri: 'https://spotifort.com/callback', state: 's.youtube' }));
+    const url = new URL(youtubeAuthUrl({ clientId: CLIENT, redirectUri: 'https://fortcast.app/callback', state: 's.youtube' }));
     expect(url.origin + url.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth');
     expect(Object.fromEntries(url.searchParams)).toEqual({
       client_id: CLIENT,
-      redirect_uri: 'https://spotifort.com/callback',
+      redirect_uri: 'https://fortcast.app/callback',
       response_type: 'token',
       scope: YOUTUBE_SCOPE,
       state: 's.youtube',
@@ -71,7 +71,7 @@ describe('youtubeAuthUrl / startYouTubeAuth', () => {
     expect(state).toMatch(/^[A-Za-z0-9_-]{32}\.youtube$/);
     expect(store.get(YOUTUBE_STATE_KEY)).toBe(state);
     expect(store.has('fortcast_oauth_state')).toBe(false); // the Spotify login's key is untouched
-    expect(url.searchParams.get('redirect_uri')).toBe('https://spotifort.com/callback');
+    expect(url.searchParams.get('redirect_uri')).toBe('https://fortcast.app/callback');
   });
   it('refuses without a client id, storing nothing', () => {
     const { store, clicked } = stubBrowser();

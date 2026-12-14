@@ -94,12 +94,17 @@
                 In the app creation form, set the <strong>Redirect URI</strong> to exactly:
               </p>
               <div class="copy-block">
-                <code data-site-callback>https://fortcast.app/callback</code>
-                <button class="copy-btn" data-copy="https://fortcast.app/callback" data-site-copy type="button">Copy</button>
+                <code>https://fortcast.app/callback</code>
+                <button class="copy-btn" data-copy="https://fortcast.app/callback" type="button">Copy</button>
               </div>
               <p class="warning">
                 <strong>This must be exact or authentication will fail.</strong>
                 No trailing slash, no typos, must be HTTPS.
+              </p>
+              <p>
+                If you set up your Spotify app when the site was called Spotifort, open it in the
+                Spotify dashboard and add <code>https://fortcast.app/callback</code> to its Redirect URIs.
+                The old spotifort.com address no longer works.
               </p>
               <div class="guide-media">
                 <img src="/setup/step3-redirect-uri.gif" alt="Setting the redirect URI" />
@@ -126,7 +131,7 @@
                 a 32-character string of letters and numbers. Copy it (you want the Client ID, not the Client Secret).
               </p>
               <p>
-                Then go to <a href="/" data-site-host>fortcast.app</a>, choose <strong>Connect Spotify</strong>
+                Then go to <a href="/">fortcast.app</a>, choose <strong>Connect Spotify</strong>
                 (or <strong>Make a Spotify playlist</strong>, once you have some picks), paste your Client ID into the
                 field, and continue.
               </p>
@@ -168,11 +173,11 @@
             <h3>"Invalid redirect URI" error</h3>
             <p>
               Double-check that your Redirect URI is exactly
-              <code data-site-callback>https://fortcast.app/callback</code>. Common mistakes:
+              <code>https://fortcast.app/callback</code>. Common mistakes:
             </p>
             <ul>
-              <li>Trailing slash: <code data-site-callback="/">https://fortcast.app/callback/</code> (wrong)</li>
-              <li>HTTP instead of HTTPS: <code data-site-callback="http">http://fortcast.app/callback</code> (wrong)</li>
+              <li>Trailing slash: <code>https://fortcast.app/callback/</code> (wrong)</li>
+              <li>HTTP instead of HTTPS: <code>http://fortcast.app/callback</code> (wrong)</li>
               <li>Typo in domain: <code>https://fortcat.app/callback</code> (wrong)</li>
             </ul>
 
