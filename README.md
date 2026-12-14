@@ -167,7 +167,7 @@ This project was built with [Claude Code](https://claude.ai/code) by Anthropic.
 
 ## Contributors
 
-- [commitconfirm](https://github.com/commitconfirm) — creator and maintainer
+- [commitconfirm LLC](https://commitconfirm.com) — publisher, creator and maintainer
 - [Claude Code](https://claude.ai/code) — AI pair programmer
 
 ## License
