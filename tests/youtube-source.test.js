@@ -306,6 +306,8 @@ describe('youtubeSource', () => {
     vi.stubGlobal('window', { location: { origin: 'https://spotifort.com' } });
     expect(youtubeSource.isAvailable()).toBe(true);
     vi.stubGlobal('window', { location: { origin: 'https://fortcast.app' } });
+    expect(youtubeSource.isAvailable()).toBe(true);
+    vi.stubGlobal('window', { location: { origin: 'https://example.pages.dev' } });
     expect(youtubeSource.isAvailable()).toBe(false);
     vi.unstubAllGlobals();
     expect(youtubeSource.isConnected()).toBe(false);
