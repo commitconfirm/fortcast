@@ -34,7 +34,7 @@ describe('youtubeOfferedAt', () => {
   it('needs a client id and a registered origin', () => {
     expect(youtubeOfferedAt({ clientId: 'id', origin: 'https://fortcast.app', registeredOrigins })).toBe(true);
     expect(youtubeOfferedAt({ clientId: 'id', origin: 'http://127.0.0.1:9090', registeredOrigins })).toBe(true);
-    expect(youtubeOfferedAt({ clientId: 'id', origin: 'https://fortcast.app', registeredOrigins })).toBe(false);
+    expect(youtubeOfferedAt({ clientId: 'id', origin: 'https://spotifort.com', registeredOrigins })).toBe(false);
     expect(youtubeOfferedAt({ clientId: 'id', origin: 'https://x.pages.dev', registeredOrigins })).toBe(false);
     expect(youtubeOfferedAt({ clientId: '', origin: 'https://fortcast.app', registeredOrigins })).toBe(false);
   });

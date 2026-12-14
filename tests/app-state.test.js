@@ -169,7 +169,7 @@ describe('share', () => {
     const picks = sharePicks([{ n: 3 }, { n: 1 }], [{ n: 2 }, { n: 1 }]);
     expect(picks).toEqual([1, 2, 3]);
     const url = shareUrl('https://fortcast.app', 2030, picks);
-    expect(url).toMatch(/^https:\/\/spotifort\.com\/#s=2030\./);
+    expect(url).toMatch(/^https:\/\/fortcast\.app\/#s=2030\./);
     expect(decodeShare(url.slice(url.indexOf('#')), lineup).picks).toEqual([1, 2, 3]);
     expect(shareUrl('https://fortcast.app', 2030, [])).toBeNull();
   });
