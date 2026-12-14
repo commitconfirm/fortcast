@@ -8,7 +8,7 @@ import { normalizeName } from '../core/normalize.js';
 import { addPicked, addTyped, clearSource, SOURCE_PICKED, SOURCE_TYPED } from '../core/pool.js';
 import { matchPool } from '../core/match.js';
 import { recommend, BAND_GOOD, BAND_STRONG } from '../core/recommend.js';
-import { listenLinks } from '../core/links.js';
+import { listenLinks, spotifyArtistUrl } from '../core/links.js';
 import { decodeShare, encodeShare } from '../core/share.js';
 import { LEFT_OUT, MAX_PLAYLIST_ARTISTS, TRACKS_PER_ARTIST, planEstimate } from '../core/playlist.js';
 
@@ -43,10 +43,21 @@ const isManual = (entry) => entry.sources.some((s) => MANUAL_SOURCES.includes(s)
 /** "1,341" — fixed locale so output does not depend on the visitor's settings or the test machine. */
 export const formatCount = (n) => Number(n).toLocaleString('en-US');
 
-/** "Spotify library · 1,341 artists" */
-export function libraryChipText(label, count) {
-  return `${label} · ${formatCount(count)} artist${count === 1 ? '' : 's'}`;
+/** "1,341 artists" */
+export function artistCountText(count) {
+  return `${formatCount(count)} artist${count === 1 ? '' : 's'}`;
 }
+
+/** "YouTube Music · 1,341 artists" */
+export function libraryChipText(label, count) {
+  return `${label} · ${artistCountText(count)}`;
+}
+
+/**
+ * Where the Spotify library chip links back to: the visitor's Liked Songs on Spotify, the main part of the import.
+ * Spotify's Design & Branding Guidelines ask that Spotify data link back to Spotify and carry its logo.
+ */
+export const SPOTIFY_LIBRARY_URL = 'https://open.spotify.com/collection/tracks';
 
 /** Pool entries that came from one library source: the number the chip shows. */
 export function libraryCount(pool, sourceId) {
@@ -72,7 +83,9 @@ export function importSummaryText({ count, songs, missing = [] }) {
 /**
  * What the "My artists" area shows: one chip per hand-added artist, and one summary chip per library source.
  * @param {{ entries: object[] }} pool
- * @returns {{ manual: { key: string, name: string }[], libraries: { sourceId: string, label: string, count: number, text: string }[] }}
+ * @returns {{ manual: { key: string, name: string }[], libraries: { sourceId: string, label: string, count: number, text: string,
+ *   brand: 'spotify'|null, link: { url: string, text: string, label: string }|null }[] }}
+ *   brand: the chip shows that service's logo before the text; link: a link back to the service
  */
 export function poolChips(pool) {
   const manual = [];
@@ -83,7 +96,11 @@ export function poolChips(pool) {
   }
   const libraries = [...counts].map(([sourceId, count]) => {
     const label = LIBRARY_LABELS[sourceId] ?? sourceId;
-    return { sourceId, label, count, text: libraryChipText(label, count) };
+    if (sourceId === 'spotify') {
+      // The Spotify logo names the source (it must not stand in for a word), so the text is only the count.
+      return { sourceId, label, count, text: artistCountText(count), brand: 'spotify', link: { url: SPOTIFY_LIBRARY_URL, text: 'Open Spotify', label: 'Open Spotify to see your Liked Songs' } };
+    }
+    return { sourceId, label, count, text: libraryChipText(label, count), brand: null, link: null };
   });
   return { manual, libraries };
 }
@@ -185,6 +202,28 @@ export function reasonText(rec) {
   return `because you like ${joinNames(reasons.map((r) => r.name))}`;
 }
 
+/**
+ * The reason line as pieces, so names that came from a Spotify import can link to their Spotify page.
+ * Joined, the pieces' text equals reasonText(rec).
+ * @param {{ reasons: { name: string, kind: 'outside'|'lineup', spotifyId?: string }[] }} rec
+ * @returns {{ text: string, url?: string }[]}
+ */
+export function reasonParts(rec) {
+  const reasons = Array.isArray(rec?.reasons) ? rec.reasons : [];
+  if (!reasons.length) return [];
+  const name = (r) => {
+    const url = spotifyArtistUrl(r.spotifyId);
+    return url ? { text: r.name, url } : { text: r.name };
+  };
+  if (reasons.length === 1 && reasons[0].kind === 'lineup') return [{ text: 'because you like ' }, name(reasons[0]), { text: ', who is also playing' }];
+  const out = [{ text: 'because you like ' }];
+  reasons.forEach((r, i) => {
+    if (i > 0) out.push({ text: i === reasons.length - 1 ? ' and ' : ', ' });
+    out.push(name(r));
+  });
+  return out;
+}
+
 /** Whether a pool this large has saturated the absolute bands, so bands should go by rank. */
 export function useRelativeBands(poolSize, recommendations) {
   return poolSize >= LARGE_POOL && recommendations.filter((r) => r.score >= BAND_STRONG).length > RELATIVE_STRONG;
@@ -211,12 +250,14 @@ export function groupByBand(recommendations, { relative = false } = {}) {
  * @param {{ name: string, links?: object }} artist
  * @param {string} service one of LISTEN_PLATFORMS
  * @returns {{ primary: { platform: string, label: string, url: string, kind: string, text: string }|null, others: object[] }}
- *   text: "Listen" for a verified link, "Search on Tidal" for a generated search
+ *   text: "Listen" for a verified link, "Search on Tidal" for a generated search; a Spotify link always names
+ *   Spotify ("Listen on Spotify", "Search on Spotify")
  */
 export function listenFor(artist, service) {
   const all = listenLinks(artist).map((l) => ({ ...l, text: l.kind === 'verified' ? `Listen on ${l.label}` : `Search on ${l.label}` }));
   const primary = all.find((l) => l.platform === service) ?? all[0] ?? null;
-  if (primary) primary.text = primary.kind === 'verified' ? 'Listen' : `Search on ${primary.label}`;
+  // Spotify's guidelines ask for "Listen on Spotify" (or Open / Play on Spotify) as the text of a link back to Spotify.
+  if (primary && primary.platform !== 'spotify') primary.text = primary.kind === 'verified' ? 'Listen' : `Search on ${primary.label}`;
   return { primary, others: all.filter((l) => l !== primary) };
 }
 

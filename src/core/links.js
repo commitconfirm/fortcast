@@ -150,6 +150,18 @@ export function listenLinks(artist) {
   return out;
 }
 
+const SPOTIFY_ID = /^[A-Za-z0-9]{22}$/;
+
+/**
+ * The open.spotify.com page for a Spotify artist id (from a library import), or null when the id is not one.
+ * @param {unknown} id
+ * @returns {string|null}
+ */
+export function spotifyArtistUrl(id) {
+  if (typeof id !== 'string' || !SPOTIFY_ID.test(id)) return null;
+  return cleanPlatformUrl('spotify', `https://open.spotify.com/artist/${id}`);
+}
+
 /**
  * The artist's Last.fm page (needed for attribution), or null.
  * @param {{ links?: Record<string, unknown> }} artist

@@ -1,6 +1,6 @@
 // The two result lists ("Playing Treefort", "Recommended for you") and their designed empty, loading and error states.
 
-import { formatCount, groupByBand, reasonText, UNCONFIRMED_NOTE } from '../app/state.js';
+import { formatCount, groupByBand, reasonParts, UNCONFIRMED_NOTE } from '../app/state.js';
 import { h, clear } from './dom.js';
 import { artistRow } from './rows.js';
 
@@ -102,7 +102,7 @@ export function renderResults(container, vm) {
         h(
           'ul',
           { className: 'artist-list', attrs: { 'aria-labelledby': headingId } },
-          ...group.items.map((r) => artistRow({ artist: lineup.byN(r.n), lineup, service, idBase: `rec-${r.n}`, reason: reasonText(r), expanded }))
+          ...group.items.map((r) => artistRow({ artist: lineup.byN(r.n), lineup, service, idBase: `rec-${r.n}`, reason: reasonParts(r), expanded }))
         )
       );
     }
