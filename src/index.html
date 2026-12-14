@@ -61,11 +61,14 @@
               <ul class="chip-list" aria-labelledby="examples-label"></ul>
             </div>
 
-            <p class="finder-alternatives">
-              <button type="button" class="link-button" id="spotify-toggle" aria-expanded="false" aria-controls="spotify-panel">or connect your Spotify library ›</button>
-              <button type="button" class="link-button" id="youtube-toggle" aria-expanded="false" aria-controls="youtube-panel" hidden>or connect your YouTube Music library ›</button>
-              <button type="button" class="link-button" id="genre-toggle" aria-expanded="false" aria-controls="genre-panel">or browse by genre ›</button>
-            </p>
+            <div class="finder-alternatives">
+              <span class="examples-label" id="alternatives-label">or</span>
+              <div class="action-row" role="group" aria-labelledby="alternatives-label">
+                <button type="button" class="action-button" id="spotify-toggle" aria-expanded="false" aria-controls="spotify-panel"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v4"/></svg><span>Connect Spotify</span></button>
+                <button type="button" class="action-button" id="youtube-toggle" aria-expanded="false" aria-controls="youtube-panel" hidden><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v4"/></svg><span>Connect YouTube Music</span></button>
+                <button type="button" class="action-button" id="genre-toggle" aria-expanded="false" aria-controls="genre-panel"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.5"/></svg><span>Browse by genre</span></button>
+              </div>
+            </div>
             <p id="finder-scope" class="finder-scope muted">We asked the internet who sounds like the Treefort lineup and wrote down only that. So no, it hasn’t heard of everyone. Try another name or browse by genre.</p>
 
             <section id="spotify-panel" class="sub-panel" aria-labelledby="spotify-heading" hidden>
