@@ -5,7 +5,7 @@ import { addBatch, addTyped, addPicked, emptyPool } from '../src/core/pool.js';
 import { decodeShare } from '../src/core/share.js';
 import {
   addByName, addSuggestion, computeResults, diagnostics, groupByBand, importSummaryText, joinNames, libraryChipText, libraryCount, listenFor, poolChips,
-  reasonText, resolveName, sharePicks, shareUrl, sharedFromHash, signalLabel, similarFor, suggestions,
+  reasonText, reasonParts, artistCountText, resolveName, sharePicks, shareUrl, sharedFromHash, signalLabel, similarFor, suggestions,
   useRelativeBands, validExamples, LARGE_POOL, RELATIVE_STRONG,
   playlistIntro, playlistProgressText, leftOutGroups, searchStopText, releasesStopText, playlistOutcome, playlistFailure,
   PLAYLIST_VISIBILITY_NOTE, beyondCapText, loginIsDead,
@@ -82,10 +82,13 @@ describe('poolChips', () => {
     pool = addBatch(pool, 'spotify', Array.from({ length: 1341 }, (_, i) => ({ name: `Lib ${i}`, weight: 0.5 })).concat([{ name: 'Alpha', weight: 0.4 }]));
     const chips = poolChips(pool);
     expect(chips.manual.map((c) => c.name)).toEqual(['Outsider', 'Alpha']);
-    expect(chips.libraries).toEqual([{ sourceId: 'spotify', label: 'Spotify library', count: 1342, text: 'Spotify library · 1,342 artists' }]);
+    // The Spotify chip shows the logo (brand) instead of the word, so its text is only the count, and links back.
+    expect(chips.libraries).toEqual([{ sourceId: 'spotify', label: 'Spotify library', count: 1342, text: '1,342 artists', brand: 'spotify', link: { url: 'https://open.spotify.com/collection/tracks', text: 'Open Spotify', label: 'Open Spotify to see your Liked Songs' } }]);
   });
   it('formats the summary for one artist', () => {
-    expect(libraryChipText('Spotify library', 1)).toBe('Spotify library · 1 artist');
+    expect(libraryChipText('YouTube Music', 1)).toBe('YouTube Music · 1 artist');
+    expect(artistCountText(1)).toBe('1 artist');
+    expect(artistCountText(1342)).toBe('1,342 artists');
   });
 });
 
@@ -124,6 +127,24 @@ describe('reason wording', () => {
     expect(reasonText({ reasons: [] })).toBe('');
     expect(reasonText(null)).toBe('');
   });
+  it('splits the reason so names from a Spotify import link to their Spotify page', () => {
+    const id = '4Z8W4fKeB5YxbusRsdQVPb';
+    const rec = { reasons: [{ name: 'Radiohead', kind: 'outside', spotifyId: id }, { name: 'Deftones', kind: 'outside' }, { name: 'Jawbox', kind: 'lineup', spotifyId: 'not an id' }] };
+    expect(reasonParts(rec)).toEqual([
+      { text: 'because you like ' },
+      { text: 'Radiohead', url: `https://open.spotify.com/artist/${id}` },
+      { text: ', ' },
+      { text: 'Deftones' },
+      { text: ' and ' },
+      { text: 'Jawbox' },
+    ]);
+    expect(reasonParts(rec).map((p) => p.text).join('')).toBe(reasonText(rec));
+    const one = { reasons: [{ name: 'Bully', kind: 'lineup', spotifyId: id }] };
+    expect(reasonParts(one).map((p) => p.text).join('')).toBe(reasonText(one));
+    expect(reasonParts(one)[1].url).toBe(`https://open.spotify.com/artist/${id}`);
+    expect(reasonParts({ reasons: [] })).toEqual([]);
+    expect(reasonParts(null)).toEqual([]);
+  });
 });
 
 describe('bands', () => {
@@ -144,10 +165,13 @@ describe('bands', () => {
 });
 
 describe('listen links', () => {
-  it('uses the chosen service: "Listen" when verified, "Search on X" otherwise; the rest go under more', () => {
+  it('uses the chosen service: "Listen" when verified ("Listen on Spotify" for Spotify), "Search on X" otherwise; the rest go under more', () => {
     const a = lineup.byN(1);
     const sp = listenFor(a, 'spotify');
-    expect(sp.primary).toMatchObject({ platform: 'spotify', kind: 'verified', text: 'Listen', url: 'https://open.spotify.com/artist/sp1' });
+    expect(sp.primary).toMatchObject({ platform: 'spotify', kind: 'verified', text: 'Listen on Spotify', url: 'https://open.spotify.com/artist/sp1' });
+    expect(listenFor(a, 'tidal').primary).toMatchObject({ platform: 'tidal', kind: 'verified', text: 'Listen' });
+    expect(listenFor(a, 'tidal').others[0]).toMatchObject({ platform: 'spotify', text: 'Listen on Spotify' });
+    expect(listenFor(lineup.byN(2), 'spotify').primary).toMatchObject({ platform: 'spotify', kind: 'search', text: 'Search on Spotify' });
     expect(sp.others.map((l) => l.text)).toEqual(['Search on Apple Music', 'Search on YouTube Music', 'Listen on Tidal', 'Search on Bandcamp']);
     const bc = listenFor(a, 'bandcamp');
     expect(bc.primary).toMatchObject({ kind: 'search', text: 'Search on Bandcamp' });
@@ -536,8 +560,8 @@ describe('YouTube Music', () => {
     const pool = mixed();
     expect(pool.entries).toHaveLength(3);
     expect(poolChips(pool).libraries).toEqual([
-      { sourceId: 'spotify', label: 'Spotify library', count: 1, text: 'Spotify library · 1 artist' },
-      { sourceId: 'youtube', label: 'YouTube Music', count: 2, text: 'YouTube Music · 2 artists' },
+      { sourceId: 'spotify', label: 'Spotify library', count: 1, text: '1 artist', brand: 'spotify', link: { url: 'https://open.spotify.com/collection/tracks', text: 'Open Spotify', label: 'Open Spotify to see your Liked Songs' } },
+      { sourceId: 'youtube', label: 'YouTube Music', count: 2, text: 'YouTube Music · 2 artists', brand: null, link: null },
     ]);
   });
   it('matches YouTube artists by name only, so they are unconfirmed', () => {

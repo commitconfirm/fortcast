@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cleanPlatformUrl, isAllowedUrlForAnyPlatform } from '../src/core/links.js';
+import { cleanPlatformUrl, isAllowedUrlForAnyPlatform, spotifyArtistUrl } from '../src/core/links.js';
 
 describe('cleanPlatformUrl', () => {
   it('accepts https on the platform host and strips the fragment', () => {
@@ -29,5 +29,12 @@ describe('cleanPlatformUrl', () => {
   it('isAllowedUrlForAnyPlatform', () => {
     expect(isAllowedUrlForAnyPlatform('https://www.last.fm/music/X')).toBe(true);
     expect(isAllowedUrlForAnyPlatform('https://example.com/')).toBe(false);
+  });
+  it('spotifyArtistUrl builds an artist page only from a well-formed Spotify id', () => {
+    expect(spotifyArtistUrl('4Z8W4fKeB5YxbusRsdQVPb')).toBe('https://open.spotify.com/artist/4Z8W4fKeB5YxbusRsdQVPb');
+    expect(spotifyArtistUrl('short')).toBeNull();
+    expect(spotifyArtistUrl('4Z8W4fKeB5YxbusRsdQV/b')).toBeNull();
+    expect(spotifyArtistUrl(undefined)).toBeNull();
+    expect(spotifyArtistUrl(42)).toBeNull();
   });
 });

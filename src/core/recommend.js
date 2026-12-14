@@ -39,7 +39,7 @@ const byKeyOrder = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
  * @param {{ decay?: number }} [options] decay in (0, 1]; defaults to DECAY (evaluation scripts pass others)
  * @returns {{
  *   recommendations: { n: number, name: string, score: number, band: string,
- *     reasons: { name: string, contribution: number, kind: 'outside'|'lineup', signal?: string }[] }[],
+ *     reasons: { name: string, contribution: number, kind: 'outside'|'lineup', signal?: string, spotifyId?: string }[] }[],
  *   noData: { key: string, name: string }[],
  *   stats: { contributors: number, scores: number[] },
  * }} noData: pool artists not on the lineup that the index has nothing for. stats (for diagnostics):
@@ -60,7 +60,9 @@ export function recommend(pool, lineup, similarity, { decay = DECAY } = {}) {
     if (!(c > 0)) return;
     let parts = acc.get(n);
     if (!parts) acc.set(n, (parts = []));
-    parts.push(kind === 'lineup' ? { name: entry.name, contribution: c, kind, signal } : { name: entry.name, contribution: c, kind });
+    const part = kind === 'lineup' ? { name: entry.name, contribution: c, kind, signal } : { name: entry.name, contribution: c, kind };
+    if (entry.ids?.spotify) part.spotifyId = entry.ids.spotify; // a name from a Spotify import links back to Spotify
+    parts.push(part);
     let r = reach.get(entry.key);
     if (!r) reach.set(entry.key, (r = new Set()));
     r.add(n);

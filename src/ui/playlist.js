@@ -4,6 +4,7 @@
 
 import { listenFor, PLAYLIST_VISIBILITY_NOTE } from '../app/state.js';
 import { h, clear, externalLink } from './dom.js';
+import { listenLink, spotifyLogo } from './brand.js';
 
 /**
  * The panel before anything is made.
@@ -40,15 +41,7 @@ function leftOutItem({ n, name }, lineup, service) {
   const li = h('li', { className: 'playlist-left-out-item' }, h('span', { className: 'playlist-left-out-name', text: artist?.name ?? name }));
   if (!artist) return li;
   const { primary } = listenFor(artist, service);
-  if (primary) {
-    li.append(
-      ' ',
-      externalLink(primary.url, primary.text, {
-        className: `listen-link listen-link--${primary.kind}`,
-        label: primary.kind === 'verified' ? `Listen to ${artist.name} on ${primary.label}` : `Search for ${artist.name} on ${primary.label}`,
-      })
-    );
-  }
+  if (primary) li.append(' ', listenLink(primary, artist.name));
   return li;
 }
 
@@ -65,7 +58,12 @@ export function renderPlaylistOutcome(container, vm, { lineup, service }) {
   const heading = h('h4', { className: 'playlist-result-heading', text: vm.heading, attrs: { tabindex: '-1' } });
   container.append(heading);
   for (const line of vm.lines) container.append(h('p', { text: line }));
-  if (vm.link) container.append(h('p', { className: 'playlist-open' }, externalLink(vm.link.url, vm.link.text, { className: 'btn btn-primary', label: vm.link.label })));
+  if (vm.link) {
+    // The playlist's open.spotify.com page, as "Open Spotify" with the logo (white on this black button).
+    const open = externalLink(vm.link.url, vm.link.text, { className: 'btn btn-primary btn-spotify', label: vm.link.label });
+    if (open.tagName === 'A') open.replaceChildren(spotifyLogo({ on: 'dark' }), h('span', { text: vm.link.text }));
+    container.append(h('p', { className: 'playlist-open' }, open));
+  }
   if (vm.visibility) container.append(h('p', { className: 'playlist-visibility', text: PLAYLIST_VISIBILITY_NOTE }));
   for (const note of vm.notes) container.append(h('p', { className: 'playlist-note', text: note }));
   if (vm.newest) {
