@@ -1,6 +1,6 @@
 # Fortcast — Architecture
 
-Fortcast (formerly Spotifort; https://fortcast.app, with https://spotifort.com still serving the same site).
+Fortcast (formerly Spotifort; https://fortcast.app, spotifort.com redirects to it).
 
 Written 2026-11-13 from the measurements in "What the data looks like" below. This file says *how* the system is built and why. Change this file in the same pull request as any change that departs from it.
 

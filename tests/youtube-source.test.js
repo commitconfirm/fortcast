@@ -304,7 +304,7 @@ describe('youtubeSource', () => {
     expect(SOURCE_ID).toBe('youtube');
     expect(youtubeSource.label).toBe('YouTube Music');
     vi.stubGlobal('window', { location: { origin: 'https://spotifort.com' } });
-    expect(youtubeSource.isAvailable()).toBe(true);
+    expect(youtubeSource.isAvailable()).toBe(false);
     vi.stubGlobal('window', { location: { origin: 'https://fortcast.app' } });
     expect(youtubeSource.isAvailable()).toBe(true);
     vi.stubGlobal('window', { location: { origin: 'https://example.pages.dev' } });

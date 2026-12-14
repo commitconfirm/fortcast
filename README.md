@@ -20,7 +20,7 @@
 
 Fortcast was called Spotifort until December 2026; nothing else about it changed.
 
-Fortcast (formerly Spotifort; https://fortcast.app, with https://spotifort.com still serving the same site) helps you find your acts at [Treefort Music Fest](https://treefortmusicfest.com/) 2027 (March 31 – April 4, Boise, Idaho). Type a few artists you like, no account needed, and it lists who you already like that is playing and recommends other acts on the lineup that sound like them, with a reason for each and a link to listen on Spotify, Apple Music, YouTube Music, Tidal or Bandcamp. If you want, connect your Spotify or YouTube Music library to add all your artists at once.
+Fortcast (formerly Spotifort; https://fortcast.app, spotifort.com redirects to it) helps you find your acts at [Treefort Music Fest](https://treefortmusicfest.com/) 2027 (March 31 – April 4, Boise, Idaho). Type a few artists you like, no account needed, and it lists who you already like that is playing and recommends other acts on the lineup that sound like them, with a reason for each and a link to listen on Spotify, Apple Music, YouTube Music, Tidal or Bandcamp. If you want, connect your Spotify or YouTube Music library to add all your artists at once.
 
 ## Privacy First
 
@@ -106,7 +106,7 @@ npm test
 npm run check:dist
 ```
 
-Every change lands through a pull request. CI runs the tests, build, `npm audit` (high and critical fail) and `check:dist` on each PR; `main` deploys to fortcast.app and spotifort.com.
+Every change lands through a pull request. CI runs the tests, build, `npm audit` (high and critical fail) and `check:dist` on each PR; `main` deploys to fortcast.app (spotifort.com redirects there).
 
 ### Updating Lineup Data
 

@@ -168,10 +168,10 @@ describe('share', () => {
   it('shares lineup picks from both lists only, never the pool', () => {
     const picks = sharePicks([{ n: 3 }, { n: 1 }], [{ n: 2 }, { n: 1 }]);
     expect(picks).toEqual([1, 2, 3]);
-    const url = shareUrl('https://spotifort.com', 2030, picks);
-    expect(url).toMatch(/^https:\/\/spotifort\.com\/#s=2030\./);
+    const url = shareUrl('https://fortcast.app', 2030, picks);
+    expect(url).toMatch(/^https:\/\/fortcast\.app\/#s=2030\./);
     expect(decodeShare(url.slice(url.indexOf('#')), lineup).picks).toEqual([1, 2, 3]);
-    expect(shareUrl('https://spotifort.com', 2030, [])).toBeNull();
+    expect(shareUrl('https://fortcast.app', 2030, [])).toBeNull();
   });
   it('reads a valid fragment into lineup artists sorted by name; ignores invalid or empty ones', () => {
     const hash = new URL(shareUrl('https://x.test', 2030, [3, 2])).hash;
