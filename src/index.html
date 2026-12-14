@@ -4,17 +4,19 @@
     <meta charset="UTF-8" />
     <script src="/oauth-handoff.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Spotifort — Who should you see at Treefort %FESTIVAL_YEAR%?</title>
+    <title>Fortcast — Who should you see at Treefort %FESTIVAL_YEAR%?</title>
     <meta name="description" content="Type a few artists you like and see who to catch at %FESTIVAL_NAME% %FESTIVAL_YEAR%. No account needed." />
     <link rel="stylesheet" href="./style.css" />
-    <link rel="icon" type="image/png" href="/spotifort_transparent.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/fortcast-favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
     <a class="skip-link" href="#finder-input">Skip to the artist search</a>
     <div id="app">
       <header class="site-header">
-        <img src="/spotifort_transparent.png" alt="" class="site-logo" width="140" height="140" />
-        <h1>Spotifort</h1>
+        <h1><img src="/fortcast-lockup.svg" alt="Fortcast" class="site-logo site-logo-lockup" width="200" height="201" /></h1>
+        <p class="formerly">Formerly Spotifort</p>
         <p class="tagline">Who should you see at Treefort %FESTIVAL_YEAR%?</p>
       </header>
 
@@ -69,7 +71,7 @@
             <section id="spotify-panel" class="sub-panel" aria-labelledby="spotify-heading" hidden>
               <h3 id="spotify-heading">Connect your Spotify library</h3>
               <p>
-                Spotifort can read your Liked Songs, top artists and followed artists and add them to <strong>My artists</strong>.
+                Fortcast can read your Liked Songs, top artists and followed artists and add them to <strong>My artists</strong>.
                 Because of Spotify's rules this needs <strong>Spotify Premium</strong> and a one-time setup: you create your own free
                 Spotify developer app and paste its Client ID here. It takes about five minutes on a computer.
               </p>
@@ -92,12 +94,12 @@
               <p id="youtube-note" class="spotify-status" role="status"></p>
               <div id="youtube-intro">
                 <p>
-                  Spotifort can read your <strong>Liked Music</strong>, and any of your own playlists you choose, and add the
-                  artists to <strong>My artists</strong>. Only the artists’ names are kept. Spotifort only reads: it changes
+                  Fortcast can read your <strong>Liked Music</strong>, and any of your own playlists you choose, and add the
+                  artists to <strong>My artists</strong>. Only the artists’ names are kept. Fortcast only reads: it changes
                   nothing in your YouTube account.
                 </p>
                 <p>
-                  Google’s screen will ask you to let Spotifort “View your YouTube account”. That wording is Google’s; it is the
+                  Google’s screen will ask you to let Fortcast “View your YouTube account”. That wording is Google’s; it is the
                   only permission asked for. It lasts an hour and stays in this tab’s memory.
                 </p>
                 <p class="field-help">
@@ -123,7 +125,7 @@
                   <ul id="youtube-options" class="youtube-options"></ul>
                 </fieldset>
                 <p id="youtube-no-playlists" class="field-help" hidden>You have no playlists of your own on YouTube, so only your Liked Music will be read.</p>
-                <p class="field-help">Spotifort reads at most 5,000 songs from the playlists you choose in one import.</p>
+                <p class="field-help">Fortcast reads at most 5,000 songs from the playlists you choose in one import.</p>
                 <p class="playlist-buttons">
                   <button type="submit" class="btn btn-primary" id="youtube-import">Import</button>
                   <button type="button" class="link-button" id="youtube-chooser-cancel">Cancel</button>
@@ -163,9 +165,9 @@
                 <p id="playlist-summary"></p>
                 <ul id="playlist-notes" class="playlist-notes" hidden></ul>
                 <div id="playlist-details">
-                  <p><strong>What Spotify will ask.</strong> Spotify’s screen lists “View your Spotify account data” (your name, username, picture, followers and public playlists), which it shows even though Spotifort does not ask for it or read it, and one permission: “Create, edit, and follow private playlists”. That wording is Spotify’s. It is the only permission asked for here, and only because you chose this. Spotifort uses it to create this one playlist and add its tracks. It does not read your library, and it does not change or remove anything else.</p>
+                  <p><strong>What Spotify will ask.</strong> Spotify’s screen lists “View your Spotify account data” (your name, username, picture, followers and public playlists), which it shows even though Fortcast does not ask for it or read it, and one permission: “Create, edit, and follow private playlists”. That wording is Spotify’s. It is the only permission asked for here, and only because you chose this. Fortcast uses it to create this one playlist and add its tracks. It does not read your library, and it does not change or remove anything else.</p>
                   <p><strong>Who can see the playlist.</strong> It is kept off your Spotify profile, but Spotify still labels it “Public Playlist” and anyone who has its link can open it. To change that, open the playlist in Spotify, open its ••• menu and choose <strong>Make private</strong>.</p>
-                  <p class="field-help">Importing your library is separate and asks for its own read-only permission. Your Spotify login stays in this tab’s memory, and Spotifort stores nothing about the playlist.</p>
+                  <p class="field-help">Importing your library is separate and asks for its own read-only permission. Your Spotify login stays in this tab’s memory, and Fortcast stores nothing about the playlist.</p>
                   <form id="playlist-form" class="spotify-form" novalidate>
                     <p id="playlist-client-saved" hidden>Your saved Client ID will be used. <button type="button" class="link-button" id="playlist-client-change">Use a different one</button></p>
                     <div id="playlist-client-fields" class="playlist-client-fields">
@@ -209,8 +211,8 @@
         <p class="disclaimer">Not affiliated with, endorsed by, or associated with Treefort Music Fest, Spotify or YouTube.</p>
         <p class="disclaimer">Use at your own risk — no guarantees of accuracy. <span id="lineup-date"></span></p>
         <p class="disclaimer">Similar-artist data from <a href="https://www.last.fm/" target="_blank" rel="noopener noreferrer">Last.fm</a>.</p>
-        <p class="disclaimer">Privacy: what Spotifort reads from Spotify and YouTube stays in your browser. It changes nothing in either account, except to make a Spotify playlist when you ask for one. Page visits are counted with <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflare Web Analytics</a>, which uses no cookies and does not identify you.</p>
-        <p class="disclaimer">The YouTube Music import uses YouTube API Services: <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a> · take back Spotifort’s access in your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account permissions</a>.</p>
+        <p class="disclaimer">Privacy: what Fortcast reads from Spotify and YouTube stays in your browser. It changes nothing in either account, except to make a Spotify playlist when you ask for one. Page visits are counted with <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflare Web Analytics</a>, which uses no cookies and does not identify you.</p>
+        <p class="disclaimer">The YouTube Music import uses YouTube API Services: <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a> · take back Fortcast’s access in your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account permissions</a>.</p>
         <p class="disclaimer">Your artists (those from YouTube Music for up to 30 days), your listening service and (if you choose) your Spotify Client ID are remembered on this device only. <button type="button" class="link-button" id="forget-footer">Forget my data</button></p>
         <p class="footer-links">
           <a href="/lineup">View full lineup data</a>

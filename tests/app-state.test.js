@@ -251,7 +251,7 @@ describe('playlistIntro', () => {
     const intro = playlistIntro(planOf(2));
     expect(intro).toEqual({
       status: 'ready',
-      summary: 'Spotifort will make one new playlist in your Spotify account, with about 6 tracks: up to 3 each from 2 of your Treefort picks, in the order they are listed. Nothing else in your account is changed.',
+      summary: 'Fortcast will make one new playlist in your Spotify account, with about 6 tracks: up to 3 each from 2 of your Treefort picks, in the order they are listed. Nothing else in your account is changed.',
       notes: [],
       buttonText: 'Continue to Spotify',
     });
@@ -271,7 +271,7 @@ describe('playlistIntro', () => {
   });
   it('says so plainly when the cap applies, with a count and no names', () => {
     const intro = playlistIntro(planOf(100, 3, 47), { madeBefore: true });
-    expect(intro.summary).toBe('Spotifort will make one new playlist in your Spotify account, with about 300 tracks: up to 3 each from the first 100 of your 150 Treefort picks, in the order they are listed. Nothing else in your account is changed.');
+    expect(intro.summary).toBe('Fortcast will make one new playlist in your Spotify account, with about 300 tracks: up to 3 each from the first 100 of your 150 Treefort picks, in the order they are listed. Nothing else in your account is changed.');
     expect(intro.notes).toEqual([
       'A playlist takes tracks from 100 picks at most, so the 47 further down your lists are not included.',
       '3 of your picks have no Spotify page we are sure of and will be left out. You will see which afterwards.',
@@ -601,7 +601,7 @@ describe('YouTube Music', () => {
       const text = youtubeImportSummary({ count: 3, liked: 10, playlistsRead: ['Big'], skipped: 4, cutShort: ['Big', 'Other'], failed: ['Locked'] });
       expect(text).toBe(
         'Imported 3 artists from 10 songs in your Liked Music and 1 playlist. 4 items were not music we can name (only songs on an artist’s “Topic” channel name an artist), so they were skipped. ' +
-          'Spotifort reads at most 5,000 playlist songs in one import, so “Big” and “Other” were not read in full. YouTube would not let Spotifort read “Locked”, so it was left out.'
+          'Fortcast reads at most 5,000 playlist songs in one import, so “Big” and “Other” were not read in full. YouTube would not let Fortcast read “Locked”, so it was left out.'
       );
       expect(youtubeImportSummary({ count: 2, liked: 3, skipped: 1, likedCapped: true })).toContain('1 item was not music we can name');
       expect(youtubeImportSummary({ count: 2, liked: 3, likedCapped: true })).toContain('Only the first 10,000 songs of your Liked Music were read.');
@@ -635,7 +635,7 @@ describe('YouTube Music', () => {
 
   it('youtubeFailure: an expired hour offers a new login; the daily limit says tomorrow; nothing claims an import', () => {
     expect(youtubeFailure({ kind: 'auth' })).toEqual({ text: expect.stringMatching(/lasts an hour/), reconnect: true });
-    expect(youtubeFailure({ kind: 'quota' })).toEqual({ text: 'YouTube’s daily limit for Spotifort has been reached. Try again tomorrow.', reconnect: false });
+    expect(youtubeFailure({ kind: 'quota' })).toEqual({ text: 'YouTube’s daily limit for Fortcast has been reached. Try again tomorrow.', reconnect: false });
     for (const err of [{ kind: 'network' }, { kind: 'http' }, null, new Error('x')]) {
       const f = youtubeFailure(err);
       expect(f.reconnect).toBe(false);

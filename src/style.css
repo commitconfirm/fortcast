@@ -1,5 +1,13 @@
 @import '@fontsource/ubuntu/latin-700.css';
 
+@font-face {
+  font-family: 'Fortcast Hand';
+  src: url('/font/FortcastHand-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -24,6 +32,12 @@ body {
 h1, h2, h3 {
   font-family: 'Ubuntu', sans-serif;
   font-weight: 700;
+}
+
+h1, h2 {
+  font-family: 'Fortcast Hand', 'Ubuntu', sans-serif;
+  font-feature-settings: 'calt' 1, 'kern' 1;
+  font-weight: 400;
 }
 
 #app {
@@ -1640,5 +1654,21 @@ footer .link-button {
   .btn-primary:hover,
   .partner-link:hover {
     transform: none;
+  }
+}
+
+/* Logo as the page title, and the heading font */
+.site-logo-lockup {
+  width: 200px;
+}
+
+.formerly {
+  font-size: 0.875rem;
+  margin: 0 0 0.5rem;
+}
+
+@media (max-width: 767px) {
+  .site-logo-lockup {
+    width: 160px;
   }
 }

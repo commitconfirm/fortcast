@@ -3,7 +3,7 @@
 [![CI](https://github.com/commitconfirm/spotifort/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/commitconfirm/spotifort/actions/workflows/ci.yml)
 
 <p align="center">
-  <img src="public/spotifort_transparent.png" alt="Spotifort Logo" width="200">
+  <img src="public/fortcast-lockup.svg" alt="Fortcast" width="200">
 </p>
 
 <p align="center">
@@ -11,18 +11,20 @@
 </p>
 
 <p align="center">
-  <a href="https://spotifort.com">spotifort.com</a> · <a href="https://spotifort.com/setup">Setup Guide</a> · <a href="https://spotifort.com/lineup">Full Lineup</a> · <a href="https://spotifort.com/why">Why Client ID?</a> · <a href="https://spotifort.com/privacy">Privacy Policy</a>
+  <a href="https://fortcast.app">fortcast.app</a> · <a href="https://fortcast.app/setup">Setup Guide</a> · <a href="https://fortcast.app/lineup">Full Lineup</a> · <a href="https://fortcast.app/why">Why Client ID?</a> · <a href="https://fortcast.app/privacy">Privacy Policy</a>
 </p>
 
 ---
 
 ## What Is This?
 
+Fortcast was called Spotifort until December 2026; nothing else about it changed.
+
 Fortcast (formerly Spotifort; https://fortcast.app, with https://spotifort.com still serving the same site) helps you find your acts at [Treefort Music Fest](https://treefortmusicfest.com/) 2027 (March 31 – April 4, Boise, Idaho). Type a few artists you like, no account needed, and it lists who you already like that is playing and recommends other acts on the lineup that sound like them, with a reason for each and a link to listen on Spotify, Apple Music, YouTube Music, Tidal or Bandcamp. If you want, connect your Spotify or YouTube Music library to add all your artists at once.
 
 ## Privacy First
 
-All processing happens **client-side in your browser**. Spotifort has no backend, no database, no cookies, and no advertising or cross-site tracking. Anonymous, cookieless page-visit counts are collected with Cloudflare Web Analytics. What Spotifort reads from Spotify and YouTube never leaves your device; it changes nothing in either account, except to make a Spotify playlist when you ask for one. The Spotify and Google access tokens are held in memory only.
+All processing happens **client-side in your browser**. Fortcast has no backend, no database, no cookies, and no advertising or cross-site tracking. Anonymous, cookieless page-visit counts are collected with Cloudflare Web Analytics. What Fortcast reads from Spotify and YouTube never leaves your device; it changes nothing in either account, except to make a Spotify playlist when you ask for one. The Spotify and Google access tokens are held in memory only.
 
 What is remembered, on your device only (`localStorage`): the artists you added, which listening service you chose, and your Spotify Client ID if you leave "Remember my Client ID on this device" ticked. Artists from YouTube Music are kept with the time of the import and removed after 30 days, as YouTube's rules require; your YouTube playlists themselves are never stored. "Forget my data" clears all of it.
 
@@ -38,15 +40,15 @@ Recommendations come from [Last.fm](https://www.last.fm/) similar-artist data co
 
 ### Optional: connect Spotify
 
-1. Create a free Spotify Developer app ([setup guide](https://spotifort.com/setup))
-2. Paste your Client ID into Spotifort ("or connect your Spotify library")
+1. Create a free Spotify Developer app ([setup guide](https://fortcast.app/setup))
+2. Paste your Client ID into Fortcast ("or connect your Spotify library")
 3. Authorize with Spotify (read-only access to your Liked Songs, top artists and followed artists; making a playlist asks separately, and only then, for permission to create playlists)
 
 ### Why Do I Need a Client ID?
 
 Spotify's [February 2026 API changes](https://developer.spotify.com/blog/2026-02-06-update-on-developer-access-and-platform-security) restrict Development Mode apps to 5 authorized users. Rather than limiting Fortcast to 5 people, each user creates their own Spotify Developer app — making you user #1 on your own app. This is the only way an independent, open-source project can work within Spotify's current restrictions.
 
-For the full story on what changed and what Spotifort could be without these restrictions, see [Why Does Spotifort Need a Client ID?](https://spotifort.com/why)
+For the full story on what changed and what Fortcast could be without these restrictions, see [Why Does Fortcast Need a Client ID?](https://fortcast.app/why)
 
 **Requirements (Spotify only):**
 - Spotify Premium account (required by Spotify for Developer Mode)
@@ -55,15 +57,15 @@ For the full story on what changed and what Spotifort could be without these res
 
 ### Optional: connect YouTube Music
 
-Choose "or connect your YouTube Music library" and continue to Google. There is no setup: Spotifort has one Google login of its own. Google asks you to let Spotifort "View your YouTube account"; Spotifort only reads your Liked Music and any of your own playlists you choose, keeps the artists' names, and changes nothing in your YouTube account. The permission lasts an hour and stays in the tab's memory. Only songs on an artist's "Topic" channel name an artist, and YouTube gives no artist ids, so lineup matches are by name and marked "unconfirmed". One daily allowance of YouTube requests is shared by everyone using Spotifort.
+Choose "or connect your YouTube Music library" and continue to Google. There is no setup: Fortcast has one Google login of its own. Google asks you to let Fortcast "View your YouTube account"; Fortcast only reads your Liked Music and any of your own playlists you choose, keeps the artists' names, and changes nothing in your YouTube account. The permission lasts an hour and stays in the tab's memory. Only songs on an artist's "Topic" channel name an artist, and YouTube gives no artist ids, so lineup matches are by name and marked "unconfirmed". One daily allowance of YouTube requests is shared by everyone using Fortcast.
 
-The YouTube Music import uses the YouTube API Services: by using it you agree to the [YouTube Terms of Service](https://www.youtube.com/t/terms); see also the [Google Privacy Policy](https://policies.google.com/privacy). Removing your YouTube Music artists or using "Forget my data" also asks Google to revoke Spotifort's access when the token is still in memory; you can take Spotifort's access back at any time in your [Google Account permissions](https://myaccount.google.com/permissions).
+The YouTube Music import uses the YouTube API Services: by using it you agree to the [YouTube Terms of Service](https://www.youtube.com/t/terms); see also the [Google Privacy Policy](https://policies.google.com/privacy). Removing your YouTube Music artists or using "Forget my data" also asks Google to revoke Fortcast's access when the token is still in memory; you can take Fortcast's access back at any time in your [Google Account permissions](https://myaccount.google.com/permissions).
 
 ## Lineup Data
 
 The Treefort lineup is built ahead of time into static JSON from the [official Treefort website](https://treefortmusicfest.com/lineup/), Spotify, [MusicBrainz](https://musicbrainz.org/) and [Last.fm](https://www.last.fm/) (see Updating Lineup Data below). It may not reflect last-minute changes.
 
-You can view the full lineup data, with listen links, tags and which matches are unverified, at [spotifort.com/lineup](https://spotifort.com/lineup).
+You can view the full lineup data, with listen links, tags and which matches are unverified, at [fortcast.app/lineup](https://fortcast.app/lineup).
 
 ## Tech Stack
 
