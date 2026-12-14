@@ -177,5 +177,5 @@ MIT — see [LICENSE](LICENSE) for details.
 ---
 
 <p align="center">
-  <a href="https://commitconfirm.com">commitconfirm.com</a>
+  Published by <a href="https://commitconfirm.com">commitconfirm</a>
 </p>
