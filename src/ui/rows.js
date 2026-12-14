@@ -1,9 +1,11 @@
 // One lineup artist as a list row: [+] expansion (similar lineup artists), name, optional marker and reason, a
-// listen link for the chosen service and a "more" control with the other services. Used by every list on the page.
+// listen link for the chosen service and a "more" control with the other services, and a play button for a short
+// clip when the artist has an Apple Music artist id. Used by every list on the page.
 
 import { listenFor, similarFor, UNCONFIRMED_NOTE } from '../app/state.js';
 import { h, externalLink } from './dom.js';
 import { unconfirmedBadge } from './tooltip.js';
+import { clipControls } from './clip-player.js';
 
 /**
  * Listen link for the chosen service plus the "more" control and its hidden list.
@@ -103,6 +105,8 @@ export function artistRow({ artist, lineup, service, idBase, reason, unconfirmed
   toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
 
   const { links, more } = listenControls(artist, service, idBase);
+  const clip = clipControls(artist, idBase);
+  if (clip) links.prepend(clip.button);
   const name = h('span', { className: 'artist-name', text: artist.name });
   const badges = [];
   if (unconfirmed) badges.push(unconfirmedBadge({ id: `${idBase}-unconfirmed`, label: 'unconfirmed', text: UNCONFIRMED_NOTE }));
@@ -111,6 +115,7 @@ export function artistRow({ artist, lineup, service, idBase, reason, unconfirmed
     'li',
     { className: 'artist-item' },
     h('div', { className: 'artist-row' }, toggle, h('div', { className: 'artist-main' }, name, ...badges, reason ? h('p', { className: 'reason', text: reason }) : null), links),
+    clip?.info ?? null,
     more,
     related
   );
