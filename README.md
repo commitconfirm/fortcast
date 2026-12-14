@@ -35,6 +35,7 @@ What is remembered, on your device only (`localStorage`): the artists you added,
 3. Pick where you listen; every row has a listen link and `[+]` for similar acts on the lineup
 4. Share your picks with a link, if you like
 5. Make a Spotify playlist of your picks, if you like (optional; needs the Spotify setup below)
+6. Press play on an artist to hear a short clip (for artists with an Apple Music id; the preview comes from Apple's iTunes service, which is contacted only when you press play)
 
 Recommendations come from [Last.fm](https://www.last.fm/) similar-artist data collected ahead of time for every lineup artist, so the site needs no server.
 
@@ -148,7 +149,7 @@ Similar artists, tags and listener counts come from [Last.fm](https://www.last.f
 
 ## Disclaimer
 
-**This project is not affiliated with, endorsed by, or associated with Treefort Music Fest, Spotify or YouTube.** This is an independent, open-source community tool built by an enthusiast.
+**This project is not affiliated with, endorsed by, or associated with Treefort Music Fest, Spotify, YouTube or Apple.** This is an independent, open-source community tool built by an enthusiast.
 
 Use at your own risk. No guarantees of accuracy or availability. Lineup data may not reflect the most current information.
 
