@@ -1,6 +1,6 @@
 # Fortcast
 
-[![CI](https://github.com/commitconfirm/spotifort/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/commitconfirm/spotifort/actions/workflows/ci.yml)
+[![CI](https://github.com/commitconfirm/fortcast/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/commitconfirm/fortcast/actions/workflows/ci.yml)
 
 <p align="center">
   <img src="public/fortcast-lockup.svg" alt="Fortcast" width="200">
@@ -80,8 +80,8 @@ You can view the full lineup data, with listen links, tags and which matches are
 
 ```bash
 # Clone the repo
-git clone https://github.com/commitconfirm/spotifort.git
-cd spotifort
+git clone https://github.com/commitconfirm/fortcast.git
+cd fortcast
 
 # Install dependencies
 npm install

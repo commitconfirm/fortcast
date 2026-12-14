@@ -17,7 +17,7 @@ There are no numbered releases. The only supported version is what is live at [f
 
 Report it privately through GitHub: go to the repository's **Security** tab and choose **Report a vulnerability**, or use this link:
 
-https://github.com/commitconfirm/spotifort/security/advisories/new
+https://github.com/commitconfirm/fortcast/security/advisories/new
 
 The report stays private between you and the maintainer until a fix is out.
 
