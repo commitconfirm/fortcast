@@ -3,29 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Why Does Spotifort Need a Client ID? — Spotifort</title>
+    <title>Why Does Fortcast Need a Client ID? — Fortcast</title>
     <link rel="stylesheet" href="./style.css" />
-    <link rel="icon" type="image/png" href="/spotifort_transparent.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/fortcast-favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
     <div id="app">
       <header>
         <a href="/">
-          <img src="/spotifort_transparent.png" alt="Spotifort logo" class="site-logo" />
+          <img src="/fortcast-mark.svg" alt="Fortcast" class="site-logo" width="128" height="96" />
         </a>
-        <h1>Why Does Spotifort Need a Client ID?</h1>
+        <h1>Why Does Fortcast Need a Client ID?</h1>
       </header>
 
       <main>
         <section id="why-content">
           <div class="back-link">
-            <a href="/">&larr; Back to Spotifort</a>
+            <a href="/">&larr; Back to Fortcast</a>
           </div>
+
+          <p class="muted">Fortcast was called Spotifort until December 2026; nothing else about it changed.</p>
 
           <div class="why-section">
             <h2>A Note on Spotify's API Restrictions</h2>
             <p>
-              Spotifort was originally a simpler concept: connect your Spotify account, see which artists
+              Fortcast was originally a simpler concept: connect your Spotify account, see which artists
               from your Liked Songs are playing Treefort, done. No setup required.
             </p>
             <p>
@@ -48,7 +52,7 @@
           <div class="why-section">
             <h2>What This Means for You</h2>
             <p>
-              Because of the 5-user limit, Spotifort can't share a single Client ID with everyone.
+              Because of the 5-user limit, Fortcast can't share a single Client ID with everyone.
               Instead, each user creates their own Spotify Developer app, making them user #1 on
               their own app. No limits, no waitlist.
             </p>
@@ -56,7 +60,7 @@
               The process takes about 5 minutes on a computer. The <a href="/setup">setup guide</a> walks through it step by step.
             </p>
             <p>
-              <strong>You don't need Spotify at all to use Spotifort.</strong> Type artists you like on the
+              <strong>You don't need Spotify at all to use Fortcast.</strong> Type artists you like on the
               <a href="/">home page</a> and you get the same recommendations. Connecting Spotify only saves you the typing.
             </p>
           </div>
@@ -64,29 +68,29 @@
           <div class="why-section">
             <h2>Why YouTube Music Needs No Setup</h2>
             <p>
-              The YouTube Music import works differently: Spotifort has one Google login of its own, so there is nothing to
-              set up. Google's screen asks you to let Spotifort "View your YouTube account". Spotifort uses that only to read
+              The YouTube Music import works differently: Fortcast has one Google login of its own, so there is nothing to
+              set up. Google's screen asks you to let Fortcast "View your YouTube account". Fortcast uses that only to read
               your Liked Music and any of your own playlists you choose, keeps only the artists' names, and changes nothing in
               your YouTube account. The permission lasts an hour and is held in the tab's memory.
             </p>
             <p>
               YouTube has no artist ids, so only songs YouTube files under an artist (its "Topic" channel) can be named, and
               lineup matches are by name and marked "unconfirmed". One daily allowance of YouTube requests is shared by
-              everyone who uses Spotifort, so on a busy day the import may have to wait until tomorrow.
+              everyone who uses Fortcast, so on a busy day the import may have to wait until tomorrow.
             </p>
             <p>
               The import uses the YouTube API Services: by using it you agree to the
               <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a>, and the
               <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a> applies
-              to Google's side. You can take Spotifort's access back at any time in your
+              to Google's side. You can take Fortcast's access back at any time in your
               <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account permissions</a>.
             </p>
           </div>
 
           <div class="why-section">
-            <h2>What Spotifort Could Be</h2>
+            <h2>What Fortcast Could Be</h2>
             <p>
-              Without these API restrictions, Spotifort could offer:
+              Without these API restrictions, Fortcast could offer:
             </p>
             <ul class="feature-list">
               <li><strong>One-click connection</strong> — No developer app setup, just authorize and go</li>
@@ -104,31 +108,31 @@
             <h2>How Recommendations Work</h2>
             <p>
               Spotify's Related Artists endpoint — which powers "Fans Also Like" recommendations — is
-              blocked for Development Mode apps. Without it, Spotifort can't access Spotify's
+              blocked for Development Mode apps. Without it, Fortcast can't access Spotify's
               algorithmic recommendations.
             </p>
             <p>
-              Instead, Spotifort uses similar-artist data from <a href="https://www.last.fm/" target="_blank" rel="noopener noreferrer">Last.fm</a>,
-              collected ahead of time for every artist on the lineup. When you add an artist you like, Spotifort looks up
+              Instead, Fortcast uses similar-artist data from <a href="https://www.last.fm/" target="_blank" rel="noopener noreferrer">Last.fm</a>,
+              collected ahead of time for every artist on the lineup. When you add an artist you like, Fortcast looks up
               which Treefort acts Last.fm's listeners connect with them, and ranks the lineup from that.
               Genre tags from Last.fm are used as a looser fallback (the "browse by genre" option).
               Artist links come from <a href="https://musicbrainz.org/" target="_blank" rel="noopener noreferrer">MusicBrainz</a> and the festival.
             </p>
             <p>
               Results may be limited for smaller or local artists who aren't well catalogued, and for very big
-              names that nobody on the lineup sounds like. Spotifort says so rather than guessing.
+              names that nobody on the lineup sounds like. Fortcast says so rather than guessing.
             </p>
           </div>
 
           <div class="why-section">
-            <h2>What Spotifort Stores</h2>
+            <h2>What Fortcast Stores</h2>
             <p>
               Only on your device, in your browser's local storage: the artists you added (so your results are
               there when you come back), which service your listen links open, and — only if you leave
               "Remember my Client ID on this device" ticked — your Spotify Client ID. Artists from YouTube Music are
               kept with the time of the import and removed after 30 days, as YouTube's rules require; your YouTube
               playlists themselves are never stored. Your Spotify and Google access tokens are held in memory and are
-              gone when you close the tab. Nothing is sent to a Spotifort server, because
+              gone when you close the tab. Nothing is sent to a Fortcast server, because
               there isn't one.
             </p>
             <p>
@@ -162,16 +166,16 @@
           </div>
 
           <div class="why-cta">
-            <a href="/" class="btn-primary">Return to Spotifort</a>
+            <a href="/" class="btn-primary">Return to Fortcast</a>
           </div>
         </section>
       </main>
 
       <footer>
         <p class="disclaimer">Not affiliated with, endorsed by, or associated with Treefort Music Fest, Spotify or YouTube.</p>
-        <p class="disclaimer">Privacy: what Spotifort reads from Spotify and YouTube stays in your browser. It changes nothing in either account, except to make a Spotify playlist when you ask for one. Page visits are counted with <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflare Web Analytics</a>, which uses no cookies and does not identify you.</p>
+        <p class="disclaimer">Privacy: what Fortcast reads from Spotify and YouTube stays in your browser. It changes nothing in either account, except to make a Spotify playlist when you ask for one. Page visits are counted with <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflare Web Analytics</a>, which uses no cookies and does not identify you.</p>
         <p class="footer-links">
-          <a href="/">Spotifort Home</a>
+          <a href="/">Fortcast Home</a>
           <a href="/setup">Setup Guide</a>
           <a href="/privacy">Privacy policy</a>
           <a href="https://github.com/commitconfirm/spotifort">FOSS — MIT License</a>

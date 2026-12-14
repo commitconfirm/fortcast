@@ -2,9 +2,9 @@
 
 import { isSiteOrigin } from './core/site.js';
 
-// The static HTML names spotifort.com. On another site origin, rewrite those spots to the domain in use, because each
+// The static HTML names fortcast.app. On another site origin, rewrite those spots to the domain in use, because each
 // visitor registers the callback of the domain they are on.
-if (isSiteOrigin(window.location.origin) && window.location.origin !== 'https://spotifort.com') {
+if (isSiteOrigin(window.location.origin) && window.location.origin !== 'https://fortcast.app') {
   const { origin, host, protocol } = window.location;
   const callback = `${origin}/callback`;
   document.querySelectorAll('[data-site-callback]').forEach((el) => {

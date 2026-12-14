@@ -333,7 +333,7 @@ export function playlistIntro(plan, { tokenReady = false, madeBefore = false } =
   const from = beyond
     ? `the first ${formatCount(artists)} of your ${formatCount(artists + leftOut + beyond)} Treefort picks`
     : `${formatCount(artists)} of your Treefort picks`;
-  const summary = `Spotifort will make one new playlist in your Spotify account, with about ${formatCount(tracks)} tracks: up to ${TRACKS_PER_ARTIST} each from ${from}, in the order they are listed. Nothing else in your account is changed.`;
+  const summary = `Fortcast will make one new playlist in your Spotify account, with about ${formatCount(tracks)} tracks: up to ${TRACKS_PER_ARTIST} each from ${from}, in the order they are listed. Nothing else in your account is changed.`;
   const notes = [];
   if (beyond) notes.push(`A playlist takes tracks from ${formatCount(MAX_PLAYLIST_ARTISTS)} picks at most, so the ${formatCount(beyond)} further down your lists ${beyond === 1 ? 'is' : 'are'} not included.`);
   if (leftOut) notes.push(`${formatCount(leftOut)} of your picks ${leftOut === 1 ? 'has' : 'have'} no Spotify page we are sure of and will be left out. You will see which afterwards.`);
@@ -541,8 +541,8 @@ export const YOUTUBE_MAX_AGE_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const YOUTUBE_EXPIRED_NOTICE = 'Your YouTube Music artists were removed after 30 days, as YouTube’s rules require. Connect again to refresh them.';
-export const YOUTUBE_REVOKED_NOTE = 'Spotifort’s access to your YouTube account was taken back.';
-export const YOUTUBE_REVOKE_FAILED_NOTE = 'Google would not confirm that Spotifort’s access was taken back. You can do it in your Google Account permissions.';
+export const YOUTUBE_REVOKED_NOTE = 'Fortcast’s access to your YouTube account was taken back.';
+export const YOUTUBE_REVOKE_FAILED_NOTE = 'Google would not confirm that Fortcast’s access was taken back. You can do it in your Google Account permissions.';
 
 /**
  * What to add to a "removed" message once the revoke has finished. Only a confirmed revoke (and a refusal worth acting
@@ -620,8 +620,8 @@ export function youtubeImportSummary({ count, liked, playlistsRead = [], failed 
   else if (!likedCapped && likedTotal - liked >= Math.max(10, likedTotal * 0.02)) text += ` YouTube reported ${plural(likedTotal, 'song', 'songs')} in your Liked Music, but only ${formatCount(liked)} could be read.`;
   if (skipped) text += ` ${plural(skipped, 'item was', 'items were')} not music we can name (only songs on an artist’s “Topic” channel name an artist), so ${skipped === 1 ? 'it was' : 'they were'} skipped.`;
   if (likedCapped) text += ' Only the first 10,000 songs of your Liked Music were read.';
-  if (cutShort.length) text += ` Spotifort reads at most 5,000 playlist songs in one import, so ${joinNames(cutShort.map((t) => `“${t}”`))} ${cutShort.length === 1 ? 'was' : 'were'} not read in full.`;
-  if (failed.length) text += ` YouTube would not let Spotifort read ${joinNames(failed.map((t) => `“${t}”`))}, so ${failed.length === 1 ? 'it was' : 'they were'} left out.`;
+  if (cutShort.length) text += ` Fortcast reads at most 5,000 playlist songs in one import, so ${joinNames(cutShort.map((t) => `“${t}”`))} ${cutShort.length === 1 ? 'was' : 'were'} not read in full.`;
+  if (failed.length) text += ` YouTube would not let Fortcast read ${joinNames(failed.map((t) => `“${t}”`))}, so ${failed.length === 1 ? 'it was' : 'they were'} left out.`;
   return text;
 }
 
@@ -632,7 +632,7 @@ export function youtubeImportSummary({ count, liked, playlistsRead = [], failed 
  */
 export function youtubeFailure(err) {
   if (err?.kind === 'auth') return { text: 'Google’s permission lasts an hour, and it has run out, so nothing was imported. Connect again to carry on.', reconnect: true };
-  if (err?.kind === 'quota') return { text: 'YouTube’s daily limit for Spotifort has been reached. Try again tomorrow.', reconnect: false };
+  if (err?.kind === 'quota') return { text: 'YouTube’s daily limit for Fortcast has been reached. Try again tomorrow.', reconnect: false };
   if (err?.kind === 'network') return { text: 'YouTube could not be reached, so nothing was imported. Check your connection and try again.', reconnect: false };
   return { text: 'Reading your YouTube Music failed, so nothing was imported. Please try again.', reconnect: false };
 }

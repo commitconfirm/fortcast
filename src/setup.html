@@ -3,28 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Setup Guide — Spotifort</title>
+    <title>Setup Guide — Fortcast</title>
     <link rel="stylesheet" href="./style.css" />
-    <link rel="icon" type="image/png" href="/spotifort_transparent.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/fortcast-favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
     <div id="app">
       <header>
-        <img src="/spotifort_transparent.png" alt="Spotifort logo" class="site-logo" />
-        <h1>Spotifort Setup Guide</h1>
+        <a href="/"><img src="/fortcast-mark.svg" alt="Fortcast" class="site-logo" width="128" height="96" /></a>
+        <h1>Fortcast Setup Guide</h1>
         <p class="tagline">Optional: connect Spotify in about 5 minutes</p>
       </header>
 
       <main>
         <section id="setup-guide">
           <div class="back-link">
-            <a href="/">&larr; Back to Spotifort</a>
+            <a href="/">&larr; Back to Fortcast</a>
           </div>
 
           <div class="guide-intro">
             <h2>Do I need this?</h2>
             <p>
-              No. Spotifort works without any account: type a few artists you like on the
+              No. Fortcast works without any account: type a few artists you like on the
               <a href="/">home page</a> and you get your Treefort picks. Connecting Spotify is an optional extra.
               It can add your whole library (Liked Songs, top artists and followed artists) at once, and it can
               make a Spotify playlist of your Treefort picks.
@@ -42,18 +44,18 @@
               <li>
                 <strong>Desktop required for setup:</strong> You must create your Spotify Developer
                 app on a desktop or laptop computer. The Spotify Developer Dashboard does not show
-                the "Create App" button on mobile browsers. Once created, you can use Spotifort on any device.
+                the "Create App" button on mobile browsers. Once created, you can use Fortcast on any device.
               </li>
               <li>
-                <strong>Premium account required:</strong> Spotifort requires a Spotify Premium
+                <strong>Premium account required:</strong> Fortcast requires a Spotify Premium
                 account to function due to Spotify's Developer Mode restrictions.
               </li>
               <li>
                 <strong>Client ID is not sensitive:</strong> Your Client ID is a public identifier,
-                not a password. If you leave "Remember my Client ID on this device" ticked, Spotifort keeps it in
+                not a password. If you leave "Remember my Client ID on this device" ticked, Fortcast keeps it in
                 this browser's local storage so you do not have to paste it again; untick it and it is forgotten
                 when you close the tab. Your Spotify login itself (the access token) is never stored.
-                "Forget my data" on the home page clears everything Spotifort remembers.
+                "Forget my data" on the home page clears everything Fortcast remembers.
               </li>
             </ul>
           </div>
@@ -92,8 +94,8 @@
                 In the app creation form, set the <strong>Redirect URI</strong> to exactly:
               </p>
               <div class="copy-block">
-                <code data-site-callback>https://spotifort.com/callback</code>
-                <button class="copy-btn" data-copy="https://spotifort.com/callback" data-site-copy type="button">Copy</button>
+                <code data-site-callback>https://fortcast.app/callback</code>
+                <button class="copy-btn" data-copy="https://fortcast.app/callback" data-site-copy type="button">Copy</button>
               </div>
               <p class="warning">
                 <strong>This must be exact or authentication will fail.</strong>
@@ -118,18 +120,18 @@
             </div>
 
             <div class="guide-step">
-              <h3>Step 5: Copy Client ID and Paste into Spotifort</h3>
+              <h3>Step 5: Copy Client ID and Paste into Fortcast</h3>
               <p>
                 After creating the app, you'll see your <strong>Client ID</strong> on the dashboard —
                 a 32-character string of letters and numbers. Copy it (you want the Client ID, not the Client Secret).
               </p>
               <p>
-                Then go to <a href="/" data-site-host>spotifort.com</a>, choose <strong>or connect your Spotify library</strong>
+                Then go to <a href="/" data-site-host>fortcast.app</a>, choose <strong>or connect your Spotify library</strong>
                 (or <strong>Make a Spotify playlist</strong>, once you have some picks), paste your Client ID into the
                 field, and continue.
               </p>
               <div class="guide-media">
-                <img src="/setup/step5-copy-paste-client-id.gif" alt="Copying Client ID and pasting into Spotifort" />
+                <img src="/setup/step5-copy-paste-client-id.gif" alt="Copying Client ID and pasting into Fortcast" />
                 <div class="screenshot-placeholder">Screenshot coming soon</div>
               </div>
             </div>
@@ -141,20 +143,20 @@
                 only when you choose it.
               </p>
               <p>
-                <strong>Connecting your library:</strong> Spotifort asks only to <em>read</em> your Liked Songs, your
+                <strong>Connecting your library:</strong> Fortcast asks only to <em>read</em> your Liked Songs, your
                 top artists and the artists you follow. With that permission it cannot change anything. Your library is
                 read in your browser and turned into a list of artists under <strong>My artists</strong>; nothing is
                 sent anywhere else.
               </p>
               <p>
-                <strong>Making a playlist:</strong> Spotifort asks for one permission, which Spotify words as
+                <strong>Making a playlist:</strong> Fortcast asks for one permission, which Spotify words as
                 “Create, edit, and follow private playlists”. It uses it to create one new playlist and add tracks to
                 it, and does not read, change or remove your other playlists or your library. The playlist is kept off
                 your profile, but Spotify labels it public and anyone with its link can open it; you can choose
                 <strong>Make private</strong> in Spotify afterwards.
               </p>
               <div class="guide-media">
-                <img src="/setup/step6-authorize.gif" alt="Authorizing Spotifort with Spotify" />
+                <img src="/setup/step6-authorize.gif" alt="Authorizing Fortcast with Spotify" />
                 <div class="screenshot-placeholder">Screenshot coming soon</div>
               </div>
             </div>
@@ -166,12 +168,12 @@
             <h3>"Invalid redirect URI" error</h3>
             <p>
               Double-check that your Redirect URI is exactly
-              <code data-site-callback>https://spotifort.com/callback</code>. Common mistakes:
+              <code data-site-callback>https://fortcast.app/callback</code>. Common mistakes:
             </p>
             <ul>
-              <li>Trailing slash: <code data-site-callback="/">https://spotifort.com/callback/</code> (wrong)</li>
-              <li>HTTP instead of HTTPS: <code data-site-callback="http">http://spotifort.com/callback</code> (wrong)</li>
-              <li>Typo in domain: <code>https://spotifot.com/callback</code> (wrong)</li>
+              <li>Trailing slash: <code data-site-callback="/">https://fortcast.app/callback/</code> (wrong)</li>
+              <li>HTTP instead of HTTPS: <code data-site-callback="http">http://fortcast.app/callback</code> (wrong)</li>
+              <li>Typo in domain: <code>https://fortcat.app/callback</code> (wrong)</li>
             </ul>
 
             <h3>"Invalid Client ID" error</h3>
@@ -187,16 +189,16 @@
           </div>
 
           <div class="guide-cta">
-            <a href="/" class="btn-primary">Return to Spotifort</a>
+            <a href="/" class="btn-primary">Return to Fortcast</a>
           </div>
         </section>
       </main>
 
       <footer>
         <p class="disclaimer">Not affiliated with, endorsed by, or associated with Treefort Music Fest, Spotify or YouTube.</p>
-        <p class="disclaimer">Privacy: what Spotifort reads from Spotify and YouTube stays in your browser. It changes nothing in either account, except to make a Spotify playlist when you ask for one. Page visits are counted with <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflare Web Analytics</a>, which uses no cookies and does not identify you.</p>
+        <p class="disclaimer">Privacy: what Fortcast reads from Spotify and YouTube stays in your browser. It changes nothing in either account, except to make a Spotify playlist when you ask for one. Page visits are counted with <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflare Web Analytics</a>, which uses no cookies and does not identify you.</p>
         <p class="footer-links">
-          <a href="/">Spotifort Home</a>
+          <a href="/">Fortcast Home</a>
           <a href="/privacy">Privacy policy</a>
           <a href="https://github.com/commitconfirm/spotifort">FOSS — MIT License</a>
         </p>
