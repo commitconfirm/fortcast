@@ -3,7 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!--spotify:own-->
     <title>Why Does Fortcast Need a Client ID? — Fortcast</title>
+<!--spotify:shared-->
+    <title>No Client ID Needed — Fortcast</title>
+<!--spotify:end-->
     <link rel="stylesheet" href="./style.css" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/fortcast-favicon.svg" type="image/svg+xml" />
@@ -15,7 +19,11 @@
         <a href="/">
           <img src="/fortcast-mark.svg" alt="Fortcast" class="site-logo" width="128" height="96" />
         </a>
+<!--spotify:own-->
         <h1>Why Does Fortcast Need a Client ID?</h1>
+<!--spotify:shared-->
+        <h1>No Client ID Needed</h1>
+<!--spotify:end-->
       </header>
 
       <main>
@@ -24,6 +32,7 @@
             <a href="/">&larr; Back to Fortcast</a>
           </div>
 
+<!--spotify:own-->
           <p class="muted">Fortcast was called Spotifort until December 2026; nothing else about it changed. If you set up your Spotify app back then, add <code>https://fortcast.app/callback</code> to its Redirect URIs; the old spotifort.com address no longer works.</p>
 
           <div class="why-section">
@@ -164,6 +173,23 @@
               </li>
             </ul>
           </div>
+<!--spotify:shared-->
+          <p class="muted">Fortcast was called Spotifort until December 2026; nothing else about it changed.</p>
+
+          <div class="why-section">
+            <h2>You no longer need a Client ID</h2>
+            <p>
+              Fortcast used to ask everyone who connected Spotify to create their own Spotify developer app and paste its
+              Client ID. It now connects with a Spotify app of its own, so there is nothing to set up: choose
+              <strong>Connect Spotify</strong> on the <a href="/">home page</a> and approve what Spotify asks.
+            </p>
+            <p>
+              If you created a Spotify developer app for Fortcast before, Fortcast no longer uses it; you can delete it in
+              the Spotify developer dashboard if you like. How Fortcast handles your data is in the
+              <a href="/privacy">privacy policy</a>.
+            </p>
+          </div>
+<!--spotify:end-->
 
           <div class="why-section">
             <h2>Use at your own risk</h2>
@@ -180,7 +206,9 @@
         <p class="disclaimer">Not affiliated with, endorsed by, or associated with Treefort Music Fest, Spotify, YouTube or Apple.</p>
         <p class="footer-links">
           <a href="/">Fortcast Home</a>
+<!--spotify:own-->
           <a href="/setup">Setup Guide</a>
+<!--spotify:end-->
           <a href="/privacy">Privacy policy</a>
           <a href="https://github.com/commitconfirm/spotifort">Source code (MIT)</a>
         </p>

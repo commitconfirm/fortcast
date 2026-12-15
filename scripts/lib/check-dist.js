@@ -75,6 +75,7 @@ export function checkHtml(name, html) {
   for (const t of new Set(html.match(/%FESTIVAL_[A-Z_]*%/g) ?? [])) {
     bad(`leftover template token ${t}`);
   }
+  if (/<!--\s*spotify:/.test(html)) bad('leftover <!--spotify:…--> mode marker');
   for (const host of ['fonts.googleapis.com', 'fonts.gstatic.com']) {
     if (html.includes(host)) bad(`references ${host}`);
   }
@@ -268,15 +269,47 @@ export function dataSizes(lineupRaw, similarityRaw) {
   return { lineup: size(lineupRaw, BUDGET_LINEUP_GZIP), similarity: size(similarityRaw, BUDGET_SIMILARITY_GZIP) };
 }
 
-const CLIENT_ID_RE = /client[_-]?id["']?\s*[:=]\s*["'][0-9a-f]{32}["']/i;
+const CLIENT_ID_RE = /client[_-]?id["']?\s*[:=]\s*["']([0-9a-f]{32})["']/gi;
 const SECRET_RE = /[A-Z_]*(?:SECRET|API_KEY|TOKEN)=\S+/;
 
-/** Scan one file's text for hard-coded credentials. */
-export function checkSecrets(name, text) {
+/**
+ * Scan one file's text for hard-coded credentials.
+ * @param {string} name
+ * @param {string} text
+ * @param {string|null} [sharedClientId] the Client ID shipped on purpose (src/spotify.config.js); it is public, so it
+ *   is not reported, but any other hard-coded one is
+ */
+export function checkSecrets(name, text, sharedClientId = null) {
   const out = [];
-  if (CLIENT_ID_RE.test(text)) out.push(`${name}: looks like a hard-coded Spotify client id`);
+  const allowed = sharedClientId ? sharedClientId.toLowerCase() : null;
+  const ids = [...String(text).matchAll(CLIENT_ID_RE)].map((m) => m[1].toLowerCase());
+  if (ids.some((id) => id !== allowed)) out.push(`${name}: looks like a hard-coded Spotify client id`);
   const m = text.match(SECRET_RE);
   if (m) out.push(`${name}: looks like an env-style secret (${m[0].split('=')[0]}=...)`);
+  return out;
+}
+
+/**
+ * The pages must match the Spotify mode they were built for. Each visitor brings a Client ID: the app page has the
+ * Client ID field. The site ships one: no page has a Client ID field or a link to /setup or /why.
+ * @param {Record<string, string>} pages top-level HTML file name -> content
+ * @param {string|null} sharedClientId
+ * @returns {string[]}
+ */
+export function checkSpotifyMode(pages, sharedClientId) {
+  const out = [];
+  const index = pages['index.html'];
+  if (!sharedClientId) {
+    if (index !== undefined && !/id="client-id"/.test(index)) out.push('index.html: no Client ID field, but the site ships no Client ID (src/spotify.config.js)');
+    return out;
+  }
+  for (const [name, html] of Object.entries(pages)) {
+    const text = stripComments(html);
+    if (/id="(?:playlist-)?client-id"/.test(text)) out.push(`${name}: has a Client ID field, but the site ships its own Client ID`);
+    for (const path of ['/setup', '/why']) {
+      if (new RegExp(`href="${path}(?:[?#"])`).test(text)) out.push(`${name}: links to ${path}, which is not needed when the site ships its own Client ID`);
+    }
+  }
   return out;
 }
 
@@ -296,20 +329,24 @@ const readOrNull = (p) => (existsSync(p) ? readFileSync(p, 'utf8') : null);
  * @param {string} distDir
  * @param {number} year
  * @param {{ exampleArtists?: string[] }} [festival]
+ * @param {{ sharedClientId?: string|null }} [options] the Client ID the site ships (null: each visitor brings their own)
  */
-export function checkDist(distDir, year, festival = {}) {
+export function checkDist(distDir, year, festival = {}, { sharedClientId = null } = {}) {
   if (!existsSync(distDir)) return [`${distDir}: not found (run npm run build first)`];
   const out = [];
   const files = walk(distDir);
+  const pages = {};
   for (const f of files) {
     const rel = f.slice(distDir.length + 1);
     if (!rel.includes('/') && rel.endsWith('.html')) {
       const html = readFileSync(f, 'utf8');
+      pages[rel] = html;
       out.push(...checkHtml(rel, html));
       out.push(...checkScriptFiles(rel, html, (p) => existsSync(join(distDir, p))));
     }
-    if (TEXT_EXT.has(extname(f))) out.push(...checkSecrets(rel, readFileSync(f, 'utf8')));
+    if (TEXT_EXT.has(extname(f))) out.push(...checkSecrets(rel, readFileSync(f, 'utf8'), sharedClientId));
   }
+  out.push(...checkSpotifyMode(pages, sharedClientId));
   out.push(...checkHeaders(readOrNull(join(distDir, '_headers'))));
   out.push(...checkAppPages(readOrNull(join(distDir, 'index.html')), readOrNull(join(distDir, 'callback.html')), existsSync(join(distDir, 'lineups'))));
   const lineupRaw = readOrNull(join(distDir, 'data', String(year), 'lineup.json'));
