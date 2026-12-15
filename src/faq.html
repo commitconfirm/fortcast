@@ -52,6 +52,7 @@
             <h2>Why do I need a Spotify Client ID?</h2>
             <p>Spotify limits how many people a new app can serve while it is in development mode. Until Fortcast is approved for wider access, connecting your Spotify library works through a free Spotify developer app of your own, and its Client ID is what you paste in. The <a href="/setup">setup guide</a> walks you through it in about five minutes. You never need one to use Fortcast: typing a few artists you like works without it.</p>
             <p>The developer app needs a Spotify Premium account.</p>
+            <p>If you set up your Spotify app before December 2026, add <code>https://fortcast.app/callback</code> to its Redirect URIs; the callback address you registered back then no longer works.</p>
           </div>
 
 <!--spotify:end-->
@@ -67,11 +68,6 @@
             <h2>What does Fortcast store?</h2>
             <p>Only on your device, in your browser's local storage: the artists you added, which service your listen links open, and, only if you tick "Remember my Client ID on this device", your Spotify Client ID. Artists from YouTube Music are removed after 30 days, as YouTube's rules require. Artists from Apple Music are kept like the others, with their Apple Music ids only for lineup artists. Access tokens are held in memory and are gone when you close the tab. There is no Fortcast server, so nothing is sent to one.</p>
             <p>"Forget my data" on the home page clears all of it at once. The full details are in the <a href="/privacy">privacy policy</a>.</p>
-          </div>
-
-          <div class="why-section" id="spotifort">
-            <h2>Wasn't this called Spotifort?</h2>
-            <p>Yes. Fortcast was called Spotifort until December 2026; nothing else about it changed. If you set up a Spotify app back then, add <code>https://fortcast.app/callback</code> to its Redirect URIs; the old spotifort.com address now redirects here.</p>
           </div>
 
           <div class="why-section" id="who">

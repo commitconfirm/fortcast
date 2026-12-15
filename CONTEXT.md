@@ -1,6 +1,6 @@
 # Fortcast
 
-Fortcast (formerly Spotifort; https://fortcast.app, spotifort.com redirects to it) tells a visitor which artists to see at a given year's Treefort Music Fest. The visitor names artists they like, and Fortcast shows which of them are playing and which other acts on the festival lineup sound similar.
+Fortcast (formerly Spotifort; https://fortcast.app) tells a visitor which artists to see at a given year's Treefort Music Fest. The visitor names artists they like, and Fortcast shows which of them are playing and which other acts on the festival lineup sound similar.
 
 ## Language
 
