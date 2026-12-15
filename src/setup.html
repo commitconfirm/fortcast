@@ -3,7 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!--spotify:own-->
     <title>Setup Guide — Fortcast</title>
+<!--spotify:shared-->
+    <title>No Setup Needed — Fortcast</title>
+<!--spotify:end-->
     <link rel="stylesheet" href="./style.css" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/fortcast-favicon.svg" type="image/svg+xml" />
@@ -13,8 +17,13 @@
     <div id="app">
       <header>
         <a href="/"><img src="/fortcast-mark.svg" alt="Fortcast" class="site-logo" width="128" height="96" /></a>
+<!--spotify:own-->
         <h1>Fortcast Setup Guide</h1>
         <p class="tagline">Optional: connect Spotify in about 5 minutes</p>
+<!--spotify:shared-->
+        <h1>No Setup Needed</h1>
+        <p class="tagline">Connecting Spotify no longer needs a Client ID</p>
+<!--spotify:end-->
       </header>
 
       <main>
@@ -23,6 +32,7 @@
             <a href="/">&larr; Back to Fortcast</a>
           </div>
 
+<!--spotify:own-->
           <div class="guide-intro">
             <h2>Do I need this?</h2>
             <p>
@@ -192,6 +202,24 @@
               Open an issue on <a href="https://github.com/commitconfirm/fortcast/issues" target="_blank" rel="noopener noreferrer">GitHub</a>.
             </p>
           </div>
+<!--spotify:shared-->
+          <div class="guide-intro">
+            <h2>You no longer need a Client ID</h2>
+            <p>
+              Fortcast now connects to Spotify with a Spotify app of its own, so there is no developer app to create and
+              nothing to paste. On the <a href="/">home page</a>, choose <strong>Connect Spotify</strong> (or
+              <strong>Make a Spotify playlist</strong>, once you have some picks) and approve what Spotify asks.
+            </p>
+            <p>
+              If you created a Spotify developer app for Fortcast before, Fortcast no longer uses it. You can delete it in
+              the <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer">Spotify developer dashboard</a> if you like.
+            </p>
+            <p>
+              Connecting Spotify is still optional: type a few artists you like on the home page and you get the same
+              Treefort picks.
+            </p>
+          </div>
+<!--spotify:end-->
 
           <div class="guide-cta">
             <a href="/" class="btn-primary">Return to Fortcast</a>

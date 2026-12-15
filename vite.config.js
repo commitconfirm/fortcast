@@ -3,6 +3,8 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { copyFileSync, readFileSync } from 'fs';
 import festival from './festival.config.js';
+import { spotifyMode } from './src/core/spotify-client.js';
+import { applySpotifyMode } from './scripts/lib/spotify-mode-html.js';
 import { appleMusicDefines } from './scripts/lib/apple-token.js';
 
 /**
@@ -21,6 +23,24 @@ function festivalTokens() {
         (out, [token, value]) => out.split(token).join(value),
         html
       );
+    },
+  };
+}
+
+/**
+ * Keep the lines of each HTML entry that belong to the Spotify mode (src/spotify.config.js): with no shipped Client ID
+ * the pages are exactly as written for "bring your own Client ID"; with one, the Client ID fields, the /setup
+ * link, the Client ID question on /faq and the wording about a visitor's own Spotify app are swapped for the shared-app versions. Runs before Vite
+ * reads the page, so a left-out block's references are never processed. spotifyMode() throws on an invalid value,
+ * which stops the build.
+ */
+function spotifyModePages() {
+  const mode = spotifyMode();
+  return {
+    name: 'spotify-mode-pages',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) => applySpotifyMode(html, mode),
     },
   };
 }
@@ -54,7 +74,7 @@ export default defineConfig(({ command, mode }) => ({
   root: 'src',
   envDir: '..',
   publicDir: '../public',
-  plugins: [festivalTokens(), callbackPage()],
+  plugins: [spotifyModePages(), festivalTokens(), callbackPage()],
   define: {
     __FESTIVAL_YEAR__: JSON.stringify(festival.year),
     __EXAMPLE_ARTISTS__: JSON.stringify(festival.exampleArtists ?? []),

@@ -4,10 +4,13 @@
 // redirect to Spotify and back. A login has a purpose ('library': import the library, read-only scopes; 'playlist':
 // make a playlist, `playlist-modify-private` only). The purpose rides inside the `state` value ("<random>.<purpose>"),
 // so it needs no storage of its own, and it is only believed after the returned state matched the stored one.
-// The Client ID is not stored here: src/store.js is the one place that persists it, and callers pass it in.
+// The Client ID is not stored here: src/store.js is the one place that persists a visitor's own, and callers pass it
+// in. When the site ships a Client ID (src/spotify.config.js, see src/core/spotify-client.js) that one is used for
+// every login whatever the caller passes, with the same one scope set per login.
 
 import { log } from './log.js';
 import { productionRedirectUri } from './core/site.js';
+import { sharedSpotifyClientId, SPOTIFY_NOT_OPEN_MESSAGE } from './core/spotify-client.js';
 import { AUTH_PURPOSES, purposeFromState, stateWithPurpose, statesMatch } from './utils.js';
 
 export const LIBRARY_SCOPES = 'user-library-read user-top-read user-follow-read';
@@ -109,11 +112,14 @@ function base64urlEncode(buffer) {
 
 /**
  * Start the login: store verifier and state for this tab, then send the browser to Spotify.
- * @param {string} clientId a valid Client ID (the caller validates and stores it first)
+ * @param {string|null} clientId the visitor's own valid Client ID (the caller validates and stores it first); ignored
+ *   when the site ships one
  * @param {'library'|'playlist'} [purpose] decides the scopes asked for; carried back in `state`
  */
 export async function startAuth(clientId, purpose = 'library') {
   if (!AUTH_PURPOSES.includes(purpose)) throw new Error(`Unknown login purpose: ${String(purpose)}`);
+  const shared = sharedSpotifyClientId();
+  if (shared) clientId = shared;
   if (!clientId) throw new Error('Missing Spotify Client ID');
   log.info('Starting Spotify login for', purpose);
   const codeVerifier = generateRandomString(64);
@@ -142,7 +148,7 @@ export async function startAuth(clientId, purpose = 'library') {
 
 /**
  * Finish the login on /callback: verify `state`, exchange the code for a token (kept in memory), and clean the URL.
- * @param {string|null} clientId the Client ID the login was started with
+ * @param {string|null} clientId the Client ID the login was started with; ignored when the site ships one
  * @returns {Promise<{ token: string, purpose: 'library'|'playlist' }|null>} null when this is not a callback (or the
  *   login was interrupted). `purpose` is read from the returned `state` only after it matched the stored one.
  * @throws {Error} with a plain-language message and `purpose`: the purpose of the stored state when there is one,
@@ -153,6 +159,8 @@ export async function completeAuth(clientId) {
   const code = params.get('code');
   const error = params.get('error');
   if (!code && !error) return null;
+  const shared = sharedSpotifyClientId();
+  if (shared) clientId = shared;
   // The code and state must not sit in the address bar (history, shared screens) while the token request runs:
   // read them above, clean the URL now. This is the only clean-up, so every path below has it.
   window.history.replaceState(null, document.title, '/');
@@ -195,7 +203,10 @@ export async function completeAuth(clientId) {
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
       log.error('Token exchange failed:', data.error, data.error_description);
-      throw fail('Spotify did not accept the login. Check that your Client ID and redirect URI match the setup guide, then try again.');
+      if (!shared) throw fail('Spotify did not accept the login. Check that your Client ID and redirect URI match the setup guide, then try again.');
+      // The shared app may still be limited to the accounts Spotify allows: say so, not something about a Client ID.
+      const notAllowed = response.status === 403 || /regist|not allowed/i.test(String(data.error_description ?? ''));
+      throw fail(notAllowed ? SPOTIFY_NOT_OPEN_MESSAGE : 'Spotify did not accept the login. Please try again.');
     }
     const data = await response.json();
     accessToken = typeof data.access_token === 'string' ? data.access_token : null;

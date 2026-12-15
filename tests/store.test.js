@@ -1,4 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+// These tests cover the default mode, where each visitor brings their own Client ID (tests/spotify-mode.test.js covers
+// the shared one), whatever src/spotify.config.js holds.
+vi.mock('../src/spotify.config.js', () => ({ SPOTIFY_CLIENT_ID: '' }));
 import { createStore, isValidClientId, isValidService, POOL_KEY, CLIENT_ID_KEY, SERVICE_KEY, YOUTUBE_IMPORTED_KEY, LEGACY_KEYS } from '../src/store.js';
 import { emptyPool, addTyped, addBatch } from '../src/core/pool.js';
 import * as storeModule from '../src/store.js';

@@ -80,6 +80,7 @@
 
             <section id="spotify-panel" class="sub-panel" aria-labelledby="spotify-heading" hidden>
               <img src="/brand/spotify/Full_Logo_Black_RGB.svg" alt="Spotify" class="spotify-logo" width="70" height="19" />
+<!--spotify:own-->
               <h3 id="spotify-heading">Connect your Spotify library</h3>
               <p>
                 Fortcast can read your Liked Songs, top artists and followed artists and add them to <strong>My artists</strong>.
@@ -97,6 +98,23 @@
               </form>
               <p id="spotify-status" class="spotify-status" role="alert"></p>
               <p class="field-help">Only your Client ID can be remembered, never your Spotify login. The access token stays in this tab's memory and is gone when you close it.</p>
+<!--spotify:shared-->
+              <h3 id="spotify-heading" tabindex="-1">Connect your Spotify library</h3>
+              <p>
+                Fortcast can read your Liked Songs, top artists and followed artists and add them to <strong>My artists</strong>.
+                It only reads: it changes nothing in your Spotify account.
+              </p>
+              <p>
+                Spotify’s screen asks you to let Fortcast read your saved songs, your top artists and the artists you
+                follow. Your library is read in this browser and turned into a list of artists; nothing is sent anywhere
+                else.
+              </p>
+              <form id="spotify-form" class="spotify-form" novalidate>
+                <button type="submit" class="btn btn-primary" id="connect-btn">Continue to Spotify</button>
+              </form>
+              <p id="spotify-status" class="spotify-status" role="alert"></p>
+              <p class="field-help">Your Spotify login is never stored. The access token stays in this tab's memory and is gone when you close it.</p>
+<!--spotify:end-->
               <p class="browser-note">For best results, open this site in Safari or Chrome, not an in-app browser.</p>
             </section>
 
@@ -207,6 +225,7 @@
                   <p><strong>Who can see the playlist.</strong> It is kept off your Spotify profile, but Spotify still labels it “Public Playlist” and anyone who has its link can open it. To change that, open the playlist in Spotify, open its ••• menu and choose <strong>Make private</strong>.</p>
                   <p class="field-help">Importing your library is separate and asks for its own read-only permission. Your Spotify login stays in this tab’s memory, and Fortcast stores nothing about the playlist.</p>
                   <form id="playlist-form" class="spotify-form" novalidate>
+<!--spotify:own-->
                     <p id="playlist-client-saved" hidden>Your saved Client ID will be used. <button type="button" class="link-button" id="playlist-client-change">Use a different one</button></p>
                     <div id="playlist-client-fields" class="playlist-client-fields">
                       <p>Because of Spotify's rules this needs <strong>Spotify Premium</strong> and a one-time setup: your own free Spotify developer app and its Client ID. <a href="/setup">Setup guide</a> · <a href="/faq#client-id">Why a Client ID?</a></p>
@@ -215,6 +234,7 @@
                       <p id="playlist-client-id-error" class="field-error" role="alert"></p>
                       <label class="checkbox"><input type="checkbox" id="playlist-remember" checked /> Remember my Client ID on this device</label>
                     </div>
+<!--spotify:end-->
                     <p class="playlist-buttons">
                       <button type="submit" class="btn btn-primary" id="playlist-continue">Continue to Spotify</button>
                       <button type="button" class="link-button" id="playlist-cancel">Cancel</button>

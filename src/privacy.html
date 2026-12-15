@@ -51,10 +51,18 @@
 
           <div class="why-section">
             <h2>If you connect Spotify</h2>
+<!--spotify:own-->
             <p>
               Connecting Spotify is optional. You use your own Spotify Client ID, so the login is between your browser and
               your own Spotify developer app.
             </p>
+<!--spotify:shared-->
+            <p>
+              Connecting Spotify is optional. The login is between your browser and Spotify, using Fortcast's own Spotify
+              app. Its Client ID is public and part of this site; there is no client secret, because the login uses the
+              flow Spotify provides for apps that run entirely in the browser.
+            </p>
+<!--spotify:end-->
             <p>
               To import your library, Fortcast asks Spotify for three read-only permissions
               (<code>user-library-read</code>, <code>user-top-read</code> and <code>user-follow-read</code>). It reads your
@@ -69,6 +77,11 @@
               The Spotify access token is held in the memory of the open tab. It is never written to any storage. It is gone
               when you close the tab.
             </p>
+<!--spotify:shared-->
+            <p>
+              What Fortcast reads from Spotify stays in your browser. It is not sent to Fortcast or to anyone else.
+            </p>
+<!--spotify:end-->
           </div>
 
           <div class="why-section">
@@ -149,11 +162,15 @@
               <li>Your artists: the names of the artists you added or imported, their Spotify artist ids when they came from Spotify, and the Apple Music catalogue ids of those from Apple Music that are on the Treefort lineup.</li>
               <li>Your listen-service choice (Spotify, Apple Music, YouTube Music, Tidal or Bandcamp).</li>
               <li>The time of your last YouTube Music import.</li>
+<!--spotify:own-->
               <li>Your Spotify Client ID, only if you tick "Remember my Client ID on this device".</li>
+<!--spotify:end-->
             </ul>
             <p>Kept for the open tab only, in sessionStorage:</p>
             <ul class="feature-list">
+<!--spotify:own-->
               <li>Your Spotify Client ID, if you did not tick "Remember my Client ID on this device".</li>
+<!--spotify:end-->
               <li>Short-lived login values that must survive the trip to Spotify or Google and back. They are removed when the login finishes.</li>
             </ul>
             <p>
