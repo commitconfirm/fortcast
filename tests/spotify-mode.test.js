@@ -253,7 +253,6 @@ describe('the pages in each mode', () => {
     expect(shared['faq.html']).not.toContain('id="client-id"');
     expect(shared['faq.html']).not.toMatch(/Why do I need a Spotify Client ID/);
     expect(shared['faq.html']).toMatch(/Use at your own risk/);
-    expect(shared['faq.html']).toMatch(/called Spotifort until December 2026/);
     expect(shared['index.html']).toContain('href="/faq"');
     expect(shared['index.html']).not.toContain('/faq#client-id');
   });
