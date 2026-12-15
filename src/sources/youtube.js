@@ -13,8 +13,8 @@
 // token is only ever sent to https://www.googleapis.com/youtube/.
 
 import { clearYouTubeAuth, getYouTubeToken, revokeYouTubeToken, startYouTubeAuth } from '../youtube-auth.js';
-import { YOUTUBE_CLIENT_ID, YOUTUBE_REGISTERED_ORIGINS } from '../youtube.config.js';
-import { youtubeOfferedAt } from '../core/site.js';
+import { YOUTUBE_CLIENT_ID, YOUTUBE_PUBLIC, YOUTUBE_REGISTERED_ORIGINS } from '../youtube.config.js';
+import { youtubeOfferedAt, youtubePreviewRequested } from '../core/site.js';
 import { likedSongsWeight } from '../core/pool.js';
 import { normalizeName } from '../core/normalize.js';
 import { log } from '../log.js';
@@ -318,14 +318,34 @@ export async function importYouTube(api, { playlists = [], sleep = defaultSleep,
   return { items, liked: liked.read, likedTotal: liked.total, via: liked.via, likedCapped: liked.capped, playlistsRead, failed, cutShort, songs, skipped: tally.skipped };
 }
 
+// While the import is not public (YOUTUBE_PUBLIC is false) it is offered only on a page opened with ?youtube=1, and on
+// the page Google returns to after a login started there. Remembered for this page load only (the app later cleans the
+// address bar); nothing is stored.
+let previewOpen = false;
+
+/** Offer the import for the rest of this page load: called when the page is Google's answer to a login. */
+export function openYouTubePreview() {
+  previewOpen = true;
+}
+
+function importOpen() {
+  if (YOUTUBE_PUBLIC) return true;
+  if (youtubePreviewRequested(window.location.search)) previewOpen = true;
+  return previewOpen;
+}
+
 /** The YouTube Music source, as the app uses it. */
 export const youtubeSource = {
   id: SOURCE_ID,
   label: 'YouTube Music',
-  /** @returns {boolean} whether the import is offered here (a client id is set and this origin is registered with Google) */
+  /**
+   * @returns {boolean} whether the import is offered here: a client id is set, this origin is registered with Google,
+   * and the import is public or this page load was opened for review
+   */
   isAvailable: () =>
     typeof window !== 'undefined' &&
-    youtubeOfferedAt({ clientId: YOUTUBE_CLIENT_ID, origin: window.location.origin, registeredOrigins: YOUTUBE_REGISTERED_ORIGINS }),
+    youtubeOfferedAt({ clientId: YOUTUBE_CLIENT_ID, origin: window.location.origin, registeredOrigins: YOUTUBE_REGISTERED_ORIGINS }) &&
+    importOpen(),
   /** Redirects to Google. */
   connect: () => startYouTubeAuth(YOUTUBE_CLIENT_ID),
   /** @returns {boolean} whether a token from this page load is still good (so no new login is needed) */

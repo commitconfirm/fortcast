@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { APPLE_TOKEN_MARGIN_MS, DEFAULT_SITE_ORIGIN, SITE_ORIGINS, appleMusicOfferedAt, isSiteOrigin, productionRedirectUri, youtubeOfferedAt } from '../src/core/site.js';
+import { APPLE_TOKEN_MARGIN_MS, DEFAULT_SITE_ORIGIN, SITE_ORIGINS, appleMusicOfferedAt, isSiteOrigin, productionRedirectUri, youtubeOfferedAt, youtubePreviewRequested } from '../src/core/site.js';
 
 describe('appleMusicOfferedAt', () => {
   const now = Date.UTC(2026, 11, 13);
@@ -47,6 +47,16 @@ describe('isSiteOrigin', () => {
     expect(isSiteOrigin('https://fortcast.app')).toBe(true);
     expect(isSiteOrigin('https://www.fortcast.app')).toBe(false);
     expect(isSiteOrigin('https://spotifort.com')).toBe(false);
+  });
+});
+
+describe('youtubePreviewRequested', () => {
+  it('is true only for ?youtube=1', () => {
+    expect(youtubePreviewRequested('?youtube=1')).toBe(true);
+    expect(youtubePreviewRequested('?a=b&youtube=1')).toBe(true);
+    expect(youtubePreviewRequested('')).toBe(false);
+    expect(youtubePreviewRequested('?youtube=0')).toBe(false);
+    expect(youtubePreviewRequested(undefined)).toBe(false);
   });
 });
 

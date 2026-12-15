@@ -29,13 +29,13 @@ import {
   MANUAL_SOURCES, addByName, addSuggestion, computeResults, diagnostics, formatCount, importSummaryText, libraryCount, poolChips, resolveName,
   sharePicks, shareUrl, sharedFromHash, suggestions, useRelativeBands, validExamples,
   NO_DATA_ACTION_LABEL, noDataText, loginIsDead, playlistFailure, playlistIntro, playlistOutcome, playlistProgressText, spotifyImportFailureText,
-  expireYouTube, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_RELOGIN_NOTE, youtubeRevokeNote,
+  expireYouTube, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_PAUSED_NOTE, YOUTUBE_RELOGIN_NOTE, youtubeRevokeNote,
   APPLE_LOADING_NOTE, APPLE_READY_NOTE, APPLE_REFRESH_NOTE, APPLE_UNAVAILABLE_NOTE, appleFailure, appleImportSummary, appleProgressText, appleStartBlock,
 } from './app/state.js';
 import { clearAuth, completeAuth, cryptoAvailable, getAccessToken, hasScopes, startAuth, CryptoNotSupportedError, PLAYLIST_SCOPE } from './auth.js';
 import { createApi, spotifySource, SOURCE_ID as SPOTIFY } from './sources/spotify.js';
 import { createPlaylist } from './sources/spotify-playlist.js';
-import { youtubeSource, SOURCE_ID as YOUTUBE } from './sources/youtube.js';
+import { youtubeSource, openYouTubePreview, SOURCE_ID as YOUTUBE } from './sources/youtube.js';
 import { appleMusicSource, ARTIST_CAP as APPLE_ARTIST_CAP, SOURCE_ID as APPLE } from './sources/apple-music.js';
 import { showAppleStep } from './ui/apple.js';
 import { formatDate } from './utils.js';
@@ -55,6 +55,7 @@ import { chosenPlaylists, renderYouTubeChooser } from './ui/youtube.js';
 const IS_CALLBACK = window.location.pathname.replace(/\/$/, '') === '/callback';
 let youtubeCallback = IS_CALLBACK ? takeYouTubeCallback() : null;
 const YOUTUBE_ANSWERED = youtubeCallback !== null;
+if (YOUTUBE_ANSWERED) openYouTubePreview(); // Google's answer to a login started from the review flag: keep the import in reach
 
 const YEAR = __FESTIVAL_YEAR__;
 const EXAMPLES = __EXAMPLE_ARTISTS__;
@@ -659,6 +660,7 @@ async function runYouTubeImport(playlists) {
 /** "Refresh from YouTube Music": the chooser again while the hour lasts, else explain and offer the login. */
 function refreshYouTube() {
   if (app.importing) return;
+  if (!youtubeSource.isAvailable()) return setImportStatus(YOUTUBE_PAUSED_NOTE);
   if (youtubeSource.isConnected()) openYouTubeChooser();
   else openYouTubeIntro({ note: YOUTUBE_RELOGIN_NOTE, focus: true });
 }
