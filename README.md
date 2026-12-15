@@ -18,9 +18,7 @@
 
 ## What Is This?
 
-Fortcast was called Spotifort until December 2026; nothing else about it changed.
-
-Fortcast (formerly Fortcast; https://fortcast.app, spotifort.com redirects to it) helps you find your acts at [Treefort Music Fest](https://treefortmusicfest.com/) 2027 (March 31 – April 4, Boise, Idaho). Type a few artists you like, no account needed, and it lists who you already like that is playing and recommends other acts on the lineup that sound like them, with a reason for each and a link to listen on Spotify, Apple Music, YouTube Music, Tidal or Bandcamp. If you want, connect your Spotify, YouTube Music or Apple Music library to add all your artists at once.
+Fortcast (formerly Spotifort; https://fortcast.app) helps you find your acts at [Treefort Music Fest](https://treefortmusicfest.com/) 2027 (March 31 – April 4, Boise, Idaho). Type a few artists you like, no account needed, and it lists who you already like that is playing and recommends other acts on the lineup that sound like them, with a reason for each and a link to listen on Spotify, Apple Music, YouTube Music, Tidal or Bandcamp. If you want, connect your Spotify, YouTube Music or Apple Music library to add all your artists at once.
 
 ## Privacy First
 
@@ -123,7 +121,7 @@ The Apple Music import is off unless the build can sign an Apple Music developer
 
 With all of them, `npm run build` signs a token for https://fortcast.app, and `npm run dev` one for http://127.0.0.1:9090 only; the bundle holds the token, never the key. With none of the first four set, the build prints one notice and the import stays hidden (`APPLE_MUSIC_TOKEN_DAYS` alone changes nothing). With some but not all of them, the build fails and names the missing ones; with values that cannot make a good token it fails too. A weekly workflow (`.github/workflows/redeploy.yml`) calls the Cloudflare Pages deploy hook in the repository secret `CLOUDFLARE_DEPLOY_HOOK`, so the site is rebuilt with a fresh token before the old one expires; without the secret it does nothing.
 
-Every change lands through a pull request. CI runs the tests, build, `npm audit` (high and critical fail) and `check:dist` on each PR; `main` deploys to fortcast.app (spotifort.com redirects there).
+Every change lands through a pull request. CI runs the tests, build, `npm audit` (high and critical fail) and `check:dist` on each PR; `main` deploys to fortcast.app.
 
 ### Updating Lineup Data
 
@@ -152,7 +150,7 @@ What it writes:
 | `data/<year>/review.md` | matches to check, new and removed artists | the build |
 | `public/data/<year>/lineup.json`, `similarity.json` | static data the site loads | the build |
 
-To fix a wrong match, add the artist to `overrides.json` (see `docs/ARCHITECTURE.md`) and run `npm run lineup:build`. Raw API answers are cached in `~/.cache/fortcast/` (an existing `~/.cache/spotifort/` is kept in use), outside the repository; set `FORTCAST_CACHE_DIR` (or the older `SPOTIFORT_CACHE_DIR`) to put them elsewhere.
+To fix a wrong match, add the artist to `overrides.json` (see `docs/ARCHITECTURE.md`) and run `npm run lineup:build`. Raw API answers are cached in `~/.cache/fortcast/`, outside the repository; set `FORTCAST_CACHE_DIR` to put them elsewhere.
 
 ### Lineup updates
 
