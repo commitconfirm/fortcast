@@ -921,8 +921,8 @@ button.chip:hover {
 
 .finder-alternatives {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 0.5rem;
   margin-top: 0.75rem;
 }
@@ -930,13 +930,6 @@ button.chip:hover {
 .action-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-/* The second "or" stays with "Browse by genre" when the row wraps */
-.action-or-group {
-  display: inline-flex;
-  align-items: center;
   gap: 0.5rem;
 }
 
