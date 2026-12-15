@@ -5,14 +5,14 @@ import {
 } from '../src/app/state.js';
 
 describe('Apple Music chip', () => {
-  it('is one summary chip, "Apple Music · N artists", beside the other libraries', () => {
+  it('is one summary chip, "Apple Music · N artists", beside the other libraries, with no logo or service link', () => {
     let pool = addBatch(emptyPool(), 'apple', [{ name: 'A', ids: { appleMusic: '1' }, weight: 0.6 }, { name: 'B', weight: 0.6 }]);
     pool = addBatch(pool, 'youtube', [{ name: 'B', weight: 0.6 }]);
     pool = addTyped(pool, 'C');
     const chips = poolChips(pool);
     expect(chips.libraries).toEqual([
-      { sourceId: 'apple', label: 'Apple Music', count: 2, text: 'Apple Music · 2 artists' },
-      { sourceId: 'youtube', label: 'YouTube Music', count: 1, text: 'YouTube Music · 1 artist' },
+      { sourceId: 'apple', label: 'Apple Music', count: 2, text: 'Apple Music · 2 artists', brand: null, link: null },
+      { sourceId: 'youtube', label: 'YouTube Music', count: 1, text: 'YouTube Music · 1 artist', brand: null, link: null },
     ]);
     expect(libraryCount(pool, 'apple')).toBe(2);
   });
@@ -39,11 +39,11 @@ describe('appleProgressText', () => {
 });
 
 describe('appleImportSummary', () => {
-  it('says how many, how many matched by id, any cap, and that Spotifort signed out', () => {
+  it('says how many, how many matched by id, any cap, and that Fortcast signed out', () => {
     expect(appleImportSummary({ count: 1204, read: 1204, byId: 3 })).toBe(
-      'Imported 1,204 artists from your Apple Music library. 3 of them were matched to the lineup by Apple Music id. Spotifort has signed out of Apple Music again.'
+      'Imported 1,204 artists from your Apple Music library. 3 of them were matched to the lineup by Apple Music id. Fortcast has signed out of Apple Music again.'
     );
-    expect(appleImportSummary({ count: 0, read: 0 })).toBe('Your Apple Music library had no artists to add. Spotifort has signed out of Apple Music again.');
+    expect(appleImportSummary({ count: 0, read: 0 })).toBe('Your Apple Music library had no artists to add. Fortcast has signed out of Apple Music again.');
     const capped = appleImportSummary({ count: 5000, read: 10000, capped: true, poolFull: true });
     expect(capped).toMatch(/reads at most 10,000 artists in one import, so only the first 10,000 were read/);
     expect(capped).toMatch(/keeps at most 5,000 artists in all/);
@@ -68,8 +68,8 @@ describe('appleFailure', () => {
 
   it('keeps the visible site name and says only what the import does', () => {
     for (const t of [APPLE_READY_NOTE, APPLE_REFRESH_NOTE, APPLE_UNAVAILABLE_NOTE, appleImportSummary({ count: 1, read: 1 })]) {
-      expect(t).not.toMatch(/Fortcast/);
+      expect(t).not.toMatch(/Spotifort/);
     }
-    expect(APPLE_REFRESH_NOTE).toMatch(/Spotifort signs out of Apple Music after each import/);
+    expect(APPLE_REFRESH_NOTE).toMatch(/Fortcast signs out of Apple Music after each import/);
   });
 });

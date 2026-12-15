@@ -9,6 +9,7 @@ import { lastfmUrl } from './core/links.js';
 import { listenFor, formatCount } from './app/state.js';
 import { formatDate } from './utils.js';
 import { h, clear, externalLink } from './ui/dom.js';
+import { listenLink } from './ui/brand.js';
 import { renderServicePicker } from './ui/service-picker.js';
 
 const store = createStore();
@@ -33,12 +34,7 @@ function artistItem(artist) {
       h(
         'span',
         { className: 'listen' },
-        primary
-          ? externalLink(primary.url, primary.text, {
-              className: `listen-link listen-link--${primary.kind}`,
-              label: primary.kind === 'verified' ? `Listen to ${artist.name} on ${primary.label}` : `Search for ${artist.name} on ${primary.label}`,
-            })
-          : null,
+        primary ? listenLink(primary, artist.name) : null,
         lastfm ? externalLink(lastfm, 'Last.fm', { className: 'listen-link listen-link--lastfm', label: `${artist.name} on Last.fm` }) : null
       )
     ),

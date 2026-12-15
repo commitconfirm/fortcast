@@ -5,7 +5,7 @@ import { addBatch, addTyped, addPicked, emptyPool } from '../src/core/pool.js';
 import { decodeShare } from '../src/core/share.js';
 import {
   addByName, addSuggestion, computeResults, diagnostics, groupByBand, importSummaryText, joinNames, libraryChipText, libraryCount, listenFor, poolChips,
-  reasonText, resolveName, sharePicks, shareUrl, sharedFromHash, signalLabel, similarFor, suggestions,
+  reasonText, reasonParts, artistCountText, resolveName, sharePicks, shareUrl, sharedFromHash, signalLabel, similarFor, suggestions,
   useRelativeBands, validExamples, LARGE_POOL, RELATIVE_STRONG,
   playlistIntro, playlistProgressText, leftOutGroups, searchStopText, releasesStopText, playlistOutcome, playlistFailure,
   PLAYLIST_VISIBILITY_NOTE, beyondCapText, loginIsDead,
@@ -82,10 +82,13 @@ describe('poolChips', () => {
     pool = addBatch(pool, 'spotify', Array.from({ length: 1341 }, (_, i) => ({ name: `Lib ${i}`, weight: 0.5 })).concat([{ name: 'Alpha', weight: 0.4 }]));
     const chips = poolChips(pool);
     expect(chips.manual.map((c) => c.name)).toEqual(['Outsider', 'Alpha']);
-    expect(chips.libraries).toEqual([{ sourceId: 'spotify', label: 'Spotify library', count: 1342, text: 'Spotify library · 1,342 artists' }]);
+    // The Spotify chip shows the logo (brand) instead of the word, so its text is only the count, and links back.
+    expect(chips.libraries).toEqual([{ sourceId: 'spotify', label: 'Spotify library', count: 1342, text: '1,342 artists', brand: 'spotify', link: { url: 'https://open.spotify.com/collection/tracks', text: 'Open Spotify', label: 'Open Spotify to see your Liked Songs' } }]);
   });
   it('formats the summary for one artist', () => {
-    expect(libraryChipText('Spotify library', 1)).toBe('Spotify library · 1 artist');
+    expect(libraryChipText('YouTube Music', 1)).toBe('YouTube Music · 1 artist');
+    expect(artistCountText(1)).toBe('1 artist');
+    expect(artistCountText(1342)).toBe('1,342 artists');
   });
 });
 
@@ -124,6 +127,24 @@ describe('reason wording', () => {
     expect(reasonText({ reasons: [] })).toBe('');
     expect(reasonText(null)).toBe('');
   });
+  it('splits the reason so names from a Spotify import link to their Spotify page', () => {
+    const id = '4Z8W4fKeB5YxbusRsdQVPb';
+    const rec = { reasons: [{ name: 'Radiohead', kind: 'outside', spotifyId: id }, { name: 'Deftones', kind: 'outside' }, { name: 'Jawbox', kind: 'lineup', spotifyId: 'not an id' }] };
+    expect(reasonParts(rec)).toEqual([
+      { text: 'because you like ' },
+      { text: 'Radiohead', url: `https://open.spotify.com/artist/${id}` },
+      { text: ', ' },
+      { text: 'Deftones' },
+      { text: ' and ' },
+      { text: 'Jawbox' },
+    ]);
+    expect(reasonParts(rec).map((p) => p.text).join('')).toBe(reasonText(rec));
+    const one = { reasons: [{ name: 'Bully', kind: 'lineup', spotifyId: id }] };
+    expect(reasonParts(one).map((p) => p.text).join('')).toBe(reasonText(one));
+    expect(reasonParts(one)[1].url).toBe(`https://open.spotify.com/artist/${id}`);
+    expect(reasonParts({ reasons: [] })).toEqual([]);
+    expect(reasonParts(null)).toEqual([]);
+  });
 });
 
 describe('bands', () => {
@@ -144,10 +165,13 @@ describe('bands', () => {
 });
 
 describe('listen links', () => {
-  it('uses the chosen service: "Listen" when verified, "Search on X" otherwise; the rest go under more', () => {
+  it('uses the chosen service: "Listen" when verified ("Listen on Spotify" for Spotify), "Search on X" otherwise; the rest go under more', () => {
     const a = lineup.byN(1);
     const sp = listenFor(a, 'spotify');
-    expect(sp.primary).toMatchObject({ platform: 'spotify', kind: 'verified', text: 'Listen', url: 'https://open.spotify.com/artist/sp1' });
+    expect(sp.primary).toMatchObject({ platform: 'spotify', kind: 'verified', text: 'Listen on Spotify', url: 'https://open.spotify.com/artist/sp1' });
+    expect(listenFor(a, 'tidal').primary).toMatchObject({ platform: 'tidal', kind: 'verified', text: 'Listen' });
+    expect(listenFor(a, 'tidal').others[0]).toMatchObject({ platform: 'spotify', text: 'Listen on Spotify' });
+    expect(listenFor(lineup.byN(2), 'spotify').primary).toMatchObject({ platform: 'spotify', kind: 'search', text: 'Search on Spotify' });
     expect(sp.others.map((l) => l.text)).toEqual(['Search on Apple Music', 'Search on YouTube Music', 'Listen on Tidal', 'Search on Bandcamp']);
     const bc = listenFor(a, 'bandcamp');
     expect(bc.primary).toMatchObject({ kind: 'search', text: 'Search on Bandcamp' });
@@ -168,10 +192,10 @@ describe('share', () => {
   it('shares lineup picks from both lists only, never the pool', () => {
     const picks = sharePicks([{ n: 3 }, { n: 1 }], [{ n: 2 }, { n: 1 }]);
     expect(picks).toEqual([1, 2, 3]);
-    const url = shareUrl('https://spotifort.com', 2030, picks);
-    expect(url).toMatch(/^https:\/\/spotifort\.com\/#s=2030\./);
+    const url = shareUrl('https://fortcast.app', 2030, picks);
+    expect(url).toMatch(/^https:\/\/fortcast\.app\/#s=2030\./);
     expect(decodeShare(url.slice(url.indexOf('#')), lineup).picks).toEqual([1, 2, 3]);
-    expect(shareUrl('https://spotifort.com', 2030, [])).toBeNull();
+    expect(shareUrl('https://fortcast.app', 2030, [])).toBeNull();
   });
   it('reads a valid fragment into lineup artists sorted by name; ignores invalid or empty ones', () => {
     const hash = new URL(shareUrl('https://x.test', 2030, [3, 2])).hash;
@@ -251,7 +275,7 @@ describe('playlistIntro', () => {
     const intro = playlistIntro(planOf(2));
     expect(intro).toEqual({
       status: 'ready',
-      summary: 'Spotifort will make one new playlist in your Spotify account, with about 6 tracks: up to 3 each from 2 of your Treefort picks, in the order they are listed. Nothing else in your account is changed.',
+      summary: 'Fortcast will make one new playlist in your Spotify account, with about 6 tracks: up to 3 each from 2 of your Treefort picks, in the order they are listed. Nothing else in your account is changed.',
       notes: [],
       buttonText: 'Continue to Spotify',
     });
@@ -271,7 +295,7 @@ describe('playlistIntro', () => {
   });
   it('says so plainly when the cap applies, with a count and no names', () => {
     const intro = playlistIntro(planOf(100, 3, 47), { madeBefore: true });
-    expect(intro.summary).toBe('Spotifort will make one new playlist in your Spotify account, with about 300 tracks: up to 3 each from the first 100 of your 150 Treefort picks, in the order they are listed. Nothing else in your account is changed.');
+    expect(intro.summary).toBe('Fortcast will make one new playlist in your Spotify account, with about 300 tracks: up to 3 each from the first 100 of your 150 Treefort picks, in the order they are listed. Nothing else in your account is changed.');
     expect(intro.notes).toEqual([
       'A playlist takes tracks from 100 picks at most, so the 47 further down your lists are not included.',
       '3 of your picks have no Spotify page we are sure of and will be left out. You will see which afterwards.',
@@ -536,8 +560,8 @@ describe('YouTube Music', () => {
     const pool = mixed();
     expect(pool.entries).toHaveLength(3);
     expect(poolChips(pool).libraries).toEqual([
-      { sourceId: 'spotify', label: 'Spotify library', count: 1, text: 'Spotify library · 1 artist' },
-      { sourceId: 'youtube', label: 'YouTube Music', count: 2, text: 'YouTube Music · 2 artists' },
+      { sourceId: 'spotify', label: 'Spotify library', count: 1, text: '1 artist', brand: 'spotify', link: { url: 'https://open.spotify.com/collection/tracks', text: 'Open Spotify', label: 'Open Spotify to see your Liked Songs' } },
+      { sourceId: 'youtube', label: 'YouTube Music', count: 2, text: 'YouTube Music · 2 artists', brand: null, link: null },
     ]);
   });
   it('matches YouTube artists by name only, so they are unconfirmed', () => {
@@ -601,7 +625,7 @@ describe('YouTube Music', () => {
       const text = youtubeImportSummary({ count: 3, liked: 10, playlistsRead: ['Big'], skipped: 4, cutShort: ['Big', 'Other'], failed: ['Locked'] });
       expect(text).toBe(
         'Imported 3 artists from 10 songs in your Liked Music and 1 playlist. 4 items were not music we can name (only songs on an artist’s “Topic” channel name an artist), so they were skipped. ' +
-          'Spotifort reads at most 5,000 playlist songs in one import, so “Big” and “Other” were not read in full. YouTube would not let Spotifort read “Locked”, so it was left out.'
+          'Fortcast reads at most 5,000 playlist songs in one import, so “Big” and “Other” were not read in full. YouTube would not let Fortcast read “Locked”, so it was left out.'
       );
       expect(youtubeImportSummary({ count: 2, liked: 3, skipped: 1, likedCapped: true })).toContain('1 item was not music we can name');
       expect(youtubeImportSummary({ count: 2, liked: 3, likedCapped: true })).toContain('Only the first 10,000 songs of your Liked Music were read.');
@@ -635,7 +659,7 @@ describe('YouTube Music', () => {
 
   it('youtubeFailure: an expired hour offers a new login; the daily limit says tomorrow; nothing claims an import', () => {
     expect(youtubeFailure({ kind: 'auth' })).toEqual({ text: expect.stringMatching(/lasts an hour/), reconnect: true });
-    expect(youtubeFailure({ kind: 'quota' })).toEqual({ text: 'YouTube’s daily limit for Spotifort has been reached. Try again tomorrow.', reconnect: false });
+    expect(youtubeFailure({ kind: 'quota' })).toEqual({ text: 'YouTube’s daily limit for Fortcast has been reached. Try again tomorrow.', reconnect: false });
     for (const err of [{ kind: 'network' }, { kind: 'http' }, null, new Error('x')]) {
       const f = youtubeFailure(err);
       expect(f.reconnect).toBe(false);

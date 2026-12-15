@@ -8,7 +8,7 @@ import { normalizeName } from '../core/normalize.js';
 import { addPicked, addTyped, clearSource, MAX_POOL_ENTRIES, SOURCE_PICKED, SOURCE_TYPED } from '../core/pool.js';
 import { matchPool } from '../core/match.js';
 import { recommend, BAND_GOOD, BAND_STRONG } from '../core/recommend.js';
-import { listenLinks } from '../core/links.js';
+import { listenLinks, spotifyArtistUrl } from '../core/links.js';
 import { decodeShare, encodeShare } from '../core/share.js';
 import { LEFT_OUT, MAX_PLAYLIST_ARTISTS, TRACKS_PER_ARTIST, planEstimate } from '../core/playlist.js';
 
@@ -21,6 +21,9 @@ export const LIBRARY_LABELS = { spotify: 'Spotify library', youtube: 'YouTube Mu
  * more than RELATIVE_STRONG results in the strong band, the bands are assigned by rank instead.
  */
 export const LARGE_POOL = 100;
+
+/** What "unconfirmed" means: shown above the Playing Treefort list and in the badge's pop-up. */
+export const UNCONFIRMED_NOTE = '“unconfirmed” means we matched by name, or our link to the festival act is not verified. Check before you go.';
 export const RELATIVE_STRONG = 10;
 export const RELATIVE_GOOD = 10;
 
@@ -40,10 +43,21 @@ const isManual = (entry) => entry.sources.some((s) => MANUAL_SOURCES.includes(s)
 /** "1,341" — fixed locale so output does not depend on the visitor's settings or the test machine. */
 export const formatCount = (n) => Number(n).toLocaleString('en-US');
 
-/** "Spotify library · 1,341 artists" */
-export function libraryChipText(label, count) {
-  return `${label} · ${formatCount(count)} artist${count === 1 ? '' : 's'}`;
+/** "1,341 artists" */
+export function artistCountText(count) {
+  return `${formatCount(count)} artist${count === 1 ? '' : 's'}`;
 }
+
+/** "YouTube Music · 1,341 artists" */
+export function libraryChipText(label, count) {
+  return `${label} · ${artistCountText(count)}`;
+}
+
+/**
+ * Where the Spotify library chip links back to: the visitor's Liked Songs on Spotify, the main part of the import.
+ * Spotify's Design & Branding Guidelines ask that Spotify data link back to Spotify and carry its logo.
+ */
+export const SPOTIFY_LIBRARY_URL = 'https://open.spotify.com/collection/tracks';
 
 /** Pool entries that came from one library source: the number the chip shows. */
 export function libraryCount(pool, sourceId) {
@@ -69,7 +83,9 @@ export function importSummaryText({ count, songs, missing = [] }) {
 /**
  * What the "My artists" area shows: one chip per hand-added artist, and one summary chip per library source.
  * @param {{ entries: object[] }} pool
- * @returns {{ manual: { key: string, name: string }[], libraries: { sourceId: string, label: string, count: number, text: string }[] }}
+ * @returns {{ manual: { key: string, name: string }[], libraries: { sourceId: string, label: string, count: number, text: string,
+ *   brand: 'spotify'|null, link: { url: string, text: string, label: string }|null }[] }}
+ *   brand: the chip shows that service's logo before the text; link: a link back to the service
  */
 export function poolChips(pool) {
   const manual = [];
@@ -80,7 +96,11 @@ export function poolChips(pool) {
   }
   const libraries = [...counts].map(([sourceId, count]) => {
     const label = LIBRARY_LABELS[sourceId] ?? sourceId;
-    return { sourceId, label, count, text: libraryChipText(label, count) };
+    if (sourceId === 'spotify') {
+      // The Spotify logo names the source (it must not stand in for a word), so the text is only the count.
+      return { sourceId, label, count, text: artistCountText(count), brand: 'spotify', link: { url: SPOTIFY_LIBRARY_URL, text: 'Open Spotify', label: 'Open Spotify to see your Liked Songs' } };
+    }
+    return { sourceId, label, count, text: libraryChipText(label, count), brand: null, link: null };
   });
   return { manual, libraries };
 }
@@ -182,6 +202,28 @@ export function reasonText(rec) {
   return `because you like ${joinNames(reasons.map((r) => r.name))}`;
 }
 
+/**
+ * The reason line as pieces, so names that came from a Spotify import can link to their Spotify page.
+ * Joined, the pieces' text equals reasonText(rec).
+ * @param {{ reasons: { name: string, kind: 'outside'|'lineup', spotifyId?: string }[] }} rec
+ * @returns {{ text: string, url?: string }[]}
+ */
+export function reasonParts(rec) {
+  const reasons = Array.isArray(rec?.reasons) ? rec.reasons : [];
+  if (!reasons.length) return [];
+  const name = (r) => {
+    const url = spotifyArtistUrl(r.spotifyId);
+    return url ? { text: r.name, url } : { text: r.name };
+  };
+  if (reasons.length === 1 && reasons[0].kind === 'lineup') return [{ text: 'because you like ' }, name(reasons[0]), { text: ', who is also playing' }];
+  const out = [{ text: 'because you like ' }];
+  reasons.forEach((r, i) => {
+    if (i > 0) out.push({ text: i === reasons.length - 1 ? ' and ' : ', ' });
+    out.push(name(r));
+  });
+  return out;
+}
+
 /** Whether a pool this large has saturated the absolute bands, so bands should go by rank. */
 export function useRelativeBands(poolSize, recommendations) {
   return poolSize >= LARGE_POOL && recommendations.filter((r) => r.score >= BAND_STRONG).length > RELATIVE_STRONG;
@@ -208,12 +250,14 @@ export function groupByBand(recommendations, { relative = false } = {}) {
  * @param {{ name: string, links?: object }} artist
  * @param {string} service one of LISTEN_PLATFORMS
  * @returns {{ primary: { platform: string, label: string, url: string, kind: string, text: string }|null, others: object[] }}
- *   text: "Listen" for a verified link, "Search on Tidal" for a generated search
+ *   text: "Listen" for a verified link, "Search on Tidal" for a generated search; a Spotify link always names
+ *   Spotify ("Listen on Spotify", "Search on Spotify")
  */
 export function listenFor(artist, service) {
   const all = listenLinks(artist).map((l) => ({ ...l, text: l.kind === 'verified' ? `Listen on ${l.label}` : `Search on ${l.label}` }));
   const primary = all.find((l) => l.platform === service) ?? all[0] ?? null;
-  if (primary) primary.text = primary.kind === 'verified' ? 'Listen' : `Search on ${primary.label}`;
+  // Spotify's guidelines ask for "Listen on Spotify" (or Open / Play on Spotify) as the text of a link back to Spotify.
+  if (primary && primary.platform !== 'spotify') primary.text = primary.kind === 'verified' ? 'Listen' : `Search on ${primary.label}`;
   return { primary, others: all.filter((l) => l !== primary) };
 }
 
@@ -330,7 +374,7 @@ export function playlistIntro(plan, { tokenReady = false, madeBefore = false } =
   const from = beyond
     ? `the first ${formatCount(artists)} of your ${formatCount(artists + leftOut + beyond)} Treefort picks`
     : `${formatCount(artists)} of your Treefort picks`;
-  const summary = `Spotifort will make one new playlist in your Spotify account, with about ${formatCount(tracks)} tracks: up to ${TRACKS_PER_ARTIST} each from ${from}, in the order they are listed. Nothing else in your account is changed.`;
+  const summary = `Fortcast will make one new playlist in your Spotify account, with about ${formatCount(tracks)} tracks: up to ${TRACKS_PER_ARTIST} each from ${from}, in the order they are listed. Nothing else in your account is changed.`;
   const notes = [];
   if (beyond) notes.push(`A playlist takes tracks from ${formatCount(MAX_PLAYLIST_ARTISTS)} picks at most, so the ${formatCount(beyond)} further down your lists ${beyond === 1 ? 'is' : 'are'} not included.`);
   if (leftOut) notes.push(`${formatCount(leftOut)} of your picks ${leftOut === 1 ? 'has' : 'have'} no Spotify page we are sure of and will be left out. You will see which afterwards.`);
@@ -538,8 +582,8 @@ export const YOUTUBE_MAX_AGE_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const YOUTUBE_EXPIRED_NOTICE = 'Your YouTube Music artists were removed after 30 days, as YouTube’s rules require. Connect again to refresh them.';
-export const YOUTUBE_REVOKED_NOTE = 'Spotifort’s access to your YouTube account was taken back.';
-export const YOUTUBE_REVOKE_FAILED_NOTE = 'Google would not confirm that Spotifort’s access was taken back. You can do it in your Google Account permissions.';
+export const YOUTUBE_REVOKED_NOTE = 'Fortcast’s access to your YouTube account was taken back.';
+export const YOUTUBE_REVOKE_FAILED_NOTE = 'Google would not confirm that Fortcast’s access was taken back. You can do it in your Google Account permissions.';
 
 /**
  * What to add to a "removed" message once the revoke has finished. Only a confirmed revoke (and a refusal worth acting
@@ -617,8 +661,8 @@ export function youtubeImportSummary({ count, liked, playlistsRead = [], failed 
   else if (!likedCapped && likedTotal - liked >= Math.max(10, likedTotal * 0.02)) text += ` YouTube reported ${plural(likedTotal, 'song', 'songs')} in your Liked Music, but only ${formatCount(liked)} could be read.`;
   if (skipped) text += ` ${plural(skipped, 'item was', 'items were')} not music we can name (only songs on an artist’s “Topic” channel name an artist), so ${skipped === 1 ? 'it was' : 'they were'} skipped.`;
   if (likedCapped) text += ' Only the first 10,000 songs of your Liked Music were read.';
-  if (cutShort.length) text += ` Spotifort reads at most 5,000 playlist songs in one import, so ${joinNames(cutShort.map((t) => `“${t}”`))} ${cutShort.length === 1 ? 'was' : 'were'} not read in full.`;
-  if (failed.length) text += ` YouTube would not let Spotifort read ${joinNames(failed.map((t) => `“${t}”`))}, so ${failed.length === 1 ? 'it was' : 'they were'} left out.`;
+  if (cutShort.length) text += ` Fortcast reads at most 5,000 playlist songs in one import, so ${joinNames(cutShort.map((t) => `“${t}”`))} ${cutShort.length === 1 ? 'was' : 'were'} not read in full.`;
+  if (failed.length) text += ` YouTube would not let Fortcast read ${joinNames(failed.map((t) => `“${t}”`))}, so ${failed.length === 1 ? 'it was' : 'they were'} left out.`;
   return text;
 }
 
@@ -629,7 +673,7 @@ export function youtubeImportSummary({ count, liked, playlistsRead = [], failed 
  */
 export function youtubeFailure(err) {
   if (err?.kind === 'auth') return { text: 'Google’s permission lasts an hour, and it has run out, so nothing was imported. Connect again to carry on.', reconnect: true };
-  if (err?.kind === 'quota') return { text: 'YouTube’s daily limit for Spotifort has been reached. Try again tomorrow.', reconnect: false };
+  if (err?.kind === 'quota') return { text: 'YouTube’s daily limit for Fortcast has been reached. Try again tomorrow.', reconnect: false };
   if (err?.kind === 'network') return { text: 'YouTube could not be reached, so nothing was imported. Check your connection and try again.', reconnect: false };
   return { text: 'Reading your YouTube Music failed, so nothing was imported. Please try again.', reconnect: false };
 }
@@ -643,7 +687,7 @@ export const APPLE_SOURCE = 'apple';
 
 export const APPLE_LOADING_NOTE = 'Loading Apple’s sign-in…';
 export const APPLE_READY_NOTE = 'Apple’s sign-in is ready. Press “Sign in to Apple Music” to open it in a pop-up window.';
-export const APPLE_REFRESH_NOTE = 'Spotifort signs out of Apple Music after each import, so sign in again to refresh your artists.';
+export const APPLE_REFRESH_NOTE = 'Fortcast signs out of Apple Music after each import, so sign in again to refresh your artists.';
 export const APPLE_NOT_AVAILABLE = 'The Apple Music import is not available right now.';
 export const APPLE_UNAVAILABLE_NOTE = `${APPLE_NOT_AVAILABLE} Your Apple Music artists cannot be refreshed, and they stay in your artists until you remove them.`;
 
@@ -683,9 +727,9 @@ export function appleImportSummary({ count, read, byId = 0, capped = false, pool
     ? `Imported ${plural(count, 'artist', 'artists')} from your Apple Music library.`
     : 'Your Apple Music library had no artists to add.';
   if (byId) text += ` ${plural(byId, 'of them was', 'of them were')} matched to the lineup by Apple Music id.`;
-  if (capped) text += ` Spotifort reads at most ${formatCount(cap)} artists in one import, so only the first ${formatCount(read)} were read.`;
-  if (poolFull) text += ` Spotifort keeps at most ${formatCount(MAX_POOL_ENTRIES)} artists in all, so some were left out.`;
-  text += ' Spotifort has signed out of Apple Music again.';
+  if (capped) text += ` Fortcast reads at most ${formatCount(cap)} artists in one import, so only the first ${formatCount(read)} were read.`;
+  if (poolFull) text += ` Fortcast keeps at most ${formatCount(MAX_POOL_ENTRIES)} artists in all, so some were left out.`;
+  text += ' Fortcast has signed out of Apple Music again.';
   return text;
 }
 
@@ -694,8 +738,8 @@ const APPLE_FAILURE_TEXT = {
   config: 'Apple’s sign-in could not be started, so nothing was imported. Please try again later.',
   popup: 'Apple’s sign-in window did not open, or it was closed before you finished, so nothing was imported. If your browser blocked a pop-up, allow pop-ups for this site and sign in again.',
   declined: 'Apple Music access was not allowed, so nothing was imported.',
-  subscription: 'Apple Music did not let Spotifort read your library, so nothing was imported. This needs an active Apple Music subscription on the Apple Account you sign in with.',
-  forbidden: 'Apple Music did not let Spotifort read your library, so nothing was imported. This needs an active Apple Music subscription on the Apple Account you sign in with.',
+  subscription: 'Apple Music did not let Fortcast read your library, so nothing was imported. This needs an active Apple Music subscription on the Apple Account you sign in with.',
+  forbidden: 'Apple Music did not let Fortcast read your library, so nothing was imported. This needs an active Apple Music subscription on the Apple Account you sign in with.',
   auth: 'Apple Music asked you to sign in again, so nothing was imported.',
   rate: 'Apple Music is busy right now, so nothing was imported. Try again later.',
   network: 'Apple Music could not be reached, so nothing was imported. Check your connection and try again.',

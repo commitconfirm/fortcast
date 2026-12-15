@@ -3,5 +3,5 @@
 export const YOUTUBE_CLIENT_ID = '920332785826-9u62l0q0hrbh995em2rmmpple15mkgsq.apps.googleusercontent.com';
 
 // The origins whose /callback is registered as a redirect URI with this Google client. The import is offered only on
-// these; on any other origin (another domain, a preview) Google would refuse the login, so the entry point is hidden.
-export const YOUTUBE_REGISTERED_ORIGINS = ['https://spotifort.com', 'http://127.0.0.1:9090', 'http://localhost:9090'];
+// these (the production site and local development); on any other origin (a preview) Google would refuse the login, so the entry point is hidden.
+export const YOUTUBE_REGISTERED_ORIGINS = ['https://fortcast.app', 'http://127.0.0.1:9090', 'http://localhost:9090'];

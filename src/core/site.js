@@ -1,7 +1,7 @@
 // Which production origins serve this build, and what each may use. Pure: callers pass the origin in.
 
-/** Origins that serve the site. A Spotify callback registered per visitor uses the origin they are on. */
-export const SITE_ORIGINS = ['https://fortcast.app', 'https://spotifort.com'];
+/** The origin that serves the site (spotifort.com redirects to it). Kept as a list so a second origin could be added. */
+export const SITE_ORIGINS = ['https://fortcast.app'];
 
 /** The origin used when the page is on none of SITE_ORIGINS (for example a *.pages.dev preview). */
 export const DEFAULT_SITE_ORIGIN = SITE_ORIGINS[0];

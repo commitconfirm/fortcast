@@ -76,6 +76,14 @@ describe('recommend', () => {
     expect(recommendations[0].reasons[0]).toEqual({ name: 'Alpha', contribution: 0.6, kind: 'lineup', signal: 'direct' });
     expect(noData).toEqual([]);
   });
+  it('carries the Spotify id of a reason that came from a Spotify import, so the reason can link back to Spotify', () => {
+    const pool = addBatch(emptyPool(), 'spotify', [{ name: 'Outsider One', ids: { spotify: '4Z8W4fKeB5YxbusRsdQVPb' }, weight: 1 }]);
+    const { recommendations } = recommend(pool, lineup, sim);
+    expect(recommendations.length).toBeGreaterThan(0);
+    for (const r of recommendations) expect(r.reasons[0]).toMatchObject({ name: 'Outsider One', spotifyId: '4Z8W4fKeB5YxbusRsdQVPb' });
+    const typed = recommend(addTyped(emptyPool(), 'Outsider One'), lineup, sim).recommendations;
+    expect(typed[0].reasons[0]).not.toHaveProperty('spotifyId');
+  });
   it('excludes lineup artists the visitor already has, including by name', () => {
     const pool = addTyped(addTyped(emptyPool(), 'Outsider One'), 'beta');
     const names = recommend(pool, lineup, sim).recommendations.map((r) => r.name);

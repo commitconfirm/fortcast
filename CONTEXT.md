@@ -1,6 +1,6 @@
 # Fortcast
 
-Fortcast (formerly Spotifort; https://fortcast.app, with https://spotifort.com still serving the same site) tells a visitor which artists to see at a given year's Treefort Music Fest. The visitor names artists they like, and Fortcast shows which of them are playing and which other acts on the festival lineup sound similar.
+Fortcast (formerly Spotifort; https://fortcast.app, spotifort.com redirects to it) tells a visitor which artists to see at a given year's Treefort Music Fest. The visitor names artists they like, and Fortcast shows which of them are playing and which other acts on the festival lineup sound similar.
 
 ## Language
 
@@ -53,7 +53,7 @@ The visitor's own Spotify developer app identifier, which they bring and paste i
 _Avoid_: API key, Spotify app
 
 **Developer token**:
-The Apple Music API's credential for the site itself (not the visitor), signed at build time with a private key the site never ships, valid for a limited time and only on the site's origins. The visitor's own sign-in gives a separate **Music User Token**, used for one import and then signed out.
+The Apple Music API's credential for the site itself (not the visitor), signed at build time with a private key the site never ships, valid for a limited time and only on the site's origin. The visitor's own sign-in gives a separate **Music User Token**, used for one import and then signed out.
 _Avoid_: API key, Client ID (that is Spotify's, and the visitor's)
 
 **Catalogue id**:

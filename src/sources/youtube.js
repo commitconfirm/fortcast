@@ -35,7 +35,7 @@ export const LIKED_MUSIC_ID = 'LM';
 export const GENERIC_TOPIC_KEYS = new Set(['various artists', 'various', 'va', 'release', 'topic']);
 const QUOTA_REASONS = new Set(['quotaExceeded', 'dailyLimitExceeded', 'rateLimitExceeded', 'userRateLimitExceeded']);
 
-export const QUOTA_MESSAGE = 'YouTube’s daily limit for Spotifort has been reached. Try again tomorrow.';
+export const QUOTA_MESSAGE = 'YouTube’s daily limit for Fortcast has been reached. Try again tomorrow.';
 export const EXPIRED_MESSAGE = 'Google’s permission lasts an hour, and it has run out. Connect again to carry on.';
 
 /** A YouTube call that failed. kind: 'auth' (401), 'quota', 'forbidden', 'notFound', 'http', 'network'. */

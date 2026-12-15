@@ -1,5 +1,13 @@
 @import '@fontsource/ubuntu/latin-700.css';
 
+@font-face {
+  font-family: 'Fortcast Hand';
+  src: url('/font/FortcastHand-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -24,6 +32,12 @@ body {
 h1, h2, h3 {
   font-family: 'Ubuntu', sans-serif;
   font-weight: 700;
+}
+
+h1, h2 {
+  font-family: 'Fortcast Hand', 'Ubuntu', sans-serif;
+  font-feature-settings: 'calt' 1, 'kern' 1;
+  font-weight: 400;
 }
 
 #app {
@@ -72,38 +86,6 @@ footer {
   border-top: 1px solid var(--black);
   text-align: center;
   font-size: 0.875rem;
-}
-
-.footer-partners {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.partner-link {
-  display: inline-block;
-  font-family: 'Ubuntu', sans-serif;
-  font-weight: 700;
-  font-size: 1rem;
-  padding: 0.75rem 1.25rem;
-  background-color: var(--white);
-  color: var(--black);
-  text-decoration: none;
-  border: 3px solid var(--black);
-  box-shadow: 3px 3px 0 var(--black);
-  transition: transform 0.1s, box-shadow 0.1s;
-}
-
-.partner-link:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0 var(--black);
-}
-
-.partner-link:active {
-  transform: translate(1px, 1px);
-  box-shadow: 2px 2px 0 var(--black);
 }
 
 .disclaimer {
@@ -691,6 +673,56 @@ a {
   border-style: dashed;
 }
 
+/* The "unconfirmed" badge is a button with a pop-up (src/ui/tooltip.js) */
+.artist-main {
+  position: relative;
+}
+
+.badge--tip {
+  position: relative;
+  font-family: inherit;
+  color: var(--black);
+  background: var(--white);
+  cursor: help;
+}
+
+/* the visible box stays small; the press area grows towards the 44px touch target */
+.badge--tip::after {
+  content: '';
+  position: absolute;
+  inset: -12px -8px;
+}
+
+.badge--tip:hover,
+.badge--tip[aria-expanded='true'] {
+  background: var(--black);
+  color: var(--white);
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 10;
+  left: 0;
+  bottom: 100%;
+  width: max-content;
+  max-width: min(20rem, 100%);
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--white);
+  color: var(--black);
+  border: 3px solid var(--black);
+  box-shadow: 4px 4px 0 var(--black);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.tooltip[hidden] {
+  display: none;
+}
+
 .back-link {
   margin-bottom: 1rem;
 }
@@ -890,8 +922,41 @@ button.chip:hover {
 .finder-alternatives {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.5rem;
+  align-items: center;
+  gap: 0.5rem;
   margin-top: 0.75rem;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Bordered action button with a leading icon; reusable for any toggle that opens a panel */
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--tap);
+  padding: 0 0.85rem;
+  border: 2px solid var(--black);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--black);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.action-button .icon {
+  flex: none;
+}
+
+.action-button:hover,
+.action-button[aria-expanded='true'] {
+  background: var(--black);
+  color: var(--white);
 }
 
 .sub-panel {
@@ -1416,6 +1481,78 @@ button.chip:hover {
   justify-content: flex-end;
 }
 
+/* Song clip: the play button with the listen links, and the line under the row */
+.clip-button {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--black);
+  font: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clip-button .clip-icon {
+  border: 2px solid var(--black);
+  border-radius: 50%;
+  padding: 4px;
+  width: 32px;
+  height: 32px;
+}
+
+.clip-button:hover .clip-icon,
+.clip-button[data-state='playing'] .clip-icon {
+  background: var(--black);
+  color: var(--white);
+}
+
+.clip-button[data-state='loading'] .clip-icon {
+  animation: clip-spin 0.9s linear infinite;
+}
+
+.clip-button[aria-disabled='true'] {
+  cursor: default;
+}
+
+.clip-none {
+  font-size: 0.75rem;
+  color: var(--grey);
+  white-space: nowrap;
+}
+
+@keyframes clip-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.clip-info {
+  font-size: 0.8125rem;
+  color: var(--grey);
+  line-height: 1.4;
+  text-align: right;
+}
+
+.clip-track,
+.clip-status {
+  margin: 0;
+}
+
+.clip-track-name {
+  color: var(--black);
+}
+
+@media (max-width: 767px) {
+  .clip-info {
+    text-align: left;
+    padding-left: calc(var(--tap) + 0.5rem);
+  }
+}
+
 .artist-related {
   margin: 0.25rem 0 0.25rem calc(var(--tap) + 0.5rem);
   padding-left: 0.75rem;
@@ -1588,8 +1725,86 @@ footer .link-button {
   }
 
   .btn:hover,
-  .btn-primary:hover,
-  .partner-link:hover {
+  .btn-primary:hover {
     transform: none;
   }
+}
+
+/* Logo as the page title, and the heading font */
+.site-logo-lockup {
+  width: 200px;
+}
+
+.formerly {
+  font-size: 0.875rem;
+  margin: 0 0 0.5rem;
+}
+
+@media (max-width: 767px) {
+  .site-logo-lockup {
+    width: 160px;
+  }
+}
+
+/* Spotify logo, per Spotify's Design & Branding Guidelines: the full logo (icon + wordmark) at 70px wide, the
+   minimum, with clear space of half the icon's height on every side (the icon is about 19px tall at this width,
+   so 10px). Never recoloured or filtered: the black file on white, the white file on black. */
+.spotify-logo {
+  flex: none;
+  display: block;
+  box-sizing: content-box;
+  width: 70px;
+  height: auto;
+  padding: 10px;
+}
+
+/* A row whose listen link carries the logo: the controls go on their own line under the name, as on a phone */
+.artist-item--spotify .artist-row {
+  flex-wrap: wrap;
+}
+
+.artist-item--spotify .listen {
+  max-width: none;
+  width: 100%;
+  justify-content: flex-start;
+  padding-left: calc(var(--tap) + 0.5rem);
+}
+
+.artist-item--spotify .more-links {
+  justify-content: flex-start;
+  padding-left: calc(var(--tap) + 0.5rem);
+}
+
+.artist-item--spotify .clip-info {
+  text-align: left;
+  padding-left: calc(var(--tap) + 0.5rem);
+}
+
+/* [+] items: name, signal and listen link on one line when they fit */
+.related-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.25rem;
+}
+
+.chip--spotify {
+  padding-left: 0; /* the logo's clear space is the chip's inner margin */
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.chip--spotify .chip-text,
+.chip--spotify .chip-action {
+  white-space: nowrap;
+}
+
+a.chip-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-spotify {
+  padding-left: 0.75rem;
 }

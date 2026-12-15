@@ -118,7 +118,7 @@ describe('createYouTubeApi', () => {
       await expect(createYouTubeApi({ token: 'tok', fetch, sleep: noSleep }).get('x')).rejects.toMatchObject({ kind: 'quota', message: QUOTA_MESSAGE });
       expect(fetch).toHaveBeenCalledTimes(1);
     }
-    expect(QUOTA_MESSAGE).toBe('YouTube’s daily limit for Spotifort has been reached. Try again tomorrow.');
+    expect(QUOTA_MESSAGE).toBe('YouTube’s daily limit for Fortcast has been reached. Try again tomorrow.');
   });
   it('another 403 is forbidden and a 404 is notFound, neither retried', async () => {
     const f403 = vi.fn(async () => json({ error: { errors: [{ reason: 'playlistItemsNotAccessible' }] } }, 403));
@@ -304,8 +304,10 @@ describe('youtubeSource', () => {
     expect(SOURCE_ID).toBe('youtube');
     expect(youtubeSource.label).toBe('YouTube Music');
     vi.stubGlobal('window', { location: { origin: 'https://spotifort.com' } });
-    expect(youtubeSource.isAvailable()).toBe(true);
+    expect(youtubeSource.isAvailable()).toBe(false);
     vi.stubGlobal('window', { location: { origin: 'https://fortcast.app' } });
+    expect(youtubeSource.isAvailable()).toBe(true);
+    vi.stubGlobal('window', { location: { origin: 'https://example.pages.dev' } });
     expect(youtubeSource.isAvailable()).toBe(false);
     vi.unstubAllGlobals();
     expect(youtubeSource.isConnected()).toBe(false);

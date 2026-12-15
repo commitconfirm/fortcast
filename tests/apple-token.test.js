@@ -127,6 +127,8 @@ describe('appleMusicDefines', () => {
     expect(JSON.parse(build.__APPLE_MUSIC_ORIGINS__)).toEqual(SITE_ORIGINS);
     const token = JSON.parse(build.__APPLE_MUSIC_TOKEN__);
     expect(decode(token.split('.')[1]).origin).toEqual(SITE_ORIGINS);
+    // One site origin: spotifort.com only redirects to it, so a token for it would never be used.
+    expect(decode(token.split('.')[1]).origin).toEqual(['https://fortcast.app']);
     expect(JSON.parse(build.__APPLE_MUSIC_TOKEN_EXP__)).toBe(NOW_S + 45 * 86400);
     const dev = appleMusicDefines({ env, command: 'serve', now: NOW_MS, readFile, log: (l) => lines.push(l) });
     expect(JSON.parse(dev.__APPLE_MUSIC_ORIGINS__)).toEqual([DEV_ORIGIN]);

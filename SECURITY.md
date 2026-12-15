@@ -1,10 +1,10 @@
 # Security Policy
 
-Spotifort is a free, open-source site run by one person. Security reports are welcome and taken seriously.
+Fortcast is a free, open-source site run by one person. Security reports are welcome and taken seriously.
 
 ## Supported Versions
 
-There are no numbered releases. The only supported version is what is live at [spotifort.com](https://spotifort.com), which is built from the `main` branch.
+There are no numbered releases. The only supported version is what is live at [fortcast.app](https://fortcast.app), which is built from the `main` branch.
 
 | Version | Supported |
 | --- | --- |
@@ -17,7 +17,7 @@ There are no numbered releases. The only supported version is what is live at [s
 
 Report it privately through GitHub: go to the repository's **Security** tab and choose **Report a vulnerability**, or use this link:
 
-https://github.com/commitconfirm/spotifort/security/advisories/new
+https://github.com/commitconfirm/fortcast/security/advisories/new
 
 The report stays private between you and the maintainer until a fix is out.
 
@@ -25,7 +25,7 @@ A useful report includes:
 
 - what the problem is and what an attacker could do with it
 - the steps to reproduce it (a URL, the input used, the browser)
-- whether you tested against spotifort.com or a local copy
+- whether you tested against fortcast.app or a local copy
 
 ### What to expect
 
@@ -41,7 +41,7 @@ If a report is accepted, you will be told when the fix is live and, if you wish,
 
 **In scope**
 
-- the site at spotifort.com and its code in this repository
+- the site at fortcast.app and its code in this repository
 - the Spotify login flow (authorization code with PKCE) and how the access token is handled
 - anything that could run script in a visitor's browser or leak what is stored there
 - the data pipeline and GitHub Actions workflows in this repository
