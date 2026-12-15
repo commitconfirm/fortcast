@@ -1,6 +1,6 @@
 # Fortcast
 
-[![CI](https://github.com/commitconfirm/spotifort/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/commitconfirm/spotifort/actions/workflows/ci.yml)
+[![CI](https://github.com/commitconfirm/fortcast/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/commitconfirm/fortcast/actions/workflows/ci.yml)
 
 <p align="center">
   <img src="public/fortcast-lockup.svg" alt="Fortcast" width="200">
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://fortcast.app">fortcast.app</a> · <a href="https://fortcast.app/setup">Setup Guide</a> · <a href="https://fortcast.app/lineup">Full Lineup</a> · <a href="https://fortcast.app/why">Why Client ID?</a> · <a href="https://fortcast.app/privacy">Privacy Policy</a>
+  <a href="https://fortcast.app">fortcast.app</a> · <a href="https://fortcast.app/setup">Setup Guide</a> · <a href="https://fortcast.app/lineup">Full Lineup</a> · <a href="https://fortcast.app/faq">Why Client ID?</a> · <a href="https://fortcast.app/privacy">Privacy Policy</a>
 </p>
 
 ---
@@ -20,13 +20,13 @@
 
 Fortcast was called Spotifort until December 2026; nothing else about it changed.
 
-Fortcast (formerly Spotifort; https://fortcast.app, spotifort.com redirects to it) helps you find your acts at [Treefort Music Fest](https://treefortmusicfest.com/) 2027 (March 31 – April 4, Boise, Idaho). Type a few artists you like, no account needed, and it lists who you already like that is playing and recommends other acts on the lineup that sound like them, with a reason for each and a link to listen on Spotify, Apple Music, YouTube Music, Tidal or Bandcamp. If you want, connect your Spotify or YouTube Music library to add all your artists at once.
+Fortcast (formerly Fortcast; https://fortcast.app, spotifort.com redirects to it) helps you find your acts at [Treefort Music Fest](https://treefortmusicfest.com/) 2027 (March 31 – April 4, Boise, Idaho). Type a few artists you like, no account needed, and it lists who you already like that is playing and recommends other acts on the lineup that sound like them, with a reason for each and a link to listen on Spotify, Apple Music, YouTube Music, Tidal or Bandcamp. If you want, connect your Spotify, YouTube Music or Apple Music library to add all your artists at once.
 
 ## Privacy First
 
-All processing happens **client-side in your browser**. Fortcast has no backend, no database, no cookies, and no advertising or cross-site tracking. Anonymous, cookieless page-visit counts are collected with Cloudflare Web Analytics. What Fortcast reads from Spotify and YouTube never leaves your device; it changes nothing in either account, except to make a Spotify playlist when you ask for one. The Spotify and Google access tokens are held in memory only.
+All processing happens **client-side in your browser**. Fortcast has no backend, no database, no cookies, and no advertising or cross-site tracking. Anonymous, cookieless page-visit counts are collected with Cloudflare Web Analytics. What Fortcast reads from Spotify, YouTube and Apple Music never leaves your device; it changes nothing in any of these accounts, except to make a Spotify playlist when you ask for one. The Spotify and Google access tokens are held in memory only, and Fortcast signs out of Apple Music as soon as each Apple Music import ends.
 
-What is remembered, on your device only (`localStorage`): the artists you added, which listening service you chose, and your Spotify Client ID if you leave "Remember my Client ID on this device" ticked. Artists from YouTube Music are kept with the time of the import and removed after 30 days, as YouTube's rules require; your YouTube playlists themselves are never stored. "Forget my data" clears all of it.
+What is remembered, on your device only (`localStorage`): the artists you added, which listening service you chose, and your Spotify Client ID if you leave "Remember my Client ID on this device" ticked. Artists from YouTube Music are kept with the time of the import and removed after 30 days, as YouTube's rules require; your YouTube playlists themselves are never stored. Artists from Apple Music are kept like the others (names, and Apple Music ids only for lineup artists). "Forget my data" clears all of it.
 
 ## How It Works
 
@@ -47,9 +47,7 @@ Recommendations come from [Last.fm](https://www.last.fm/) similar-artist data co
 
 ### Why Do I Need a Client ID?
 
-Spotify's [February 2026 API changes](https://developer.spotify.com/blog/2026-02-06-update-on-developer-access-and-platform-security) restrict Development Mode apps to 5 authorized users. Rather than limiting Fortcast to 5 people, each user creates their own Spotify Developer app — making you user #1 on your own app. This is the only way an independent, open-source project can work within Spotify's current restrictions.
-
-For the full story on what changed and what Fortcast could be without these restrictions, see [Why Does Fortcast Need a Client ID?](https://fortcast.app/why)
+Spotify limits how many people a new app can serve while it is in development mode, so until Fortcast is approved for wider access each user creates their own Spotify Developer app and pastes its Client ID. You never need one to use Fortcast: typing a few artists works without it. See the [FAQ](https://fortcast.app/faq#client-id).
 
 **Requirements (Spotify only):**
 - Spotify Premium account (required by Spotify for Developer Mode)
@@ -62,7 +60,7 @@ The site can also ship one Client ID for every visitor, for a Spotify app that i
 by default. To turn it on, set `SPOTIFY_CLIENT_ID` in `src/spotify.config.js` to that app's Client ID and register
 `https://fortcast.app/callback` (and `http://127.0.0.1:9090/callback` for development) as redirect URIs on it. Visitors
 then just choose "Connect Spotify": there is no Client ID to paste, nothing about a Client ID is stored, and the
-build turns `/setup` and `/why` into a short note and adjusts the privacy policy. A Client ID is public in this login
+build turns `/setup` into a short note, drops the Client ID question from `/faq` and adjusts the privacy policy. A Client ID is public in this login
 flow; there is no client secret. See `docs/ARCHITECTURE.md`, "Spotify modes".
 
 ### Optional: connect YouTube Music
@@ -70,6 +68,10 @@ flow; there is no client secret. See `docs/ARCHITECTURE.md`, "Spotify modes".
 Choose "or connect your YouTube Music library" and continue to Google. There is no setup: Fortcast has one Google login of its own. Google asks you to let Fortcast "View your YouTube account"; Fortcast only reads your Liked Music and any of your own playlists you choose, keeps the artists' names, and changes nothing in your YouTube account. The permission lasts an hour and stays in the tab's memory. Only songs on an artist's "Topic" channel name an artist, and YouTube gives no artist ids, so lineup matches are by name and marked "unconfirmed". One daily allowance of YouTube requests is shared by everyone using Fortcast.
 
 The YouTube Music import uses the YouTube API Services: by using it you agree to the [YouTube Terms of Service](https://www.youtube.com/t/terms); see also the [Google Privacy Policy](https://policies.google.com/privacy). Removing your YouTube Music artists or using "Forget my data" also asks Google to revoke Fortcast's access when the token is still in memory; you can take Fortcast's access back at any time in your [Google Account permissions](https://myaccount.google.com/permissions).
+
+### Optional: connect Apple Music
+
+Choose "Connect Apple Music", press Continue, then "Sign in to Apple Music": Apple shows its own sign-in window in a pop-up (allow pop-ups for the site if your browser asks). You need an Apple Music subscription, and there is no setup. Fortcast reads only the list of artists in your Apple Music library and changes nothing in your Apple Music account. Artists that Apple Music links to its catalogue match the lineup by their Apple Music id; the others match by name and are marked "unconfirmed". MusicKit JS, Apple's sign-in script, is loaded from Apple only when you press Continue. It keeps its sign-in in the site's storage, so Fortcast signs out and removes it as soon as the import ends; Refresh signs in again.
 
 ## Lineup Data
 
@@ -83,14 +85,15 @@ You can view the full lineup data, with listen links, tags and which matches are
 - [Vite](https://vitejs.dev/) build tool
 - [Spotify Web API](https://developer.spotify.com/documentation/web-api) with PKCE authentication
 - [YouTube Data API](https://developers.google.com/youtube/v3) (read-only) with the OAuth 2.0 implicit flow, for the YouTube Music import; the public Google client id is in `src/youtube.config.js` (empty hides the feature)
+- [Apple Music API](https://developer.apple.com/documentation/applemusicapi) and MusicKit JS (read-only, loaded from Apple on request) for the Apple Music import; the developer token is signed at build time (see Development)
 - Hosted on [Cloudflare Pages](https://pages.cloudflare.com/)
 
 ## Development
 
 ```bash
 # Clone the repo
-git clone https://github.com/commitconfirm/spotifort.git
-cd spotifort
+git clone https://github.com/commitconfirm/fortcast.git
+cd fortcast
 
 # Install dependencies
 npm install
@@ -114,6 +117,20 @@ npm test
 # After a build, check dist/ against the CSP and build rules
 npm run check:dist
 ```
+
+#### Apple Music import (optional)
+
+The Apple Music import is off unless the build can sign an Apple Music developer token. Set these in the build environment (Cloudflare Pages build variables for production, `.env.local` locally; see `.env.local.example`):
+
+| Variable | What |
+|---|---|
+| `APPLE_MUSIC_TEAM_ID` | the Apple Developer Team ID (10 characters) |
+| `APPLE_MUSIC_KEY_ID` | the Media Services key's id (10 characters) |
+| `APPLE_MUSIC_PRIVATE_KEY` | the key's PEM text (newlines may be written `\n`), or instead: |
+| `APPLE_MUSIC_PRIVATE_KEY_PATH` | the path to the `.p8` file (local use; keep it outside the repository and any synced folder) |
+| `APPLE_MUSIC_TOKEN_DAYS` | optional: days the token is valid for, default 45, at most 180 |
+
+With all of them, `npm run build` signs a token for https://fortcast.app, and `npm run dev` one for http://127.0.0.1:9090 only; the bundle holds the token, never the key. With none of the first four set, the build prints one notice and the import stays hidden (`APPLE_MUSIC_TOKEN_DAYS` alone changes nothing). With some but not all of them, the build fails and names the missing ones; with values that cannot make a good token it fails too. A weekly workflow (`.github/workflows/redeploy.yml`) calls the Cloudflare Pages deploy hook in the repository secret `CLOUDFLARE_DEPLOY_HOOK`, so the site is rebuilt with a fresh token before the old one expires; without the secret it does nothing.
 
 Every change lands through a pull request. CI runs the tests, build, `npm audit` (high and critical fail) and `check:dist` on each PR; `main` deploys to fortcast.app (spotifort.com redirects there).
 
@@ -186,5 +203,5 @@ MIT — see [LICENSE](LICENSE) for details.
 ---
 
 <p align="center">
-  <a href="https://commitconfirm.com">commitconfirm.com</a>
+  Published by <a href="https://commitconfirm.com">commitconfirm</a>
 </p>

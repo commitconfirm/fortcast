@@ -1,7 +1,51 @@
 import { describe, it, expect } from 'vitest';
 import { prepareLineup } from '../src/core/lineup-index.js';
 import { emptyPool, addTyped, addPicked, addBatch } from '../src/core/pool.js';
-import { matchPool } from '../src/core/match.js';
+import { keepLineupIds, matchPool } from '../src/core/match.js';
+import { deserialise, serialise } from '../src/core/pool.js';
+
+describe('Apple Music library items (keepLineupIds, then matchPool)', () => {
+  const apple = prepareLineup({
+    year: 2030,
+    artists: [
+      { n: 1, name: 'All Them Witches', spotifyIds: ['sp1'], ids: { appleMusic: '534924603' } },
+      { n: 2, name: 'Bully', spotifyIds: ['sp2'], ids: { appleMusic: '222' } },
+      { n: 3, name: 'Shaky', spotifyIds: ['sp3'], ids: { appleMusic: '333' }, unverified: true },
+      { n: 4, name: 'Built to Spill', spotifyIds: ['sp4'] },
+    ],
+  });
+  const items = [
+    { name: 'Built To Spill', ids: {}, weight: 0.6 }, // no catalogue artist: by name
+    { name: 'All Them Witches (band)', ids: { appleMusic: '534924603' }, weight: 0.6 }, // by id, though the name differs
+    { name: 'Bully', ids: { appleMusic: '999' }, weight: 0.6 }, // a catalogue id that is not the lineup's: by name
+    { name: 'Somebody Else', ids: { appleMusic: '12345' }, weight: 0.6 }, // not on the lineup: id dropped
+    { name: 'Shaky', ids: { appleMusic: '333' }, weight: 0.6 },
+  ];
+
+  it('keeps an id only when it names a lineup artist, and puts those first', () => {
+    const r = keepLineupIds(items, apple, 'appleMusic');
+    expect(r.byId).toBe(2);
+    expect(r.items.map((i) => [i.name, i.ids])).toEqual([
+      ['All Them Witches (band)', { appleMusic: '534924603' }],
+      ['Shaky', { appleMusic: '333' }],
+      ['Built To Spill', {}],
+      ['Bully', {}],
+      ['Somebody Else', {}],
+    ]);
+    expect(keepLineupIds(null, apple, 'appleMusic')).toEqual({ items: [], byId: 0 });
+  });
+
+  it('matches by Apple Music id as confirmed, by name as unconfirmed, and keeps ids through storage', () => {
+    const pool = deserialise(serialise(addBatch(emptyPool(), 'apple', keepLineupIds(items, apple, 'appleMusic').items)));
+    const byName = Object.fromEntries(matchPool(pool, apple).map((m) => [m.name, m]));
+    expect(byName['All Them Witches']).toMatchObject({ confirmed: true, entries: [{ via: 'id' }] });
+    expect(byName.Bully).toMatchObject({ confirmed: false, entries: [{ via: 'name' }] });
+    expect(byName['Built to Spill']).toMatchObject({ confirmed: false, entries: [{ via: 'name' }] });
+    expect(byName.Shaky).toMatchObject({ confirmed: false, unverified: true, entries: [{ via: 'id' }] });
+    expect(Object.keys(byName)).toHaveLength(4);
+    expect(pool.entries.find((e) => e.name === 'Somebody Else').ids).toEqual({});
+  });
+});
 
 const lineup = prepareLineup({
   year: 2030,

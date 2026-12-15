@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { checkHtml, checkHeaders, checkAppPages, checkExamples, checkSecrets, checkData, dataSizes, stripComments, checkScriptFiles } from '../scripts/lib/check-dist.js';
+import { checkHtml, checkHeaders, checkFaq, checkAppPages, checkExamples, checkSecrets, checkData, dataSizes, stripComments, checkScriptFiles } from '../scripts/lib/check-dist.js';
 import { BUDGET_LINEUP_GZIP, BUDGET_SIMILARITY_GZIP, GZIP_GUARD_HEADROOM } from '../scripts/lib/constants.js';
 
 const page = (body = '', head = '') =>
@@ -62,10 +62,10 @@ describe('_headers CSP', () => {
     expect(csp).not.toContain('accounts.google.com');
     expect(directive('frame-src')).toEqual([]);
   });
-  it('script-src lists only self and the Cloudflare beacon', () => {
-    expect(directive('script-src')).toEqual(["'self'", 'https://static.cloudflareinsights.com/beacon.min.js']);
+  it('script-src lists only self, the Cloudflare beacon and Apple’s MusicKit JS host', () => {
+    expect(directive('script-src')).toEqual(["'self'", 'https://static.cloudflareinsights.com/beacon.min.js', 'https://js-cdn.music.apple.com']);
   });
-  it('connect-src lists only self, Spotify, the YouTube Data API, Google’s revoke endpoint, the Cloudflare beacon report host and the iTunes lookup', () => {
+  it('connect-src lists only self, Spotify, the YouTube Data API, Google’s revoke endpoint, the Cloudflare beacon report host, the iTunes lookup, the Apple Music API and Apple’s sign-out host', () => {
     expect(directive('connect-src')).toEqual([
       "'self'",
       'https://api.spotify.com',
@@ -74,10 +74,32 @@ describe('_headers CSP', () => {
       'https://oauth2.googleapis.com',
       'https://cloudflareinsights.com',
       'https://itunes.apple.com',
+      'https://api.music.apple.com',
+      'https://play.itunes.apple.com',
     ]);
   });
   it('media-src lists only self and Apple’s preview audio host', () => {
     expect(directive('media-src')).toEqual(["'self'", 'https://audio-ssl.itunes.apple.com']);
+  });
+  it('relaxes nothing for MusicKit beyond its three hosts: no frame, style or image source for Apple', () => {
+    expect(directive('style-src')).toEqual(["'self'"]);
+    expect(directive('img-src')).toEqual(["'self'", 'data:']);
+    expect(csp).not.toContain("'unsafe-eval'");
+    // MusicKit: js-cdn.music, api.music, play.itunes; the song clips: itunes (lookup), audio-ssl.itunes (audio).
+    expect(csp.match(/apple\.com/g)).toHaveLength(5);
+  });
+  it('lets only the app page (/ and /callback) keep its link to a pop-up it opens (Apple’s sign-in answers the opener)', () => {
+    const headers = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
+    const blocks = Object.fromEntries(headers.split(/\n(?=\S)/).filter((b) => b.startsWith('/')).map((b) => {
+      const [path, ...lines] = b.split('\n');
+      return [path.trim(), lines.map((l) => l.trim()).filter((l) => /Cross-Origin-Opener-Policy/.test(l))];
+    }));
+    expect(blocks['/*']).toEqual(['Cross-Origin-Opener-Policy: same-origin']);
+    // The detach must come first, or Cloudflare joins both values with a comma.
+    const relaxed = ['! Cross-Origin-Opener-Policy', 'Cross-Origin-Opener-Policy: same-origin-allow-popups'];
+    expect(blocks['/']).toEqual(relaxed);
+    expect(blocks['/callback']).toEqual(relaxed);
+    expect(Object.keys(blocks).filter((k) => blocks[k].length)).toEqual(['/*', '/', '/callback']);
   });
 });
 
@@ -112,6 +134,10 @@ describe('checkSecrets', () => {
   it('passes ordinary text', () => expect(checkSecrets('a.js', 'const token = x; SPOTIFY_TOKEN')).toEqual([]));
   it('flags a hard-coded client id', () => {
     expect(checkSecrets('a.js', `clientId:"${'a1'.repeat(16)}"`)).toHaveLength(1);
+  });
+  it('flags a private key (the Apple Music signing key must never ship)', () => {
+    expect(checkSecrets('assets/a.js', 'x="-----BEGIN PRIVATE KEY-----\\nMIG..."')).toHaveLength(1);
+    expect(checkSecrets('a.txt', '-----BEGIN EC PRIVATE KEY-----')).toHaveLength(1);
   });
   it('flags env-style secrets', () => {
     expect(checkSecrets('a.txt', 'LASTFM_API_KEY=abc123')).toHaveLength(1);
@@ -260,5 +286,23 @@ describe('src/index.html', () => {
     const scripts = [...html.matchAll(/<script\b[^>]*>/gi)].map((m) => m[0]);
     expect(scripts[0]).toBe('<script src="/oauth-handoff.js"></script>'.replace('</script>', ''));
     expect(html.indexOf('oauth-handoff.js')).toBeLessThan(html.indexOf('<link'));
+  });
+});
+
+describe('the FAQ page', () => {
+  it('needs faq.html and the /why redirect in dist/', () => {
+    expect(checkFaq('<html></html>', '/why /faq 301\n')).toEqual([]);
+    expect(checkFaq(null, '/why /faq 301')).toEqual(['faq.html: missing from dist/']);
+    expect(checkFaq('<html></html>', null)).toEqual(['_redirects: missing from dist/']);
+    expect(checkFaq('<html></html>', '/other /faq 301')).toEqual(['_redirects: no "/why /faq 301" rule']);
+  });
+  it('is a build input, the redirect file ships, and no page still links to /why', () => {
+    const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+    expect(read('../vite.config.js')).toContain("src/faq.html");
+    expect(read('../public/_redirects')).toMatch(/^\/why \/faq 301$/m);
+    for (const f of ['index', 'faq', 'setup', 'lineup', 'privacy', '404']) {
+      expect(read(`../src/${f}.html`)).not.toMatch(/href="\/why/);
+    }
+    expect(read('../src/faq.html')).toContain('<title>FAQ — Fortcast</title>');
   });
 });

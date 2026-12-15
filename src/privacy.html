@@ -35,8 +35,8 @@
             </p>
             <p>
               To ask a question, report a problem or complain about how Fortcast handles privacy, email
-              <a href="mailto:spotifort-support@googlegroups.com">spotifort-support@googlegroups.com</a> or open an issue in the project's
-              <a href="https://github.com/commitconfirm/spotifort/issues" target="_blank" rel="noopener noreferrer">issue tracker on GitHub</a>.
+              <a href="mailto:fortcast-support@googlegroups.com">fortcast-support@googlegroups.com</a> or open an issue in the project's
+              <a href="https://github.com/commitconfirm/fortcast/issues" target="_blank" rel="noopener noreferrer">issue tracker on GitHub</a>.
             </p>
           </div>
 
@@ -126,6 +126,33 @@
           </div>
 
           <div class="why-section">
+            <h2>If you connect Apple Music</h2>
+            <p>
+              Connecting Apple Music is optional, and it needs an Apple Music subscription. Only when you choose it does
+              Fortcast load Apple's MusicKit JS from Apple, which shows Apple's own sign-in window.
+            </p>
+            <p>
+              Fortcast reads the list of artists in your Apple Music library: their names and, where Apple Music knows it, the
+              artist's Apple Music catalogue id. It reads nothing else. It uses the names and ids only to work out which artists
+              you like and which of them are playing Treefort. This happens in your browser.
+            </p>
+            <p>
+              Fortcast changes nothing in your Apple Music account.
+            </p>
+            <p>
+              After your sign-in, Apple's MusicKit JS writes a Music User Token into this site's localStorage by itself.
+              Fortcast uses it for that one import only: as soon as the import finishes or fails, Fortcast signs out of Apple
+              Music and removes everything MusicKit JS left in this site's storage. So Fortcast keeps no access to your Apple
+              Music account between imports, and refreshing your artists means signing in again.
+            </p>
+            <p>
+              Fortcast keeps the artist names, and the Apple Music catalogue ids of artists on the Treefort lineup, with your
+              other artists (see below), until you remove them or use "Forget my data". It shows no Apple artwork and stores no
+              other Apple Music data.
+            </p>
+          </div>
+
+          <div class="why-section">
             <h2>What is stored on your device</h2>
             <p>
               Fortcast uses your browser's device storage (localStorage and sessionStorage). These are not cookies. They are
@@ -133,7 +160,7 @@
             </p>
             <p>Kept until you remove them, in localStorage:</p>
             <ul class="feature-list">
-              <li>Your artists: the names of the artists you added or imported, and their Spotify artist ids when they came from Spotify.</li>
+              <li>Your artists: the names of the artists you added or imported, their Spotify artist ids when they came from Spotify, and the Apple Music catalogue ids of those from Apple Music that are on the Treefort lineup.</li>
               <li>Your listen-service choice (Spotify, Apple Music, YouTube Music, Tidal or Bandcamp).</li>
               <li>The time of your last YouTube Music import.</li>
 <!--spotify:own-->
@@ -152,7 +179,8 @@
               rules require. Import again to keep them longer.
             </p>
             <p>
-              "Forget my data" removes all of the above at once. It is on the home page, next to your artists and in the footer.
+              "Forget my data" removes all of the above at once, together with anything Apple's MusicKit JS left in this site's
+              storage. It is on the home page, next to your artists and in the footer.
               You can also clear this site's data in your browser's settings.
             </p>
           </div>
@@ -160,8 +188,9 @@
           <div class="why-section">
             <h2>What leaves your browser</h2>
             <p>
-              Requests go straight from your browser to Spotify and to Google and YouTube, using your own login, and to Apple
-              for a clip. They do not pass through a server of ours.
+              Requests go straight from your browser to Spotify and to Google and YouTube, using your own login, to Apple
+              when you connect Apple Music, and to Apple for a clip. They do not pass through a server of ours. The Apple Music
+              import also sends Fortcast's own Apple developer token, which identifies Fortcast to Apple, not you.
             </p>
             <p>
               Some artists have a play button for a short clip. When you press it, your browser asks Apple (iTunes) for a
@@ -186,7 +215,7 @@
             <h2>Changes to this policy</h2>
             <p>
               This policy is kept in the project's
-              <a href="https://github.com/commitconfirm/spotifort" target="_blank" rel="noopener noreferrer">public repository</a>, where every change to it is visible
+              <a href="https://github.com/commitconfirm/fortcast" target="_blank" rel="noopener noreferrer">public repository</a>, where every change to it is visible
               in the history. The date at the top says when it was last updated.
             </p>
           </div>
@@ -201,8 +230,9 @@
         <p class="disclaimer">Not affiliated with, endorsed by, or associated with Treefort Music Fest, Spotify, YouTube or Apple.</p>
         <p class="footer-links">
           <a href="/">Fortcast Home</a>
+          <a href="/faq">FAQ</a>
           <a href="/privacy">Privacy policy</a>
-          <a href="https://github.com/commitconfirm/spotifort">Source code (MIT)</a>
+          <a href="https://github.com/commitconfirm/fortcast">Source code (MIT)</a>
         </p>
         <p class="footer-attribution">
           Published by <a href="https://commitconfirm.com">commitconfirm</a> while mass caffeinated at <a href="https://www.alchemistcoffee.com/">Alchemist Coffee</a>

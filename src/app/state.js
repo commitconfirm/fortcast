@@ -1,11 +1,11 @@
 // Everything about the main page that can be decided without a DOM: pool -> matches -> recommendations -> what each
 // list shows, the wording of reasons, band grouping, autocomplete suggestions, example validation, share picks, the
 // wording of the playlist panel (before, during and after making a playlist), the wording and expiry of the YouTube
-// Music import, and dev diagnostics. Pure functions over plain data, unit tested in tests/app-state.test.js. The UI modules in src/ui/
+// Music import, the wording of the Apple Music import, and dev diagnostics. Pure functions over plain data, unit tested in tests/app-state.test.js. The UI modules in src/ui/
 // only render what these return.
 
 import { normalizeName } from '../core/normalize.js';
-import { addPicked, addTyped, clearSource, SOURCE_PICKED, SOURCE_TYPED } from '../core/pool.js';
+import { addPicked, addTyped, clearSource, MAX_POOL_ENTRIES, SOURCE_PICKED, SOURCE_TYPED } from '../core/pool.js';
 import { matchPool } from '../core/match.js';
 import { recommend, BAND_GOOD, BAND_STRONG } from '../core/recommend.js';
 import { listenLinks, spotifyArtistUrl } from '../core/links.js';
@@ -15,7 +15,7 @@ import { SPOTIFY_NOT_OPEN_MESSAGE } from '../core/spotify-client.js';
 
 /** Sources the visitor adds one artist at a time; everything else is a library import shown as one summary chip. */
 export const MANUAL_SOURCES = [SOURCE_TYPED, SOURCE_PICKED];
-export const LIBRARY_LABELS = { spotify: 'Spotify library', youtube: 'YouTube Music' };
+export const LIBRARY_LABELS = { spotify: 'Spotify library', youtube: 'YouTube Music', apple: 'Apple Music' };
 
 /**
  * Large libraries saturate the absolute bands (seen with a 1,300-artist library): with this many pool artists or more, and
@@ -720,6 +720,84 @@ export function youtubeFailure(err) {
   if (err?.kind === 'quota') return { text: 'YouTube’s daily limit for Fortcast has been reached. Try again tomorrow.', reconnect: false };
   if (err?.kind === 'network') return { text: 'YouTube could not be reached, so nothing was imported. Check your connection and try again.', reconnect: false };
   return { text: 'Reading your YouTube Music failed, so nothing was imported. Please try again.', reconnect: false };
+}
+
+// --- Apple Music import --------------------------------------------------------------------------
+// Wording for the Apple Music panel, its progress line, outcome and failures. The engine is src/sources/apple-music.js
+// and the sign-in src/apple-auth.js. The app only reads from Apple Music, so nothing here talks about changing anything
+// there. Every sign-in is used for one import and then signed out, so "sign in again" is normal, not an error.
+
+export const APPLE_SOURCE = 'apple';
+
+export const APPLE_LOADING_NOTE = 'Loading Apple’s sign-in…';
+export const APPLE_READY_NOTE = 'Apple’s sign-in is ready. Press “Sign in to Apple Music” to open it in a pop-up window.';
+export const APPLE_REFRESH_NOTE = 'Fortcast signs out of Apple Music after each import, so sign in again to refresh your artists.';
+export const APPLE_NOT_AVAILABLE = 'The Apple Music import is not available right now.';
+export const APPLE_UNAVAILABLE_NOTE = `${APPLE_NOT_AVAILABLE} Your Apple Music artists cannot be refreshed, and they stay in your artists until you remove them.`;
+
+/**
+ * Why Continue or "Sign in to Apple Music" must not start now, or ''. Checked on every click, not only at page load:
+ * the developer token can run out while the page is open.
+ * @param {{ available: boolean, playlistBusy: boolean, importing: boolean }} p available: appleMusicSource.isAvailable() now
+ * @returns {string}
+ */
+export function appleStartBlock({ available, playlistBusy, importing }) {
+  if (!available) return APPLE_NOT_AVAILABLE;
+  if (playlistBusy) return 'A playlist is being made. Wait for it to finish, then connect.';
+  if (importing) return 'Your library is being read. Wait for it to finish, then connect.';
+  return '';
+}
+
+/**
+ * The progress line while the Apple Music library is read.
+ * @param {{ phase?: string, done?: number, total?: number }} p
+ * @returns {string}
+ */
+export function appleProgressText(p) {
+  if (p?.phase !== 'artists') return 'Connecting to Apple Music…';
+  const done = Number.isFinite(p.done) ? p.done : 0;
+  const total = Number.isFinite(p.total) && p.total >= done ? p.total : done;
+  return `Reading your Apple Music library… ${formatCount(done)} of ${plural(total, 'artist', 'artists')}`;
+}
+
+/**
+ * The status line after an Apple Music import. `count` is the pool's own count for the source (libraryCount).
+ * @param {{ count: number, read: number, byId?: number, capped?: boolean, poolFull?: boolean, cap?: number }} r
+ *   byId: artists that matched the lineup by Apple Music id; poolFull: the pool reached its limit; cap: artists read at most
+ * @returns {string}
+ */
+export function appleImportSummary({ count, read, byId = 0, capped = false, poolFull = false, cap = 10000 }) {
+  let text = count
+    ? `Imported ${plural(count, 'artist', 'artists')} from your Apple Music library.`
+    : 'Your Apple Music library had no artists to add.';
+  if (byId) text += ` ${plural(byId, 'of them was', 'of them were')} matched to the lineup by Apple Music id.`;
+  if (capped) text += ` Fortcast reads at most ${formatCount(cap)} artists in one import, so only the first ${formatCount(read)} were read.`;
+  if (poolFull) text += ` Fortcast keeps at most ${formatCount(MAX_POOL_ENTRIES)} artists in all, so some were left out.`;
+  text += ' Fortcast has signed out of Apple Music again.';
+  return text;
+}
+
+const APPLE_FAILURE_TEXT = {
+  load: 'Apple’s sign-in could not be loaded, so nothing was imported. The network or a content blocker may have stopped it. Check, then try again.',
+  config: 'Apple’s sign-in could not be started, so nothing was imported. Please try again later.',
+  popup: 'Apple’s sign-in window did not open, or it was closed before you finished, so nothing was imported. If your browser blocked a pop-up, allow pop-ups for this site and sign in again.',
+  declined: 'Apple Music access was not allowed, so nothing was imported.',
+  subscription: 'Apple Music did not let Fortcast read your library, so nothing was imported. This needs an active Apple Music subscription on the Apple Account you sign in with.',
+  forbidden: 'Apple Music did not let Fortcast read your library, so nothing was imported. This needs an active Apple Music subscription on the Apple Account you sign in with.',
+  auth: 'Apple Music asked you to sign in again, so nothing was imported.',
+  rate: 'Apple Music is busy right now, so nothing was imported. Try again later.',
+  network: 'Apple Music could not be reached, so nothing was imported. Check your connection and try again.',
+};
+
+/**
+ * What to say when signing in or reading Apple Music failed (nothing was imported).
+ * @param {{ kind?: string }|null|undefined} err an AppleAuthError or AppleMusicError
+ * @returns {{ text: string, reconnect: boolean }} reconnect: offer to sign in again
+ */
+export function appleFailure(err) {
+  const kind = typeof err?.kind === 'string' && hasOwn(APPLE_FAILURE_TEXT, err.kind) ? err.kind : null;
+  const text = kind ? APPLE_FAILURE_TEXT[kind] : 'Reading your Apple Music library failed, so nothing was imported. Please try again.';
+  return { text, reconnect: kind === 'auth' || kind === 'popup' };
 }
 
 /** The button after the no-data message; it opens the genre picker. */

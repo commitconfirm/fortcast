@@ -224,7 +224,7 @@ describe('applySpotifyMode', () => {
 });
 
 describe('the pages in each mode', () => {
-  const NAMES = ['index.html', 'setup.html', 'why.html', 'privacy.html', 'lineup.html', '404.html'];
+  const NAMES = ['index.html', 'setup.html', 'faq.html', 'privacy.html', 'lineup.html', '404.html'];
   const source = Object.fromEntries(NAMES.map((n) => [n, readFileSync(new URL(`../src/${n}`, import.meta.url), 'utf8')]));
   const build = (mode) => Object.fromEntries(NAMES.map((n) => [n, applySpotifyMode(source[n], mode)]));
   const own = build('own');
@@ -238,20 +238,24 @@ describe('the pages in each mode', () => {
     }
     expect(checkSpotifyMode(own, null)).toEqual([]);
     expect(own['index.html']).toContain('id="client-id"');
-    expect(own['index.html']).toContain('href="/why"');
+    expect(own['index.html']).toContain('href="/faq#client-id"');
+    expect(own['faq.html']).toContain('id="client-id"');
+    expect(own['faq.html']).toContain('href="/setup"');
     expect(own['setup.html']).toContain('Step-by-Step Instructions');
   });
-  it('shared mode: no Client ID field and no link to /setup or /why anywhere; both pages say no Client ID is needed', () => {
+  it('shared mode: no Client ID field and no link to /setup or /why anywhere; /setup says no Client ID is needed and /faq has no Client ID question', () => {
     expect(checkSpotifyMode(shared, SHIPPED)).toEqual([]);
     for (const n of NAMES) expect(shared[n]).not.toMatch(/spotify:(own|shared|end)/);
     expect(shared['index.html']).toContain('id="connect-btn"');
     expect(shared['index.html']).not.toMatch(/Remember my Client ID|paste its Client ID|Spotify Premium/);
     expect(shared['setup.html']).toMatch(/You no longer need a Client ID/);
     expect(shared['setup.html']).not.toContain('Step-by-Step Instructions');
-    expect(shared['why.html']).toMatch(/You no longer need a Client ID/);
-    expect(shared['why.html']).toMatch(/called Spotifort until December 2026/);
-    expect(shared['why.html']).toMatch(/Use at your own risk/);
-    expect(shared['index.html']).toMatch(/Use at your own risk/); // /why is no longer linked from the home page
+    expect(shared['faq.html']).not.toContain('id="client-id"');
+    expect(shared['faq.html']).not.toMatch(/Why do I need a Spotify Client ID/);
+    expect(shared['faq.html']).toMatch(/Use at your own risk/);
+    expect(shared['faq.html']).toMatch(/called Spotifort until December 2026/);
+    expect(shared['index.html']).toContain('href="/faq"');
+    expect(shared['index.html']).not.toContain('/faq#client-id');
   });
   it('shared mode: the privacy policy describes the shared app and stores no Client ID', () => {
     const p = shared['privacy.html'];
@@ -277,6 +281,8 @@ describe('check-dist in each mode', () => {
     ]);
     expect(checkSpotifyMode({ 'index.html': '<p>no field</p>' }, null)).toHaveLength(1);
     expect(checkSpotifyMode({ 'why.html': '<a href="/setup">s</a>' }, SHIPPED)).toHaveLength(1);
+    expect(checkSpotifyMode({ 'faq.html': '<div class="why-section" id="client-id">q</div>' }, SHIPPED)).toHaveLength(1);
+    expect(checkSpotifyMode({ 'index.html': '<a href="/faq#client-id">q</a>' }, SHIPPED)).toHaveLength(1);
   });
   it('the shipped Client ID is not reported as a secret, any other hard-coded one is', () => {
     const text = `const a={client_id:"${SHIPPED}"}`;

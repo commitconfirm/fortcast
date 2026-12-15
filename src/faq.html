@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FAQ — Fortcast</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/fortcast-favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <a href="/">
+          <img src="/fortcast-mark.svg" alt="Fortcast" class="site-logo" width="128" height="96" />
+        </a>
+        <h1>Questions and answers</h1>
+      </header>
+
+      <main>
+        <section id="why-content">
+          <div class="back-link">
+            <a href="/">&larr; Back to Fortcast</a>
+          </div>
+
+          <div class="why-section" id="what">
+            <h2>What is Fortcast?</h2>
+            <p>Fortcast tells you who to see at Treefort Music Fest. Type a few artists you like and it shows which of them are playing, and recommends other lineup artists you may enjoy, with the reason and a link to listen.</p>
+            <p>It is free, and you do not need an account.</p>
+          </div>
+
+          <div class="why-section" id="why">
+            <h2>Why did you make this? What's in it for you?</h2>
+            <p>Nothing. If anything, it has cost me money to get everything connected and running. I had an idea, and for the first time I felt able to build it as well as I could, so I did. I am not trying to make money from Fortcast. I think of it as something closer to public art: made for the people who go to Treefort, free to use and private by design.</p>
+            <p>&mdash; Jimmy, <a href="https://commitconfirm.com">commitconfirm</a></p>
+          </div>
+
+          <div class="why-section" id="recommendations">
+            <h2>How do the recommendations work?</h2>
+            <p>Fortcast uses similar-artist data from <a href="https://www.last.fm/" target="_blank" rel="noopener noreferrer">Last.fm</a>, collected ahead of time for every artist on the lineup. When you add an artist you like, it looks up which Treefort acts Last.fm's listeners connect with them and ranks the lineup from that. Genre tags from Last.fm are a looser fallback (the "browse by genre" option). Artist links come from <a href="https://musicbrainz.org/" target="_blank" rel="noopener noreferrer">MusicBrainz</a> and the festival.</p>
+            <p>Results can be thinner for smaller or local artists who are not well catalogued, and for very big names that nobody on the lineup sounds like. Fortcast says so rather than guessing.</p>
+          </div>
+
+          <div class="why-section" id="connect">
+            <h2>Do I need to connect anything?</h2>
+            <p>No. Typing a few artists you like on the <a href="/">home page</a> is enough. Connecting a Spotify, YouTube Music or Apple Music library is optional: it only saves you the typing, and each is read-only. The one thing Fortcast can write is a Spotify playlist of your Treefort picks, and only when you ask for it.</p>
+          </div>
+
+<!--spotify:own-->
+          <div class="why-section" id="client-id">
+            <h2>Why do I need a Spotify Client ID?</h2>
+            <p>Spotify limits how many people a new app can serve while it is in development mode. Until Fortcast is approved for wider access, connecting your Spotify library works through a free Spotify developer app of your own, and its Client ID is what you paste in. The <a href="/setup">setup guide</a> walks you through it in about five minutes. You never need one to use Fortcast: typing a few artists you like works without it.</p>
+            <p>The developer app needs a Spotify Premium account.</p>
+          </div>
+
+<!--spotify:end-->
+          <div class="why-section" id="youtube">
+            <h2>Why do YouTube Music and Apple Music need no setup?</h2>
+            <p>Fortcast has one Google login of its own, so there is nothing for you to set up. Google's screen asks you to let Fortcast "View your YouTube account"; Fortcast uses that only to read your Liked Music and any of your own playlists you choose, keeps only the artists' names, and changes nothing in your YouTube account. The permission lasts an hour and is held in the tab's memory.</p>
+            <p>YouTube has no artist ids, so only songs filed under an artist's "Topic" channel can be named, and lineup matches are by name and marked "unconfirmed". One daily allowance of YouTube requests is shared by everyone, so on a busy day the import may have to wait until tomorrow.</p>
+            <p>The import uses the YouTube API Services: by using it you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a>, and the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a> applies to Google's side. You can take Fortcast's access back at any time in your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account permissions</a>.</p>
+            <p>The Apple Music import needs no Client ID either: Fortcast identifies itself to Apple with a developer token of its own, and you sign in with Apple's own window, in a pop-up. It needs an Apple Music subscription. Fortcast reads only the list of artists in your Apple Music library, changes nothing in your account, and signs out as soon as each import ends, so refreshing means signing in again. Artists Apple links to its catalogue are matched to the lineup by their Apple Music id; the others are matched by name and marked "unconfirmed".</p>
+          </div>
+
+          <div class="why-section" id="privacy">
+            <h2>What does Fortcast store?</h2>
+            <p>Only on your device, in your browser's local storage: the artists you added, which service your listen links open, and, only if you tick "Remember my Client ID on this device", your Spotify Client ID. Artists from YouTube Music are removed after 30 days, as YouTube's rules require. Artists from Apple Music are kept like the others, with their Apple Music ids only for lineup artists. Access tokens are held in memory and are gone when you close the tab. There is no Fortcast server, so nothing is sent to one.</p>
+            <p>"Forget my data" on the home page clears all of it at once. The full details are in the <a href="/privacy">privacy policy</a>.</p>
+          </div>
+
+          <div class="why-section" id="spotifort">
+            <h2>Wasn't this called Spotifort?</h2>
+            <p>Yes. Fortcast was called Spotifort until December 2026; nothing else about it changed. If you set up a Spotify app back then, add <code>https://fortcast.app/callback</code> to its Redirect URIs; the old spotifort.com address now redirects here.</p>
+          </div>
+
+          <div class="why-section" id="who">
+            <h2>Who is behind it?</h2>
+            <p>Fortcast is published by <a href="https://commitconfirm.com">commitconfirm LLC</a> and is open source under the MIT licence: the code is in the <a href="https://github.com/commitconfirm/fortcast">GitHub repository</a>. It is not affiliated with Treefort Music Fest, Spotify, YouTube, Google or Apple.</p>
+          </div>
+
+          <div class="why-section" id="accuracy">
+            <h2>Is it accurate?</h2>
+            <p>Use at your own risk: there are no guarantees of accuracy. The lineup data comes from the festival and can change; the <a href="/lineup">full lineup data</a> page shows what Fortcast has and when it was last updated.</p>
+          </div>
+
+          <div class="why-cta">
+            <a href="/" class="btn-primary">Return to Fortcast</a>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <p class="disclaimer">Not affiliated with, endorsed by, or associated with Treefort Music Fest, Spotify, YouTube or Apple.</p>
+        <p class="footer-links">
+          <a href="/">Fortcast Home</a>
+<!--spotify:own-->
+          <a href="/setup">Setup Guide</a>
+<!--spotify:end-->
+          <a href="/faq">FAQ</a>
+          <a href="/privacy">Privacy policy</a>
+          <a href="https://github.com/commitconfirm/fortcast">Source code (MIT)</a>
+        </p>
+        <p class="footer-attribution">
+          Published by <a href="https://commitconfirm.com">commitconfirm</a> while mass caffeinated at <a href="https://www.alchemistcoffee.com/">Alchemist Coffee</a>
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>

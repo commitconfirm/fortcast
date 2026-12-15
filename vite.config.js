@@ -1,10 +1,11 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { copyFileSync } from 'fs';
+import { copyFileSync, readFileSync } from 'fs';
 import festival from './festival.config.js';
 import { spotifyMode } from './src/core/spotify-client.js';
 import { applySpotifyMode } from './scripts/lib/spotify-mode-html.js';
+import { appleMusicDefines } from './scripts/lib/apple-token.js';
 
 /**
  * Replace %FESTIVAL_*% tokens in every HTML entry (dev server and build).
@@ -28,8 +29,8 @@ function festivalTokens() {
 
 /**
  * Keep the lines of each HTML entry that belong to the Spotify mode (src/spotify.config.js): with no shipped Client ID
- * the pages are exactly as written for "bring your own Client ID"; with one, the Client ID fields, the /setup and /why
- * links and the wording about a visitor's own Spotify app are swapped for the shared-app versions. Runs before Vite
+ * the pages are exactly as written for "bring your own Client ID"; with one, the Client ID fields, the /setup
+ * link, the Client ID question on /faq and the wording about a visitor's own Spotify app are swapped for the shared-app versions. Runs before Vite
  * reads the page, so a left-out block's references are never processed. spotifyMode() throws on an invalid value,
  * which stops the build.
  */
@@ -66,7 +67,10 @@ function callbackPage() {
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-export default defineConfig({
+// The Apple Music developer token is signed here, at config time, from APPLE_MUSIC_* variables in the environment or in
+// .env.local (never committed). Missing variables turn the feature off with one notice; set variables that cannot make a
+// good token stop the build. Only the token, its expiry and its origins reach the bundle (scripts/lib/apple-token.js).
+export default defineConfig(({ command, mode }) => ({
   root: 'src',
   envDir: '..',
   publicDir: '../public',
@@ -74,6 +78,11 @@ export default defineConfig({
   define: {
     __FESTIVAL_YEAR__: JSON.stringify(festival.year),
     __EXAMPLE_ARTISTS__: JSON.stringify(festival.exampleArtists ?? []),
+    ...appleMusicDefines({
+      env: loadEnv(mode, __dirname, 'APPLE_MUSIC_'),
+      command,
+      readFile: (path) => readFileSync(path, 'utf8'),
+    }),
   },
   server: {
     port: 9090,
@@ -87,10 +96,10 @@ export default defineConfig({
         main: resolve(__dirname, 'src/index.html'),
         lineup: resolve(__dirname, 'src/lineup.html'),
         setup: resolve(__dirname, 'src/setup.html'),
-        why: resolve(__dirname, 'src/why.html'),
+        faq: resolve(__dirname, 'src/faq.html'),
         privacy: resolve(__dirname, 'src/privacy.html'),
         notfound: resolve(__dirname, 'src/404.html'),
       },
     },
   },
-});
+}));

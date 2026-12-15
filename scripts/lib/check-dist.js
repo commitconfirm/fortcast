@@ -101,6 +101,15 @@ export function checkScriptFiles(name, html, exists) {
   return out;
 }
 
+/** The FAQ page must be built and the old /why address must redirect to it (Cloudflare Pages `_redirects`). */
+export function checkFaq(faqHtml, redirects) {
+  const out = [];
+  if (faqHtml === null) out.push('faq.html: missing from dist/');
+  if (redirects === null) out.push('_redirects: missing from dist/');
+  else if (!/^\s*\/why\s+\/faq\s+301\s*$/m.test(redirects)) out.push('_redirects: no "/why /faq 301" rule');
+  return out;
+}
+
 export function checkHeaders(content) {
   if (content === null) return ['_headers: missing from dist/'];
   return /^\s*Content-Security-Policy\s*:/im.test(content)
@@ -271,6 +280,7 @@ export function dataSizes(lineupRaw, similarityRaw) {
 
 const CLIENT_ID_RE = /client[_-]?id["']?\s*[:=]\s*["']([0-9a-f]{32})["']/gi;
 const SECRET_RE = /[A-Z_]*(?:SECRET|API_KEY|TOKEN)=\S+/;
+const PRIVATE_KEY_RE = /-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----/;
 
 /**
  * Scan one file's text for hard-coded credentials.
@@ -284,6 +294,8 @@ export function checkSecrets(name, text, sharedClientId = null) {
   const allowed = sharedClientId ? sharedClientId.toLowerCase() : null;
   const ids = [...String(text).matchAll(CLIENT_ID_RE)].map((m) => m[1].toLowerCase());
   if (ids.some((id) => id !== allowed)) out.push(`${name}: looks like a hard-coded Spotify client id`);
+  // The Apple Music developer token is public by design; the key that signs it must never ship.
+  if (PRIVATE_KEY_RE.test(text)) out.push(`${name}: contains a private key`);
   const m = text.match(SECRET_RE);
   if (m) out.push(`${name}: looks like an env-style secret (${m[0].split('=')[0]}=...)`);
   return out;
@@ -305,7 +317,8 @@ export function checkSpotifyMode(pages, sharedClientId) {
   }
   for (const [name, html] of Object.entries(pages)) {
     const text = stripComments(html);
-    if (/id="(?:playlist-)?client-id"/.test(text)) out.push(`${name}: has a Client ID field, but the site ships its own Client ID`);
+    if (/<input[^>]*id="(?:playlist-)?client-id"/.test(text)) out.push(`${name}: has a Client ID field, but the site ships its own Client ID`);
+    if (/class="why-section" id="client-id"|href="\/faq#client-id"/.test(text)) out.push(`${name}: has the FAQ's Client ID question or a link to it, but the site ships its own Client ID`);
     for (const path of ['/setup', '/why']) {
       if (new RegExp(`href="${path}(?:[?#"])`).test(text)) out.push(`${name}: links to ${path}, which is not needed when the site ships its own Client ID`);
     }
@@ -348,6 +361,7 @@ export function checkDist(distDir, year, festival = {}, { sharedClientId = null 
   }
   out.push(...checkSpotifyMode(pages, sharedClientId));
   out.push(...checkHeaders(readOrNull(join(distDir, '_headers'))));
+  out.push(...checkFaq(readOrNull(join(distDir, 'faq.html')), readOrNull(join(distDir, '_redirects'))));
   out.push(...checkAppPages(readOrNull(join(distDir, 'index.html')), readOrNull(join(distDir, 'callback.html')), existsSync(join(distDir, 'lineups'))));
   const lineupRaw = readOrNull(join(distDir, 'data', String(year), 'lineup.json'));
   const similarityRaw = readOrNull(join(distDir, 'data', String(year), 'similarity.json'));
