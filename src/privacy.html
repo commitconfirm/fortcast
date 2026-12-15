@@ -130,42 +130,91 @@
               This section sums up how Fortcast handles Google user data, meaning anything it gets from your Google or YouTube
               account through the YouTube Music import.
             </p>
-            <h3>Data accessed</h3>
             <p>
-              Fortcast accesses Google user data only with the read-only permission
-              <code>https://www.googleapis.com/auth/youtube.readonly</code>, and only after you press Continue. It reads the
-              items of your Liked Music list (or, if that list cannot be read, your liked videos), the list of your own
-              playlists (their ids and titles, to show you a chooser) and the items of the playlists you choose. From each
-              item it keeps only the artist name, taken from the title of an auto-generated "Name - Topic" channel. It does not
-              read your Google account profile, email address, contacts or any other Google data.
+              Fortcast's use and transfer of information received from Google APIs adheres to the
+              <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>,
+              including the Limited Use requirements.
             </p>
-            <h3>How it is used</h3>
+            <h3>What Google data we access</h3>
             <p>
-              Fortcast uses the artist names only to show you which Treefort lineup artists you already like and to recommend
-              other lineup artists. It does not use them for advertising or to build profiles, and it does not use them to
-              train artificial intelligence or machine-learning models.
+              If you choose to connect YouTube Music, Fortcast requests one read-only permission,
+              <code>https://www.googleapis.com/auth/youtube.readonly</code>, and only after you press Continue. With it,
+              Fortcast reads:
             </p>
-            <h3>Sharing, transfer and disclosure</h3>
+            <ul class="feature-list">
+              <li>The items of your Liked Music list (or, if that list cannot be read, your liked videos).</li>
+              <li>The list of your own playlists (their ids, titles and track counts), to show you a chooser.</li>
+              <li>The items of the playlists you choose to import.</li>
+            </ul>
             <p>
-              Google user data is not shared with, transferred to, sold to or disclosed to anyone. It never leaves your
-              browser: Fortcast has no server, and its publisher never receives it. A "Share my picks" link holds only the
-              lineup artists you choose to share (see "What leaves your browser").
+              From each item Fortcast keeps only the artist name, taken from the title of an auto-generated "Name - Topic"
+              channel. It does not read or keep your watch history, comments, subscriptions, Google account profile, email
+              address, contacts or any other Google data, and it cannot change anything in your account.
             </p>
-            <h3>Data protection</h3>
+            <h3>How we use Google data</h3>
             <p>
-              Requests go straight from your browser to Google over HTTPS. The access token is held in the memory of the open
-              tab, is never written to any storage, is taken off the address bar before any other script runs, and is gone
-              when you reload or close the tab. A strict Content Security Policy limits which scripts can run and where the
-              page can connect. The artist names are stored only on your own device, in localStorage.
+              Artist names from YouTube Music are used only to show you which Treefort lineup artists you already like and to
+              recommend other lineup artists. Google user data is never used for advertising, to build profiles, for credit or
+              lending decisions, or to train artificial intelligence or machine-learning models.
             </p>
-            <h3>Retention and deletion</h3>
+            <h3>How we share Google data</h3>
             <p>
-              Artist names from YouTube Music are kept on your device for at most 30 days after the import, and are then
-              removed automatically. Remove on the YouTube Music entry, or "Forget my data", deletes them at once and, while the
-              token is still held, asks Google to revoke Fortcast's access. You can also take that access back at any time in
-              your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account permissions</a>.
-              Fortcast's publisher holds no copy, so there is nothing for it to delete. For questions, use the contact address
-              at the top of this page.
+              Fortcast does not sell, share, transfer or disclose Google user data to anyone. Fortcast has no server and no
+              database, so Google user data never leaves your browser and its publisher never receives it. Requests go straight
+              from your browser to Google. The site's host (Cloudflare Pages) and its page-visit counter (Cloudflare Web
+              Analytics) never receive Google user data.
+            </p>
+            <p>
+              A "Share my picks" link is made only when you ask for one. It holds the Treefort lineup artists on your results
+              page and nothing else (see "What leaves your browser"). A lineup artist that Fortcast found through your YouTube
+              Music import can be among them, but the link does not say where a pick came from, and no other artist from your
+              YouTube Music library is in it.
+            </p>
+            <h3>How we protect Google data</h3>
+            <ul class="feature-list">
+              <li>All connections to Fortcast and to Google use HTTPS (TLS).</li>
+              <li>
+                Your Google access token is held only in the memory of the open tab. It is never written to localStorage,
+                sessionStorage, cookies or disk, it is taken off the address bar before any other script runs, and it is
+                never sent to any server other than Google's.
+              </li>
+              <li>Fortcast has no backend, so there is no server-side copy of your data to breach.</li>
+              <li>
+                No advertising or cross-site tracking scripts run on Fortcast. The only scripts that are not Fortcast's own
+                are Cloudflare's cookieless page-visit counter and, only if you choose to connect Apple Music, Apple's
+                MusicKit JS. Fortcast gives neither of them Google user data.
+              </li>
+              <li>A strict Content Security Policy limits which scripts can run and where the page can send data.</li>
+              <li>The artist names are stored only on your own device, in localStorage.</li>
+              <li>
+                Fortcast's source code is
+                <a href="https://github.com/commitconfirm/fortcast" target="_blank" rel="noopener noreferrer">public</a>, so anyone can
+                check how Google user data is handled.
+              </li>
+            </ul>
+            <h3>How long we keep Google data, and how to delete it</h3>
+            <ul class="feature-list">
+              <li>
+                Access token: held in memory for about one hour. Fortcast stops using it when it expires, and it is gone when
+                you reload or close the tab.
+              </li>
+              <li>
+                Artist names from YouTube Music: stored only on your device, for at most 30 days after the import, and then
+                removed automatically.
+              </li>
+              <li>
+                Remove on the YouTube Music entry, or "Forget my data", deletes the stored artist names at once and, while the
+                token is still held, asks Google to revoke Fortcast's access.
+              </li>
+              <li>
+                You can take back Fortcast's access at any time in your
+                <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account permissions</a>.
+              </li>
+              <li>Fortcast's publisher holds no copy, so there is nothing for it to delete.</li>
+            </ul>
+            <p>
+              Questions or data requests:
+              <a href="mailto:fortcast-support@googlegroups.com">fortcast-support@googlegroups.com</a>.
             </p>
           </div>
 
