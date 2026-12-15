@@ -8,12 +8,14 @@
 //   ...lines kept only when the site ships one...
 //   <!--spotify:end-->
 //
+// Spaces inside the comment (`<!-- spotify:own -->`) are accepted.
+//
 // Either branch may be left out. The marker lines are removed whole (indentation and line break included), so in
 // 'own' mode the page is byte for byte what it was before the markers were added. Static pages need no script for
 // this, which keeps them inside the CSP. Used by vite.config.js (dev server and build) and tested in
 // tests/spotify-mode.test.js.
 
-const MARKER_LINE = /^[ \t]*<!--spotify:(own|shared|end)-->[ \t]*$/;
+const MARKER_LINE = /^[ \t]*<!--\s*spotify:([a-z]+)\s*-->[ \t]*$/; // spaces inside the comment are allowed
 const ANY_MARKER = /<!--\s*spotify:/;
 
 /**
@@ -37,6 +39,7 @@ export function applySpotifyMode(html, mode) {
       return;
     }
     const kind = m[1];
+    if (kind !== 'own' && kind !== 'shared' && kind !== 'end') throw new Error(`line ${i + 1}: unknown spotify mode marker "${kind}" (use own, shared or end)`);
     if (kind === 'end') {
       if (branch === null) throw new Error(`line ${i + 1}: <!--spotify:end--> without a branch`);
       branch = null;

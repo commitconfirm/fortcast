@@ -318,6 +318,7 @@ export function checkSpotifyMode(pages, sharedClientId) {
   for (const [name, html] of Object.entries(pages)) {
     const text = stripComments(html);
     if (/<input[^>]*id="(?:playlist-)?client-id"/.test(text)) out.push(`${name}: has a Client ID field, but the site ships its own Client ID`);
+    if (name === 'faq.html' && /client id/i.test(text)) out.push(`${name}: mentions a Client ID, but the site ships its own Client ID`);
     if (/class="why-section" id="client-id"|href="\/faq#client-id"/.test(text)) out.push(`${name}: has the FAQ's Client ID question or a link to it, but the site ships its own Client ID`);
     for (const path of ['/setup', '/why']) {
       if (new RegExp(`href="${path}(?:[?#"])`).test(text)) out.push(`${name}: links to ${path}, which is not needed when the site ships its own Client ID`);

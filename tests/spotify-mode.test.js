@@ -193,7 +193,8 @@ describe('view-model wording', () => {
     expect(playlistOutcome(result).notes).toEqual([searchStopText('quota'), releasesStopText('quota')]);
   });
   it('a failed library import', () => {
-    expect(spotifyImportFailureText({ kind: 'forbidden', message: 'Spotify did not allow this request.' }, shared)).toBe(SPOTIFY_NOT_OPEN_MESSAGE);
+    expect(spotifyImportFailureText({ kind: 'forbidden', message: 'Spotify did not allow this request.' }, shared)).toMatch(/may not be open to everyone yet/);
+    expect(spotifyImportFailureText({ kind: 'forbidden', message: 'Spotify did not allow this request.' }, shared)).not.toBe(SPOTIFY_NOT_OPEN_MESSAGE);
     expect(spotifyImportFailureText({ kind: 'forbidden', message: 'Spotify did not allow this request.' })).toBe('Spotify did not allow this request.');
     expect(spotifyImportFailureText({ kind: 'auth' })).toBe('Your Spotify login has expired. Use Refresh to connect again.');
     expect(spotifyImportFailureText({ kind: 'auth' }, shared)).toBe('Your Spotify login has expired. Use Refresh to connect again.');
@@ -213,6 +214,15 @@ describe('applySpotifyMode', () => {
   it('keeps CRLF line breaks and a page without markers as is', () => {
     expect(applySpotifyMode('a\r\n<!--spotify:own-->\r\nb\r\n<!--spotify:end-->\r\nc', 'own')).toBe('a\r\nb\r\nc');
     expect(applySpotifyMode('x\ny', 'shared')).toBe('x\ny');
+  });
+  it('accepts spaces inside a marker comment', () => {
+    const html = '<!-- spotify:own -->\na\n<!--  spotify:shared  -->\nb\n<!-- spotify:end -->\n';
+    expect(applySpotifyMode(html, 'own')).toBe('a\n');
+    expect(applySpotifyMode(html, 'shared')).toBe('b\n');
+  });
+  it('names an unknown marker kind', () => {
+    expect(() => applySpotifyMode('<!--spotify:both-->\nx\n<!--spotify:end-->', 'own')).toThrow(/unknown spotify mode marker "both"/);
+    expect(() => applySpotifyMode('<!-- spotify:Own -->', 'own')).toThrow(/alone on its line|unknown/);
   });
   it('refuses malformed blocks and unknown modes', () => {
     expect(() => applySpotifyMode('<!--spotify:end-->', 'own')).toThrow(/without a branch/);
@@ -252,6 +262,10 @@ describe('the pages in each mode', () => {
     expect(shared['setup.html']).not.toContain('Step-by-Step Instructions');
     expect(shared['faq.html']).not.toContain('id="client-id"');
     expect(shared['faq.html']).not.toMatch(/Why do I need a Spotify Client ID/);
+    expect(shared['faq.html']).not.toMatch(/client id/i);
+    expect(shared['faq.html']).not.toMatch(/need no setup|nothing for you to set up/);
+    expect(own['faq.html']).toMatch(/Remember my Client ID on this device/);
+    expect(own['faq.html']).toMatch(/needs no Client ID either/);
     expect(shared['faq.html']).toMatch(/Use at your own risk/);
     expect(shared['index.html']).toContain('href="/faq"');
     expect(shared['index.html']).not.toContain('/faq#client-id');
@@ -282,6 +296,9 @@ describe('check-dist in each mode', () => {
     expect(checkSpotifyMode({ 'why.html': '<a href="/setup">s</a>' }, SHIPPED)).toHaveLength(1);
     expect(checkSpotifyMode({ 'faq.html': '<div class="why-section" id="client-id">q</div>' }, SHIPPED)).toHaveLength(1);
     expect(checkSpotifyMode({ 'index.html': '<a href="/faq#client-id">q</a>' }, SHIPPED)).toHaveLength(1);
+    expect(checkSpotifyMode({ 'faq.html': '<p>The import needs no Client ID either.</p>' }, SHIPPED)).toEqual(['faq.html: mentions a Client ID, but the site ships its own Client ID']);
+    expect(checkSpotifyMode({ 'faq.html': '<!-- a Client ID note --><p>ok</p>' }, SHIPPED)).toEqual([]);
+    expect(checkSpotifyMode({ 'faq.html': '<p>needs no Client ID</p>' }, null)).toEqual([]);
   });
   it('the shipped Client ID is not reported as a secret, any other hard-coded one is', () => {
     const text = `const a={client_id:"${SHIPPED}"}`;

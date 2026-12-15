@@ -11,7 +11,6 @@ import { recommend, BAND_GOOD, BAND_STRONG } from '../core/recommend.js';
 import { listenLinks, spotifyArtistUrl } from '../core/links.js';
 import { decodeShare, encodeShare } from '../core/share.js';
 import { LEFT_OUT, MAX_PLAYLIST_ARTISTS, TRACKS_PER_ARTIST, planEstimate } from '../core/playlist.js';
-import { SPOTIFY_NOT_OPEN_MESSAGE } from '../core/spotify-client.js';
 
 /** Sources the visitor adds one artist at a time; everything else is a library import shown as one summary chip. */
 export const MANUAL_SOURCES = [SOURCE_TYPED, SOURCE_PICKED];
@@ -602,15 +601,22 @@ export function loginIsDead(kind) {
 }
 
 /**
+ * Shared mode, a refused library read. The error carries only the status (src/sources/spotify.js does not read a 403's
+ * body), so it cannot be told from an account Spotify has not let in; the wording says "may".
+ */
+const SHARED_IMPORT_FORBIDDEN_TEXT =
+  'Spotify refused to let Fortcast read your library. Fortcast’s Spotify connection may not be open to everyone yet, so it may not have let this account in. You can still add your artists by typing their names.';
+
+/**
  * What the "My artists" status line says when a Spotify library import failed.
  * @param {{ kind?: string, message?: string }|null|undefined} err a SpotifyError (src/sources/spotify.js)
  * @param {{ shared?: boolean }} [options] `shared`: the site ships its own Client ID. A refused library read (403) then
- *   most likely means Spotify does not let this account in yet, and the daily limit is Fortcast's, not the visitor's.
+ *   may mean Spotify does not let this account in yet, and the daily limit is Fortcast's, not the visitor's.
  * @returns {string}
  */
 export function spotifyImportFailureText(err, { shared = false } = {}) {
   if (err?.kind === 'auth') return 'Your Spotify login has expired. Use Refresh to connect again.';
-  if (shared && err?.kind === 'forbidden') return SPOTIFY_NOT_OPEN_MESSAGE;
+  if (shared && err?.kind === 'forbidden') return SHARED_IMPORT_FORBIDDEN_TEXT;
   if (shared && err?.kind === 'quota') return 'Spotify’s daily limit for Fortcast has been reached. It can take up to a day to clear.';
   return err?.message || 'Reading your Spotify library failed. Please try again.';
 }
