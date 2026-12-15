@@ -1,6 +1,6 @@
 // The Google OAuth client used by the optional YouTube Music import. A client id is public by design (it is sent in
 // the login URL); there is no client secret anywhere in this app. Leave it empty to hide the YouTube Music entry point.
-export const YOUTUBE_CLIENT_ID = '920332785826-9u62l0q0hrbh995em2rmmpple15mkgsq.apps.googleusercontent.com';
+export const YOUTUBE_CLIENT_ID = '498653160197-05cj9fo1d89rbs6nitkunsamnqc2957d.apps.googleusercontent.com';
 
 // The origins whose /callback is registered as a redirect URI with this Google client. The import is offered only on
 // these (the production site and local development); on any other origin (a preview) Google would refuse the login, so the entry point is hidden.
