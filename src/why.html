@@ -88,6 +88,20 @@
           </div>
 
           <div class="why-section">
+            <h2>Why Apple Music Needs No Setup</h2>
+            <p>
+              The Apple Music import needs no Client ID either: Fortcast identifies itself to Apple with a developer token of
+              its own, and you sign in with Apple's own window, in a pop-up. It needs an Apple Music subscription. Fortcast
+              reads only the list of artists in your Apple Music library and changes nothing in your Apple Music account.
+            </p>
+            <p>
+              Fortcast signs out of Apple Music as soon as each import ends, so it keeps no access; refreshing your artists
+              means signing in again. Artists that Apple Music links to its catalogue are matched to the lineup by their Apple
+              Music id; the others are matched by name and marked "unconfirmed".
+            </p>
+          </div>
+
+          <div class="why-section">
             <h2>What Fortcast Could Be</h2>
             <p>
               Without these API restrictions, Fortcast could offer:
@@ -131,7 +145,8 @@
               there when you come back), which service your listen links open, and — only if you leave
               "Remember my Client ID on this device" ticked — your Spotify Client ID. Artists from YouTube Music are
               kept with the time of the import and removed after 30 days, as YouTube's rules require; your YouTube
-              playlists themselves are never stored. Your Spotify and Google access tokens are held in memory and are
+              playlists themselves are never stored. Artists from Apple Music are kept like the others, with their Apple
+              Music ids only for lineup artists. Your Spotify and Google access tokens are held in memory and are
               gone when you close the tab. Nothing is sent to a Fortcast server, because
               there isn't one.
             </p>

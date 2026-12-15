@@ -270,11 +270,14 @@ export function dataSizes(lineupRaw, similarityRaw) {
 
 const CLIENT_ID_RE = /client[_-]?id["']?\s*[:=]\s*["'][0-9a-f]{32}["']/i;
 const SECRET_RE = /[A-Z_]*(?:SECRET|API_KEY|TOKEN)=\S+/;
+const PRIVATE_KEY_RE = /-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----/;
 
 /** Scan one file's text for hard-coded credentials. */
 export function checkSecrets(name, text) {
   const out = [];
   if (CLIENT_ID_RE.test(text)) out.push(`${name}: looks like a hard-coded Spotify client id`);
+  // The Apple Music developer token is public by design; the key that signs it must never ship.
+  if (PRIVATE_KEY_RE.test(text)) out.push(`${name}: contains a private key`);
   const m = text.match(SECRET_RE);
   if (m) out.push(`${name}: looks like an env-style secret (${m[0].split('=')[0]}=...)`);
   return out;

@@ -32,3 +32,25 @@ export function productionRedirectUri(origin) {
 export function youtubeOfferedAt({ clientId, origin, registeredOrigins }) {
   return Boolean(clientId) && registeredOrigins.includes(origin);
 }
+
+/** How long before its expiry the Apple Music developer token is treated as expired (an import must not outlive it). */
+export const APPLE_TOKEN_MARGIN_MS = 10 * 60 * 1000;
+
+/**
+ * Whether the Apple Music import may be offered: the build signed a developer token, it has not expired (with a small
+ * margin), and this page's origin is one the token was signed for (Apple refuses the token anywhere else).
+ * @param {{ token: string, expiresAt: number, origins: string[], origin: string, now: number }} p
+ *   expiresAt in seconds since the epoch; now in milliseconds
+ * @returns {boolean}
+ */
+export function appleMusicOfferedAt({ token, expiresAt, origins, origin, now }) {
+  return (
+    typeof token === 'string' &&
+    token.length > 0 &&
+    Number.isFinite(expiresAt) &&
+    Number.isFinite(now) &&
+    expiresAt * 1000 - APPLE_TOKEN_MARGIN_MS > now &&
+    Array.isArray(origins) &&
+    origins.includes(origin)
+  );
+}
