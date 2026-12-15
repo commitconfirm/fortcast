@@ -100,6 +100,15 @@ export function checkScriptFiles(name, html, exists) {
   return out;
 }
 
+/** The FAQ page must be built and the old /why address must redirect to it (Cloudflare Pages `_redirects`). */
+export function checkFaq(faqHtml, redirects) {
+  const out = [];
+  if (faqHtml === null) out.push('faq.html: missing from dist/');
+  if (redirects === null) out.push('_redirects: missing from dist/');
+  else if (!/^\s*\/why\s+\/faq\s+301\s*$/m.test(redirects)) out.push('_redirects: no "/why /faq 301" rule');
+  return out;
+}
+
 export function checkHeaders(content) {
   if (content === null) return ['_headers: missing from dist/'];
   return /^\s*Content-Security-Policy\s*:/im.test(content)
@@ -314,6 +323,7 @@ export function checkDist(distDir, year, festival = {}) {
     if (TEXT_EXT.has(extname(f))) out.push(...checkSecrets(rel, readFileSync(f, 'utf8')));
   }
   out.push(...checkHeaders(readOrNull(join(distDir, '_headers'))));
+  out.push(...checkFaq(readOrNull(join(distDir, 'faq.html')), readOrNull(join(distDir, '_redirects'))));
   out.push(...checkAppPages(readOrNull(join(distDir, 'index.html')), readOrNull(join(distDir, 'callback.html')), existsSync(join(distDir, 'lineups'))));
   const lineupRaw = readOrNull(join(distDir, 'data', String(year), 'lineup.json'));
   const similarityRaw = readOrNull(join(distDir, 'data', String(year), 'similarity.json'));

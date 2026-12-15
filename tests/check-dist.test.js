@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { checkHtml, checkHeaders, checkAppPages, checkExamples, checkSecrets, checkData, dataSizes, stripComments, checkScriptFiles } from '../scripts/lib/check-dist.js';
+import { checkHtml, checkHeaders, checkFaq, checkAppPages, checkExamples, checkSecrets, checkData, dataSizes, stripComments, checkScriptFiles } from '../scripts/lib/check-dist.js';
 import { BUDGET_LINEUP_GZIP, BUDGET_SIMILARITY_GZIP, GZIP_GUARD_HEADROOM } from '../scripts/lib/constants.js';
 
 const page = (body = '', head = '') =>
@@ -286,5 +286,23 @@ describe('src/index.html', () => {
     const scripts = [...html.matchAll(/<script\b[^>]*>/gi)].map((m) => m[0]);
     expect(scripts[0]).toBe('<script src="/oauth-handoff.js"></script>'.replace('</script>', ''));
     expect(html.indexOf('oauth-handoff.js')).toBeLessThan(html.indexOf('<link'));
+  });
+});
+
+describe('the FAQ page', () => {
+  it('needs faq.html and the /why redirect in dist/', () => {
+    expect(checkFaq('<html></html>', '/why /faq 301\n')).toEqual([]);
+    expect(checkFaq(null, '/why /faq 301')).toEqual(['faq.html: missing from dist/']);
+    expect(checkFaq('<html></html>', null)).toEqual(['_redirects: missing from dist/']);
+    expect(checkFaq('<html></html>', '/other /faq 301')).toEqual(['_redirects: no "/why /faq 301" rule']);
+  });
+  it('is a build input, the redirect file ships, and no page still links to /why', () => {
+    const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+    expect(read('../vite.config.js')).toContain("src/faq.html");
+    expect(read('../public/_redirects')).toMatch(/^\/why \/faq 301$/m);
+    for (const f of ['index', 'faq', 'setup', 'lineup', 'privacy', '404']) {
+      expect(read(`../src/${f}.html`)).not.toMatch(/href="\/why/);
+    }
+    expect(read('../src/faq.html')).toContain('<title>FAQ — Fortcast</title>');
   });
 });

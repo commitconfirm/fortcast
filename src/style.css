@@ -933,6 +933,13 @@ button.chip:hover {
   gap: 0.5rem;
 }
 
+/* The second "or" stays with "Browse by genre" when the row wraps */
+.action-or-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 /* Bordered action button with a leading icon; reusable for any toggle that opens a panel */
 .action-button {
   display: inline-flex;

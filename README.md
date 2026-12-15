@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://fortcast.app">fortcast.app</a> · <a href="https://fortcast.app/setup">Setup Guide</a> · <a href="https://fortcast.app/lineup">Full Lineup</a> · <a href="https://fortcast.app/why">Why Client ID?</a> · <a href="https://fortcast.app/privacy">Privacy Policy</a>
+  <a href="https://fortcast.app">fortcast.app</a> · <a href="https://fortcast.app/setup">Setup Guide</a> · <a href="https://fortcast.app/lineup">Full Lineup</a> · <a href="https://fortcast.app/faq">Why Client ID?</a> · <a href="https://fortcast.app/privacy">Privacy Policy</a>
 </p>
 
 ---
@@ -47,9 +47,7 @@ Recommendations come from [Last.fm](https://www.last.fm/) similar-artist data co
 
 ### Why Do I Need a Client ID?
 
-Spotify's [February 2026 API changes](https://developer.spotify.com/blog/2026-02-06-update-on-developer-access-and-platform-security) restrict Development Mode apps to 5 authorized users. Rather than limiting Fortcast to 5 people, each user creates their own Spotify Developer app — making you user #1 on your own app. This is the only way an independent, open-source project can work within Spotify's current restrictions.
-
-For the full story on what changed and what Fortcast could be without these restrictions, see [Why Does Fortcast Need a Client ID?](https://fortcast.app/why)
+Spotify limits how many people a new app can serve while it is in development mode, so until Fortcast is approved for wider access each user creates their own Spotify Developer app and pastes its Client ID. You never need one to use Fortcast: typing a few artists works without it. See the [FAQ](https://fortcast.app/faq#client-id).
 
 **Requirements (Spotify only):**
 - Spotify Premium account (required by Spotify for Developer Mode)

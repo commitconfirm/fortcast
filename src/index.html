@@ -67,7 +67,10 @@
                 <button type="button" class="action-button" id="spotify-toggle" aria-expanded="false" aria-controls="spotify-panel"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v4"/></svg><span>Connect Spotify</span></button>
                 <button type="button" class="action-button" id="youtube-toggle" aria-expanded="false" aria-controls="youtube-panel" hidden><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v4"/></svg><span>Connect YouTube Music</span></button>
                 <button type="button" class="action-button" id="apple-toggle" aria-expanded="false" aria-controls="apple-panel" hidden><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v4"/></svg><span>Connect Apple Music</span></button>
-                <button type="button" class="action-button" id="genre-toggle" aria-expanded="false" aria-controls="genre-panel"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.5"/></svg><span>Browse by genre</span></button>
+                <span class="action-or-group">
+                  <span class="examples-label" aria-hidden="true">or</span>
+                  <button type="button" class="action-button" id="genre-toggle" aria-expanded="false" aria-controls="genre-panel"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.5"/></svg><span>Browse by genre</span></button>
+                </span>
               </div>
             </div>
             <p id="finder-scope" class="finder-scope muted">We asked the internet who sounds like the Treefort lineup and wrote down only that. So no, it hasn’t heard of everyone. Try another name or browse by genre.</p>
@@ -80,7 +83,7 @@
                 Because of Spotify's rules this needs <strong>Spotify Premium</strong> and a one-time setup: you create your own free
                 Spotify developer app and paste its Client ID here. It takes about five minutes on a computer.
               </p>
-              <p><a href="/setup">Setup guide</a> · <a href="/why">Why is this needed?</a></p>
+              <p><a href="/setup">Setup guide</a> · <a href="/faq#client-id">Why a Client ID?</a></p>
               <form id="spotify-form" class="spotify-form" novalidate>
                 <label for="client-id">Your Spotify Client ID</label>
                 <input id="client-id" name="client-id" type="text" inputmode="text" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="client-id-help client-id-error" />
@@ -203,7 +206,7 @@
                   <form id="playlist-form" class="spotify-form" novalidate>
                     <p id="playlist-client-saved" hidden>Your saved Client ID will be used. <button type="button" class="link-button" id="playlist-client-change">Use a different one</button></p>
                     <div id="playlist-client-fields" class="playlist-client-fields">
-                      <p>Because of Spotify's rules this needs <strong>Spotify Premium</strong> and a one-time setup: your own free Spotify developer app and its Client ID. <a href="/setup">Setup guide</a> · <a href="/why">Why is this needed?</a></p>
+                      <p>Because of Spotify's rules this needs <strong>Spotify Premium</strong> and a one-time setup: your own free Spotify developer app and its Client ID. <a href="/setup">Setup guide</a> · <a href="/faq#client-id">Why a Client ID?</a></p>
                       <label for="playlist-client-id">Your Spotify Client ID</label>
                       <input id="playlist-client-id" name="playlist-client-id" type="text" inputmode="text" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="playlist-client-id-error" />
                       <p id="playlist-client-id-error" class="field-error" role="alert"></p>
@@ -241,7 +244,7 @@
         <p class="disclaimer">What Fortcast reads from your accounts stays in your browser. <a href="/privacy">Privacy policy</a> · <button type="button" class="link-button" id="forget-footer">Forget my data</button></p>
         <p class="footer-links">
           <a href="/lineup">Full lineup data</a>
-          <a href="/why">Why a Client ID?</a>
+          <a href="/faq">FAQ</a>
           <a href="https://github.com/commitconfirm/fortcast">Source code (MIT)</a>
           <a href="https://claude.ai/code">Built with Claude Code</a>
         </p>
