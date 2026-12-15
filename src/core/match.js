@@ -38,6 +38,27 @@ export function matchEntry(entry, lineup) {
 }
 
 /**
+ * Prepare a library source's items for the pool: keep a platform id only where it names a lineup artist (so the entry
+ * matches by id), drop the rest (so it goes in by name, exactly like a source with no ids, and no id of the visitor's
+ * library that matching does not need is stored). Items that matched by id come first, so if the pool is full they are
+ * the ones kept (addBatch keeps the first of equal weights).
+ * @param {{ name: string, ids?: Record<string, string>, weight: number }[]} items
+ * @param {ReturnType<import('./lineup-index.js').prepareLineup>} lineup
+ * @param {string} platform e.g. 'appleMusic'
+ * @returns {{ items: { name: string, ids: Record<string, string>, weight: number }[], byId: number }} byId: items kept with an id
+ */
+export function keepLineupIds(items, lineup, platform) {
+  const withId = [];
+  const rest = [];
+  for (const item of Array.isArray(items) ? items : []) {
+    const id = item?.ids?.[platform];
+    if (typeof id === 'string' && lineup.byPlatformId(platform, id)) withId.push({ ...item, ids: { [platform]: id } });
+    else rest.push({ ...item, ids: {} });
+  }
+  return { items: [...withId, ...rest], byId: withId.length };
+}
+
+/**
  * Match every pool entry; one result per lineup artist, sorted by name.
  * `confirmed` is true when some entry matched by pick, or by id on a record that is not `unverified`; false for
  * name-only matches and for unverified lineup records matched by id. (A pick is the visitor's own choice of that

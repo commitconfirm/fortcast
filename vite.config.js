@@ -1,8 +1,9 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { copyFileSync } from 'fs';
+import { copyFileSync, readFileSync } from 'fs';
 import festival from './festival.config.js';
+import { appleMusicDefines } from './scripts/lib/apple-token.js';
 
 /**
  * Replace %FESTIVAL_*% tokens in every HTML entry (dev server and build).
@@ -46,7 +47,10 @@ function callbackPage() {
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-export default defineConfig({
+// The Apple Music developer token is signed here, at config time, from APPLE_MUSIC_* variables in the environment or in
+// .env.local (never committed). Missing variables turn the feature off with one notice; set variables that cannot make a
+// good token stop the build. Only the token, its expiry and its origins reach the bundle (scripts/lib/apple-token.js).
+export default defineConfig(({ command, mode }) => ({
   root: 'src',
   envDir: '..',
   publicDir: '../public',
@@ -54,6 +58,11 @@ export default defineConfig({
   define: {
     __FESTIVAL_YEAR__: JSON.stringify(festival.year),
     __EXAMPLE_ARTISTS__: JSON.stringify(festival.exampleArtists ?? []),
+    ...appleMusicDefines({
+      env: loadEnv(mode, __dirname, 'APPLE_MUSIC_'),
+      command,
+      readFile: (path) => readFileSync(path, 'utf8'),
+    }),
   },
   server: {
     port: 9090,
@@ -73,4 +82,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

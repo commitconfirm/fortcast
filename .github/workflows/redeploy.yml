@@ -1,0 +1,42 @@
+name: Redeploy
+
+# Rebuilds the site on Cloudflare Pages once a week, so the build signs a fresh Apple Music developer token before the
+# one in the live site runs out (APPLE_MUSIC_TOKEN_DAYS, default 45 days; see docs/ARCHITECTURE.md). The build itself
+# runs at Cloudflare, which holds the signing key; this job only calls the project's deploy hook. Without the
+# CLOUDFLARE_DEPLOY_HOOK secret it ends green with a notice.
+
+on:
+  schedule:
+    - cron: '23 9 * * 1' # Mondays 09:23 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: redeploy
+  cancel-in-progress: false
+
+jobs:
+  redeploy:
+    name: redeploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the Cloudflare Pages deploy hook
+        env:
+          DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::notice::CLOUDFLARE_DEPLOY_HOOK is not set, so no rebuild was started."
+            exit 0
+          fi
+          # The hook URL is a secret: it is never printed (curl's own output is discarded).
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --max-time 30 --request POST "$DEPLOY_HOOK") || {
+            echo "::error::The deploy hook could not be reached."
+            exit 1
+          }
+          if [ "${status#2}" = "$status" ]; then
+            echo "::error::The deploy hook answered HTTP $status."
+            exit 1
+          fi
+          echo "Rebuild started (HTTP $status)."

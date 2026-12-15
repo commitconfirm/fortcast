@@ -66,7 +66,11 @@
               <div class="action-row" role="group" aria-labelledby="alternatives-label">
                 <button type="button" class="action-button" id="spotify-toggle" aria-expanded="false" aria-controls="spotify-panel"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v4"/></svg><span>Connect Spotify</span></button>
                 <button type="button" class="action-button" id="youtube-toggle" aria-expanded="false" aria-controls="youtube-panel" hidden><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v4"/></svg><span>Connect YouTube Music</span></button>
+                <button type="button" class="action-button" id="apple-toggle" aria-expanded="false" aria-controls="apple-panel" hidden><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v4"/></svg><span>Connect Apple Music</span></button>
+                <span class="action-or-group">
+                  <span class="examples-label" aria-hidden="true">or</span>
                 <button type="button" class="action-button" id="genre-toggle" aria-expanded="false" aria-controls="genre-panel"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.5"/></svg><span>Browse by genre</span></button>
+                </span>
               </div>
             </div>
             <p id="finder-scope" class="finder-scope muted">We asked the internet who sounds like the Treefort lineup and wrote down only that. So no, it hasn’t heard of everyone. Try another name or browse by genre.</p>
@@ -136,6 +140,33 @@
                 </p>
               </form>
               <p id="youtube-status" class="spotify-status" role="alert"></p>
+            </section>
+
+            <section id="apple-panel" class="sub-panel apple-panel" aria-labelledby="apple-heading" hidden>
+              <h3 id="apple-heading" tabindex="-1">Connect your Apple Music library</h3>
+              <p id="apple-note" class="spotify-status" role="status"></p>
+              <div id="apple-intro">
+                <p>
+                  Fortcast can read the artists in your <strong>Apple Music library</strong> and add them to
+                  <strong>My artists</strong>. It reads nothing else. What it reads stays in your browser, and it changes
+                  nothing in your Apple Music account.
+                </p>
+                <p>
+                  Apple shows its own sign-in window, in a pop-up. You need an <strong>Apple Music subscription</strong>.
+                </p>
+                <p class="field-help">
+                  Fortcast signs out of Apple Music as soon as the import ends, so it keeps no access, and Refresh asks you to
+                  sign in again. Artists that Apple Music links to its catalogue are matched to the lineup by their Apple Music
+                  id; the others are matched by name and marked “unconfirmed”. The artists are kept on this device until you
+                  remove them or choose Forget my data.
+                </p>
+                <p class="playlist-buttons">
+                  <button type="button" class="btn btn-primary" id="apple-continue">Continue</button>
+                  <button type="button" class="btn btn-primary" id="apple-sign-in" hidden>Sign in to Apple Music</button>
+                  <button type="button" class="link-button" id="apple-cancel">Cancel</button>
+                </p>
+              </div>
+              <p id="apple-status" class="spotify-status" role="alert"></p>
             </section>
 
             <section id="genre-panel" class="sub-panel" aria-labelledby="genre-heading" hidden>
