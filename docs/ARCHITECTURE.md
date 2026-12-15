@@ -198,6 +198,7 @@ src/core/      pure logic, no DOM, no fetch — all unit tested
   share.js            picks ↔ URL fragment
   links.js            URL allow-list (shared with scripts/), verified link or generated search link per platform
   playlist.js         playlist plan (who gets tracks, the cap of 100 picks, who is left out), own-track choice, sharing tracks between artists in page order, newest releases, name, batching
+  spotify-client.js   the Spotify mode: sharedSpotifyClientId() (the shipped Client ID or null), spotifyMode(), isValidClientId
 src/data/load.js lazy, memoised loaders for the two JSON files
 src/sources/   one module per library source, same interface
   spotify.js     { id, label, isAvailable(), connect(clientId), isConnected(), fetchArtists(onProgress) → { items: [{ name, ids, weight }], songs, missing } }
@@ -205,11 +206,46 @@ src/sources/   one module per library source, same interface
   youtube.js     { id, label, isAvailable(), connect(), isConnected(), disconnect(), listPlaylists(), fetchArtists(playlists, onProgress) → { items: [{ name, weight }], liked, songs, skipped, playlistsRead, failed, cutShort, likedCapped } }
 src/app/state.js  pure view-model logic (no DOM): results, reasons, bands, suggestions, examples, share, diagnostics, every playlist message (panel, progress, outcome, failure), and the YouTube Music wording and 30-day expiry
 src/ui/        rendering and events only (playlist.js renders the playlist panel, progress and outcome; youtube.js the YouTube Music chooser)
-src/store.js   localStorage wrapper: versioned keys; pool, listen service, Client ID and the YouTube Music import time only, never tokens
+src/store.js   localStorage wrapper: versioned keys; pool, listen service, the visitor's own Client ID (none in shared mode) and the YouTube Music import time only, never tokens
 src/auth.js    PKCE login for one purpose at a time (library or playlist, each with its own scopes); the access token and its granted scopes in memory only
 src/youtube-auth.js  Google implicit-flow login for the YouTube Music import (youtube.readonly only); token and expiry in memory only
 src/youtube.config.js  the public Google OAuth client id (empty hides the YouTube Music entry point)
+src/spotify.config.js  the Spotify Client ID shipped with the site (empty: each visitor brings their own)
+scripts/lib/spotify-mode-html.js  build-time page variants for the two Spotify modes (used by vite.config.js)
 ```
+
+### Spotify modes: a Client ID per visitor, or one shipped with the site
+
+`src/spotify.config.js` decides which Spotify Client ID the site logs in with, and `sharedSpotifyClientId()` in
+`src/core/spotify-client.js` is the one predicate everything asks.
+
+- **Own (default, `SPOTIFY_CLIENT_ID = ''`).** Each visitor creates a Spotify developer app and pastes its Client ID
+  (a Development Mode app allows only 5 users). The panels have the Client ID field and the "Remember my Client ID"
+  checkbox, `/setup` is the guide and `/why` explains it.
+- **Shared (`SPOTIFY_CLIENT_ID` set to a 32-character Client ID).** Every login uses that id: `startAuth` and
+  `completeAuth` use it whatever the caller passes, still with one scope set per login (library or playlist). The
+  Spotify panel and the playlist panel show what is read or written and a Continue button, nothing about a Client ID.
+  The store keeps no Client ID: one saved earlier (either storage, either name) is removed when the store is created,
+  and saving refuses. The redirect URI logic is the same as in the other mode. Messages that spoke of "your Client ID"
+  (the daily limit, a refused request) have shared variants in `src/app/state.js`; a 403 or "user not registered" on
+  the token exchange, or a 403 on the first library read, says that Fortcast's Spotify connection is not open to
+  everyone yet.
+- **Pages.** The static pages mark the lines that differ with `<!--spotify:own-->`, `<!--spotify:shared-->` and
+  `<!--spotify:end-->`, each alone on its line. A Vite plugin keeps the lines of the current mode (dev server and
+  build) and removes the marker lines whole, so in own mode the pages are byte for byte what they were without
+  markers. In shared mode the footers drop the links to `/setup` and `/why`; both pages stay (people have them
+  bookmarked) and show a short note that no Client ID is needed, with a link home; `/why` keeps the "Formerly
+  Spotifort" line and "Use at your own risk", which the home footer then also shows; `/privacy` describes the shared
+  app. No script is involved, so the CSP is unchanged.
+- **Local development.** `VITE_SPOTIFY_CLIENT_ID` in `.env.local` fills the Client ID field on the dev server while
+  the shipped value is empty; a shipped value wins and the env value is then ignored. Production builds never use it.
+- **Checks.** `check:dist` is mode-aware: in own mode the app page must have the Client ID field; in shared mode no
+  page may have one or link to `/setup` or `/why`, and the shipped Client ID is not reported as a hard-coded secret
+  (any other is). A shipped value that is not a valid Client ID stops the build.
+
+To switch to shared mode: set `SPOTIFY_CLIENT_ID` in `src/spotify.config.js`, and register
+`https://fortcast.app/callback` (plus `http://127.0.0.1:9090/callback` for development) as redirect URIs on that
+Spotify app.
 
 Built first (everything above except `src/sources/` and `src/ui/`), with these precisions:
 

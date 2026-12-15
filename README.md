@@ -56,6 +56,15 @@ For the full story on what changed and what Fortcast could be without these rest
 - A desktop/laptop computer to create the Developer app (Spotify's dashboard doesn't work on mobile)
 - Once set up, Fortcast works on any device
 
+### Running the site with one shared Client ID
+
+The site can also ship one Client ID for every visitor, for a Spotify app that is allowed more than 5 users. It is off
+by default. To turn it on, set `SPOTIFY_CLIENT_ID` in `src/spotify.config.js` to that app's Client ID and register
+`https://fortcast.app/callback` (and `http://127.0.0.1:9090/callback` for development) as redirect URIs on it. Visitors
+then just choose "Connect Spotify": there is no Client ID to paste, nothing about a Client ID is stored, and the
+build turns `/setup` and `/why` into a short note and adjusts the privacy policy. A Client ID is public in this login
+flow; there is no client secret. See `docs/ARCHITECTURE.md`, "Spotify modes".
+
 ### Optional: connect YouTube Music
 
 Choose "or connect your YouTube Music library" and continue to Google. There is no setup: Fortcast has one Google login of its own. Google asks you to let Fortcast "View your YouTube account"; Fortcast only reads your Liked Music and any of your own playlists you choose, keeps the artists' names, and changes nothing in your YouTube account. The permission lasts an hour and stays in the tab's memory. Only songs on an artist's "Topic" channel name an artist, and YouTube gives no artist ids, so lineup matches are by name and marked "unconfirmed". One daily allowance of YouTube requests is shared by everyone using Fortcast.
