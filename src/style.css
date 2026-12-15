@@ -75,6 +75,11 @@ header h1 {
   margin-top: 0;
 }
 
+.intro {
+  max-width: 40rem;
+  margin: 0.5rem auto 0;
+}
+
 main {
   flex: 1;
 }

@@ -33,6 +33,16 @@ export function youtubeOfferedAt({ clientId, origin, registeredOrigins }) {
   return Boolean(clientId) && registeredOrigins.includes(origin);
 }
 
+/**
+ * Whether the page was opened with the review flag (?youtube=1), which shows the YouTube Music import while it is not
+ * open to every visitor.
+ * @param {string} search location.search
+ * @returns {boolean}
+ */
+export function youtubePreviewRequested(search) {
+  return new URLSearchParams(search || '').get('youtube') === '1';
+}
+
 /** How long before its expiry the Apple Music developer token is treated as expired (an import must not outlive it). */
 export const APPLE_TOKEN_MARGIN_MS = 10 * 60 * 1000;
 
