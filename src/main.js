@@ -14,6 +14,7 @@
 
 import { log } from './log.js';
 import { createStore, isValidClientId, DEFAULT_SERVICE } from './store.js';
+import { sharedSpotifyClientId } from './core/spotify-client.js';
 import { loadLineup, loadSimilarity } from './data/load.js';
 import { prepareLineup } from './core/lineup-index.js';
 import { prepareSimilarity } from './core/similarity-index.js';
@@ -25,7 +26,7 @@ import { PLATFORM_LABELS } from './core/links.js';
 import {
   MANUAL_SOURCES, addByName, addSuggestion, computeResults, diagnostics, formatCount, importSummaryText, libraryCount, poolChips, resolveName,
   sharePicks, shareUrl, sharedFromHash, suggestions, useRelativeBands, validExamples,
-  NO_DATA_ACTION_LABEL, noDataText, loginIsDead, playlistFailure, playlistIntro, playlistOutcome, playlistProgressText,
+  NO_DATA_ACTION_LABEL, noDataText, loginIsDead, playlistFailure, playlistIntro, playlistOutcome, playlistProgressText, spotifyImportFailureText,
   expireYouTube, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_RELOGIN_NOTE, youtubeRevokeNote,
 } from './app/state.js';
 import { clearAuth, completeAuth, cryptoAvailable, getAccessToken, hasScopes, startAuth, CryptoNotSupportedError, PLAYLIST_SCOPE } from './auth.js';
@@ -52,8 +53,16 @@ const YOUTUBE_ANSWERED = youtubeCallback !== null;
 
 const YEAR = __FESTIVAL_YEAR__;
 const EXAMPLES = __EXAMPLE_ARTISTS__;
-// A Client ID from .env.local is a development convenience only; it is never part of a production build.
-const ENV_CLIENT_ID = import.meta.env.DEV ? import.meta.env.VITE_SPOTIFY_CLIENT_ID || null : null;
+// The Client ID shipped with the site (src/spotify.config.js), or null when each visitor brings their own. When it is
+// set the page has no Client ID fields (the build leaves them out), nothing about a Client ID is stored, and every
+// Spotify login uses it.
+const SHARED_CLIENT_ID = sharedSpotifyClientId();
+const SHARED = SHARED_CLIENT_ID !== null;
+// A Client ID from .env.local is a development convenience only; it is never part of a production build, and it is not
+// used when the site ships its own.
+const ENV_CLIENT_ID = import.meta.env.DEV && !SHARED ? import.meta.env.VITE_SPOTIFY_CLIENT_ID || null : null;
+/** The label of the Spotify panel's submit button (the panel has only this button in shared mode). */
+const CONNECT_LABEL = SHARED ? 'Continue to Spotify' : 'Connect Spotify';
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -66,6 +75,7 @@ const el = {
   examples: $('examples'),
   spotifyToggle: $('spotify-toggle'),
   spotifyPanel: $('spotify-panel'),
+  spotifyHeading: $('spotify-heading'),
   spotifyForm: $('spotify-form'),
   clientId: $('client-id'),
   clientIdError: $('client-id-error'),
@@ -365,6 +375,10 @@ const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion:
 
 function openSpotifyPanel({ focus = false } = {}) {
   togglePanel(el.spotifyToggle, el.spotifyPanel, true);
+  if (SHARED) {
+    if (focus) el.spotifyHeading.focus();
+    return;
+  }
   if (!el.clientId.value) el.clientId.value = store.loadClientId() ?? ENV_CLIENT_ID ?? '';
   if (focus) el.clientId.focus();
 }
@@ -392,15 +406,20 @@ async function connectSpotify(clientId) {
   } catch (err) {
     log.error('Could not start the Spotify login:', err.message);
     el.connectBtn.disabled = false;
-    el.connectBtn.textContent = 'Connect Spotify';
+    el.connectBtn.textContent = CONNECT_LABEL;
     showSpotifyError(err.message);
   }
 }
 
 function onSpotifySubmit(e) {
   e.preventDefault();
-  el.clientIdError.textContent = '';
   el.spotifyStatus.textContent = '';
+  if (SHARED) {
+    store.savePool(app.pool); // make sure the pool survives the round trip
+    connectSpotify(SHARED_CLIENT_ID);
+    return;
+  }
+  el.clientIdError.textContent = '';
   const id = el.clientId.value.trim() || ENV_CLIENT_ID || '';
   if (!isValidClientId(id)) {
     el.clientIdError.textContent = id ? 'That does not look like a Client ID. It is 32 letters and numbers (not the Client Secret).' : 'Paste your Client ID first.';
@@ -420,7 +439,7 @@ function refreshSpotify() {
     runImport();
     return;
   }
-  const id = store.loadClientId() ?? ENV_CLIENT_ID;
+  const id = SHARED_CLIENT_ID ?? store.loadClientId() ?? ENV_CLIENT_ID;
   if (id) connectSpotify(id);
   else {
     openSpotifyPanel({ focus: true });
@@ -465,16 +484,17 @@ async function runImport() {
     setImporting(false);
     if (gen !== app.importGen) return renderPool();
     log.error('Spotify import failed:', err.message);
-    if (err.kind === 'auth') clearAuth(); // the dead token must not be reused by Refresh
+    // The dead token must not be reused by Refresh; in shared mode a refused read means this account is not let in.
+    if (err.kind === 'auth' || (SHARED && err.kind === 'forbidden')) clearAuth();
     renderPool();
-    setImportStatus(err.kind === 'auth' ? 'Your Spotify login has expired. Use Refresh to connect again.' : err.message || 'Reading your Spotify library failed. Please try again.');
+    setImportStatus(spotifyImportFailureText(err, { shared: SHARED }));
   }
 }
 
 async function handleCallback() {
   let done;
   try {
-    done = await completeAuth(store.loadClientId() ?? ENV_CLIENT_ID);
+    done = await completeAuth(SHARED_CLIENT_ID ?? store.loadClientId() ?? ENV_CLIENT_ID);
   } catch (err) {
     log.error('Callback error:', err.message);
     // err.purpose only decides which panel shows the message; it never starts anything.
@@ -639,9 +659,9 @@ async function handleYouTubeCallback(answer) {
 /** The Treefort picks in page order (matches, then recommendations), as the playlist engine wants them; capped at 100. */
 const currentPlan = () => playlistPlan(app.results ?? {}, app.lineup);
 
-/** A valid Client ID this device already has, or null. */
+/** The shipped Client ID, else a valid Client ID this device already has, or null. */
 const savedClientId = () => {
-  const id = store.loadClientId() ?? ENV_CLIENT_ID;
+  const id = SHARED_CLIENT_ID ?? store.loadClientId() ?? ENV_CLIENT_ID;
   return isValidClientId(id) ? id : null;
 };
 
@@ -674,6 +694,7 @@ function refreshPlaylistIntro() {
 
 /** The Client ID area: nothing when a playlist login is in memory, a "saved" line when one is stored, else the fields. */
 function showPlaylistClient({ tokenReady, fields = false }) {
+  if (SHARED) return; // the page has no Client ID area
   const saved = savedClientId();
   const showFields = !tokenReady && (fields || !saved);
   el.playlistClientSaved.hidden = tokenReady || showFields;
@@ -718,7 +739,7 @@ async function onPlaylistSubmit(e) {
     return;
   }
   el.playlistError.textContent = '';
-  el.playlistClientIdError.textContent = '';
+  if (!SHARED) el.playlistClientIdError.textContent = '';
   const plan = currentPlan();
   if (!plan.artists.length) {
     renderIntroNumbers();
@@ -729,7 +750,7 @@ async function onPlaylistSubmit(e) {
     return;
   }
   let id;
-  if (!el.playlistClientFields.hidden) {
+  if (!SHARED && !el.playlistClientFields.hidden) {
     id = el.playlistClientId.value.trim() || ENV_CLIENT_ID || '';
     if (!isValidClientId(id)) {
       el.playlistClientIdError.textContent = id ? 'That does not look like a Client ID. It is 32 letters and numbers (not the Client Secret).' : 'Paste your Client ID first.';
@@ -780,7 +801,7 @@ function showPlaylistProgress(text) {
 }
 
 function showPlaylistFailure(err) {
-  const vm = playlistFailure(err);
+  const vm = playlistFailure(err, { shared: SHARED });
   const heading = renderPlaylistFailure(el.playlistResult, vm);
   el.playlistDone.hidden = false;
   announce(el.announcer, vm.announce);
@@ -861,7 +882,7 @@ async function runPlaylist() {
     showPlaylistFailure(outcome.failure);
     return;
   }
-  const vm = playlistOutcome(outcome.result, { beyondCap: outcome.beyondCap });
+  const vm = playlistOutcome(outcome.result, { beyondCap: outcome.beyondCap, shared: SHARED });
   if (loginIsDead(outcome.result?.error?.cause)) clearAuth(); // adding stopped on a 401/403: this token cannot go on
   if (vm.status !== 'empty') app.playlistMade = true; // made, or may have been
   app.playlistVm = vm;
@@ -934,11 +955,13 @@ function forgetEverything() {
   el.playlistResult.hidden = true;
   el.playlistDone.hidden = true;
   app.playlistVm = null;
-  el.playlistClientId.value = '';
-  el.playlistClientId.removeAttribute('aria-invalid');
-  el.playlistClientIdError.textContent = '';
+  if (!SHARED) {
+    el.playlistClientId.value = '';
+    el.playlistClientId.removeAttribute('aria-invalid');
+    el.playlistClientIdError.textContent = '';
+    el.playlistRemember.checked = true;
+  }
   el.playlistError.textContent = '';
-  el.playlistRemember.checked = true;
   app.playlistMade = false;
   app.importGen++; // an import still running is discarded when it ends
   const revoked = revokeYouTube(); // before the token is dropped below; best effort
@@ -947,10 +970,12 @@ function forgetEverything() {
   app.service = DEFAULT_SERVICE;
   app.expanded.clear();
   app.genreSelected.clear();
-  el.clientId.value = '';
-  el.clientId.removeAttribute('aria-invalid');
-  el.clientIdError.textContent = '';
-  el.remember.checked = true;
+  if (!SHARED) {
+    el.clientId.value = '';
+    el.clientId.removeAttribute('aria-invalid');
+    el.clientIdError.textContent = '';
+    el.remember.checked = true;
+  }
   el.importStatus.hidden = true;
   el.shareOutput.hidden = true;
   el.spotifyStatus.textContent = '';
@@ -1043,7 +1068,7 @@ function wireStaticControls() {
       el.playlistBtn.focus();
     });
   }
-  el.playlistClientChange.addEventListener('click', () => {
+  el.playlistClientChange?.addEventListener('click', () => {
     showPlaylistClient({ tokenReady: false, fields: true });
     el.playlistClientId.focus();
   });
@@ -1054,7 +1079,7 @@ function wireStaticControls() {
   window.addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
     el.connectBtn.disabled = false;
-    el.connectBtn.textContent = 'Connect Spotify';
+    el.connectBtn.textContent = CONNECT_LABEL;
     resetYouTubeContinue();
     if (!app.playlistBusy) {
       el.playlistContinue.disabled = false;

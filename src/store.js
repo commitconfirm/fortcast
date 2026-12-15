@@ -1,4 +1,4 @@
-// Persistence: the artist pool, the Spotify Client ID, the listen-service preference and the time of the last YouTube
+// Persistence: the artist pool, the visitor's own Spotify Client ID (none when the site ships one), the listen-service preference and the time of the last YouTube
 // Music import (YouTube's rules limit how long its data may be kept), nothing else. There is deliberately no generic
 // set(key, value): access and refresh tokens must never reach storage. Storage objects are injected so this runs
 // (and is tested) without a browser. Every storage call is wrapped: a missing or throwing storage (private mode,
@@ -6,6 +6,7 @@
 // localStorage only, never cookies. docs/ARCHITECTURE.md, "Persistence".
 
 import { deserialise, emptyPool, serialise } from './core/pool.js';
+import { isValidClientId, sharedSpotifyClientId } from './core/spotify-client.js';
 
 export const POOL_KEY = 'fortcast:v1:pool';
 export const CLIENT_ID_KEY = 'fortcast:v1:clientId';
@@ -18,7 +19,7 @@ export const LEGACY_KEYS = {
   [SERVICE_KEY]: 'spotifort:v1:service',
   [YOUTUBE_IMPORTED_KEY]: 'spotifort:v1:youtubeImportedAt',
 };
-const CLIENT_ID_PATTERN = /^[a-f0-9]{32}$/i;
+export { isValidClientId };
 
 /** Listen services a visitor can choose; the first is the default. Same ids as LISTEN_PLATFORMS in core/links.js. */
 export const SERVICES = ['spotify', 'appleMusic', 'youtubeMusic', 'tidal', 'bandcamp'];
@@ -30,14 +31,6 @@ export const DEFAULT_SERVICE = 'spotify';
  */
 export function isValidService(value) {
   return typeof value === 'string' && SERVICES.includes(value);
-}
-
-/**
- * @param {unknown} id
- * @returns {boolean} true for a 32-hex-character Spotify Client ID
- */
-export function isValidClientId(id) {
-  return typeof id === 'string' && CLIENT_ID_PATTERN.test(id);
 }
 
 /** Resolve a browser storage lazily; accessing it can itself throw (blocked site data). */
@@ -60,11 +53,14 @@ function attempt(storage, fn) {
 }
 
 /**
- * @param {{ local?: Storage|null, session?: Storage|null }} [storages] defaults to the browser's localStorage and sessionStorage
+ * @param {{ local?: Storage|null, session?: Storage|null, shared?: boolean }} [storages] defaults to the browser's
+ *   localStorage and sessionStorage. `shared` (default: whether the site ships a Spotify Client ID) means no Client ID
+ *   is ever stored: one saved earlier is removed at once, saving refuses and loading gives null.
  */
 export function createStore(storages = {}) {
   const local = 'local' in storages ? storages.local : browserStorage('localStorage');
   const session = 'session' in storages ? storages.session : browserStorage('sessionStorage');
+  const shared = 'shared' in storages ? Boolean(storages.shared) : sharedSpotifyClientId() !== null;
 
   // In-memory copies, used only for a value that could not be written to storage.
   let memClientId = null;
@@ -92,23 +88,29 @@ export function createStore(storages = {}) {
     }
   }
 
+  // The site ships its own Client ID: a visitor's own, saved before, is no longer used, so it is not kept either.
+  if (shared) {
+    for (const storage of [local, session]) removeBoth(storage, CLIENT_ID_KEY);
+  }
+
   return {
     /**
      * Save the Client ID: localStorage when `remember`, otherwise sessionStorage (and removed from the other).
      * @param {string} id
      * @param {{ remember?: boolean }} [options]
-     * @returns {boolean} false if the id is not a valid Client ID (nothing is stored)
+     * @returns {boolean} false if the id is not a valid Client ID, or the site ships its own (nothing is stored)
      */
     saveClientId(id, { remember = false } = {}) {
-      if (!isValidClientId(id)) return false;
+      if (shared || !isValidClientId(id)) return false;
       const [target, other] = remember ? [local, session] : [session, local];
       removeBoth(other, CLIENT_ID_KEY);
       memClientId = write(target, CLIENT_ID_KEY, id) ? null : id;
       return true;
     },
 
-    /** @returns {string|null} a valid stored Client ID; invalid stored values are discarded */
+    /** @returns {string|null} a valid stored Client ID; invalid stored values are discarded; always null when shared */
     loadClientId() {
+      if (shared) return null;
       for (const storage of [local, session]) {
         const { ok, value } = read(storage, CLIENT_ID_KEY);
         if (!ok || value === null) continue;

@@ -1,6 +1,10 @@
 // The login purpose round trip and the in-memory scopes. No DOM environment: the few browser globals auth.js touches
 // (window.location/history, sessionStorage, document for the redirect anchor, fetch) are stubbed per test.
 import { describe, it, expect, vi, afterEach } from 'vitest';
+
+// These tests cover the default mode, where each visitor brings their own Client ID (tests/spotify-mode.test.js covers
+// the shared one), whatever src/spotify.config.js holds.
+vi.mock('../src/spotify.config.js', () => ({ SPOTIFY_CLIENT_ID: '' }));
 import { clearAuth, completeAuth, getAccessToken, hasScopes, startAuth, LIBRARY_SCOPES, PLAYLIST_SCOPE } from '../src/auth.js';
 
 const CLIENT = 'a'.repeat(32);

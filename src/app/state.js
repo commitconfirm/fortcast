@@ -11,6 +11,7 @@ import { recommend, BAND_GOOD, BAND_STRONG } from '../core/recommend.js';
 import { listenLinks, spotifyArtistUrl } from '../core/links.js';
 import { decodeShare, encodeShare } from '../core/share.js';
 import { LEFT_OUT, MAX_PLAYLIST_ARTISTS, TRACKS_PER_ARTIST, planEstimate } from '../core/playlist.js';
+import { SPOTIFY_NOT_OPEN_MESSAGE } from '../core/spotify-client.js';
 
 /** Sources the visitor adds one artist at a time; everything else is a library import shown as one summary chip. */
 export const MANUAL_SOURCES = [SOURCE_TYPED, SOURCE_PICKED];
@@ -434,17 +435,36 @@ const RELEASES_STOP_TEXT = {
   rate: 'Spotify started refusing requests (too many requests) while we were looking at newest releases, so the artists not yet looked up were left out. If that was a daily limit, it can take up to a day to clear.',
 };
 
+// When the site ships its own Client ID (shared mode) the daily limit is Fortcast's, shared by every visitor, and a
+// refusal is most likely Spotify not letting this account in yet: these replace the entries that mention "your Client ID".
+const SHARED_SEARCH_STOP_TEXT = {
+  ...SEARCH_STOP_TEXT,
+  quota: 'Spotify’s daily search limit for Fortcast was reached part-way through, so for the remaining artists we looked at their newest releases instead. The limit can take up to a day to clear.',
+};
+const SHARED_RELEASES_STOP_TEXT = {
+  ...RELEASES_STOP_TEXT,
+  quota: 'Spotify’s daily limit for Fortcast was reached while we were looking at newest releases, so the artists not yet looked up were left out. The limit can take up to a day to clear.',
+};
+
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 const own = (table, key) => (typeof key === 'string' && hasOwn(table, key) ? table[key] : null);
 
-/** Why search was switched off part-way (createPlaylist's searchStopReason), or null. */
-export function searchStopText(reason) {
-  return own(SEARCH_STOP_TEXT, reason);
+/**
+ * Why search was switched off part-way (createPlaylist's searchStopReason), or null.
+ * @param {string} reason
+ * @param {{ shared?: boolean }} [options] `shared`: the site ships its own Client ID
+ */
+export function searchStopText(reason, { shared = false } = {}) {
+  return own(shared ? SHARED_SEARCH_STOP_TEXT : SEARCH_STOP_TEXT, reason);
 }
 
-/** Why the newest-releases route stopped (createPlaylist's releasesStopReason), or null. */
-export function releasesStopText(reason) {
-  return own(RELEASES_STOP_TEXT, reason);
+/**
+ * Why the newest-releases route stopped (createPlaylist's releasesStopReason), or null.
+ * @param {string} reason
+ * @param {{ shared?: boolean }} [options] `shared`: the site ships its own Client ID
+ */
+export function releasesStopText(reason, { shared = false } = {}) {
+  return own(shared ? SHARED_RELEASES_STOP_TEXT : RELEASES_STOP_TEXT, reason);
 }
 
 const nonNegative = (n) => (Number.isFinite(n) && n > 0 ? n : 0);
@@ -452,12 +472,13 @@ const nonNegative = (n) => (Number.isFinite(n) && n > 0 ? n : 0);
 /**
  * What the panel says after createPlaylist resolved. Reads `status` first and never `error`.
  * @param {object} result from createPlaylist
- * @param {{ beyondCap?: number }} [options] the plan's count of picks beyond the cap
+ * @param {{ beyondCap?: number, shared?: boolean }} [options] the plan's count of picks beyond the cap; whether the site
+ *   ships its own Client ID
  * @returns {{ status: string, heading: string, lines: string[], link: { url: string, text: string, label: string }|null,
  *   visibility: boolean, notes: string[], capNote: string|null, newest: { label: string, names: string[] }|null,
  *   leftOut: { reason: string, label: string, artists: { n: number, name: string }[] }[], announce: string }}
  */
-export function playlistOutcome(result, { beyondCap = 0 } = {}) {
+export function playlistOutcome(result, { beyondCap = 0, shared = false } = {}) {
   const status = result?.status;
   const name = typeof result?.name === 'string' && result.name ? result.name : '';
   const quoted = name ? `“${name}”` : 'the playlist';
@@ -479,7 +500,7 @@ export function playlistOutcome(result, { beyondCap = 0 } = {}) {
       announce: 'Spotify did not confirm that the playlist was made. Look in your Spotify library before making another.',
     };
   }
-  const notes = [searchStopText(result.searchStopReason), releasesStopText(result.releasesStopReason)].filter(Boolean);
+  const notes = [searchStopText(result.searchStopReason, { shared }), releasesStopText(result.releasesStopReason, { shared })].filter(Boolean);
   const leftOut = leftOutGroups(result.leftOut);
   const capNote = beyondCapText(beyondCap);
   if (status === 'empty') {
@@ -549,14 +570,23 @@ const FAILURE_TEXT = {
 };
 FAILURE_TEXT.scope = FAILURE_TEXT.forbidden;
 
+const SHARED_FAILURE_TEXT = {
+  ...FAILURE_TEXT,
+  forbidden: 'Spotify refused the request, so nothing was created. Check that you approved the playlist permission. Fortcast’s Spotify connection is also not open to everyone yet, so Spotify may not have let this account in.',
+  quota: 'Spotify’s daily limit for Fortcast has been reached, so nothing was created. It can take up to a day to clear.',
+};
+SHARED_FAILURE_TEXT.scope = SHARED_FAILURE_TEXT.forbidden;
+
 /**
  * What the panel says when createPlaylist rejected (nothing was created), or the run could not start.
  * @param {{ kind?: string }|null|undefined} err
+ * @param {{ shared?: boolean }} [options] `shared`: the site ships its own Client ID
  * @returns {{ kind: string, heading: string, text: string, announce: string }}
  */
-export function playlistFailure(err) {
-  const kind = typeof err?.kind === 'string' && hasOwn(FAILURE_TEXT, err.kind) ? err.kind : 'other';
-  const text = FAILURE_TEXT[kind] ?? 'Something went wrong before the playlist was made, so nothing was created. You can try again.';
+export function playlistFailure(err, { shared = false } = {}) {
+  const table = shared ? SHARED_FAILURE_TEXT : FAILURE_TEXT;
+  const kind = typeof err?.kind === 'string' && hasOwn(table, err.kind) ? err.kind : 'other';
+  const text = table[kind] ?? 'Something went wrong before the playlist was made, so nothing was created. You can try again.';
   return { kind, heading: 'No playlist was made', text, announce: `No playlist was made. ${text}` };
 }
 
@@ -569,6 +599,20 @@ export function playlistFailure(err) {
  */
 export function loginIsDead(kind) {
   return kind === 'auth' || kind === 'forbidden';
+}
+
+/**
+ * What the "My artists" status line says when a Spotify library import failed.
+ * @param {{ kind?: string, message?: string }|null|undefined} err a SpotifyError (src/sources/spotify.js)
+ * @param {{ shared?: boolean }} [options] `shared`: the site ships its own Client ID. A refused library read (403) then
+ *   most likely means Spotify does not let this account in yet, and the daily limit is Fortcast's, not the visitor's.
+ * @returns {string}
+ */
+export function spotifyImportFailureText(err, { shared = false } = {}) {
+  if (err?.kind === 'auth') return 'Your Spotify login has expired. Use Refresh to connect again.';
+  if (shared && err?.kind === 'forbidden') return SPOTIFY_NOT_OPEN_MESSAGE;
+  if (shared && err?.kind === 'quota') return 'Spotify’s daily limit for Fortcast has been reached. It can take up to a day to clear.';
+  return err?.message || 'Reading your Spotify library failed. Please try again.';
 }
 
 
