@@ -29,7 +29,7 @@ import {
   MANUAL_SOURCES, addByName, addSuggestion, computeResults, diagnostics, formatCount, importSummaryText, libraryCount, poolChips, resolveName,
   sharePicks, shareUrl, sharedFromHash, suggestions, useRelativeBands, validExamples,
   NO_DATA_ACTION_LABEL, noDataText, loginIsDead, playlistFailure, playlistIntro, playlistOutcome, playlistProgressText, spotifyImportFailureText,
-  expireYouTube, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_PAUSED_NOTE, YOUTUBE_RELOGIN_NOTE, youtubeRevokeNote,
+  expireYouTube, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_PAUSED_NOTE, YOUTUBE_RELOGIN_NOTE, YOUTUBE_REMOVED_NOTE, youtubeRevokeNote,
   APPLE_LOADING_NOTE, APPLE_READY_NOTE, APPLE_REFRESH_NOTE, APPLE_UNAVAILABLE_NOTE, appleFailure, appleImportSummary, appleProgressText, appleStartBlock,
 } from './app/state.js';
 import { clearAuth, completeAuth, cryptoAvailable, getAccessToken, hasScopes, startAuth, CryptoNotSupportedError, PLAYLIST_SCOPE } from './auth.js';
@@ -267,7 +267,7 @@ function renderPool() {
       el.importStatus.hidden = true;
       renderPool();
       const removed =
-        sourceId === YOUTUBE ? 'Removed your YouTube Music artists.' : sourceId === APPLE ? 'Removed your Apple Music artists.' : 'Removed your Spotify library.';
+        sourceId === YOUTUBE ? YOUTUBE_REMOVED_NOTE : sourceId === APPLE ? 'Removed your Apple Music artists.' : 'Removed your Spotify library.';
       announce(el.announcer, removed);
       focusAfterRemoval(el.poolChips, 0, el.input);
       revoked?.then((note) => note && announce(el.announcer, `${removed} ${note}`));
@@ -1144,7 +1144,7 @@ function forgetEverything() {
   if (window.location.hash) window.history.replaceState(null, document.title, window.location.pathname);
   showNormal();
   setPool(emptyPool(), { save: false, announceChange: false });
-  const doneText = 'Done. Everything this site remembered on this device has been cleared.';
+  const doneText = 'Done. Everything this site remembered on this device has been cleared. Nothing in your music accounts was deleted or changed.';
   showMessage(doneText);
   revoked.then((note) => {
     if (note && el.message.textContent === doneText) showMessage(`${doneText} ${note}`);

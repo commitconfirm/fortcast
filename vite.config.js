@@ -98,6 +98,7 @@ export default defineConfig(({ command, mode }) => ({
         setup: resolve(__dirname, 'src/setup.html'),
         faq: resolve(__dirname, 'src/faq.html'),
         privacy: resolve(__dirname, 'src/privacy.html'),
+        terms: resolve(__dirname, 'src/terms.html'),
         notfound: resolve(__dirname, 'src/404.html'),
       },
     },
