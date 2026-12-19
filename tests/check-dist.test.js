@@ -300,7 +300,7 @@ describe('the FAQ page', () => {
     const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
     expect(read('../vite.config.js')).toContain("src/faq.html");
     expect(read('../public/_redirects')).toMatch(/^\/why \/faq 301$/m);
-    for (const f of ['index', 'faq', 'setup', 'lineup', 'privacy', '404']) {
+    for (const f of ['index', 'faq', 'setup', 'lineup', 'privacy', 'terms', '404']) {
       expect(read(`../src/${f}.html`)).not.toMatch(/href="\/why/);
     }
     expect(read('../src/faq.html')).toContain('<title>FAQ — Fortcast</title>');

@@ -632,6 +632,8 @@ export const YOUTUBE_MAX_AGE_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const YOUTUBE_EXPIRED_NOTICE = 'Your YouTube Music artists were removed after 30 days, as YouTube’s rules require. Connect again to refresh them.';
+// Said when the YouTube Music artists are removed: YouTube's rules ask that the deletion notice says YouTube's own data is untouched.
+export const YOUTUBE_REMOVED_NOTE = 'Removed your YouTube Music artists. Nothing on YouTube was deleted or changed.';
 export const YOUTUBE_REVOKED_NOTE = 'Fortcast’s access to your YouTube account was taken back.';
 export const YOUTUBE_REVOKE_FAILED_NOTE = 'Google would not confirm that Fortcast’s access was taken back. You can do it in your Google Account permissions.';
 

@@ -234,7 +234,7 @@ describe('applySpotifyMode', () => {
 });
 
 describe('the pages in each mode', () => {
-  const NAMES = ['index.html', 'setup.html', 'faq.html', 'privacy.html', 'lineup.html', '404.html'];
+  const NAMES = ['index.html', 'setup.html', 'faq.html', 'privacy.html', 'terms.html', 'lineup.html', '404.html'];
   const source = Object.fromEntries(NAMES.map((n) => [n, readFileSync(new URL(`../src/${n}`, import.meta.url), 'utf8')]));
   const build = (mode) => Object.fromEntries(NAMES.map((n) => [n, applySpotifyMode(source[n], mode)]));
   const own = build('own');
