@@ -1,6 +1,5 @@
 // One lineup artist as a list row: [+] expansion (similar lineup artists), name, optional marker and reason, a
-// listen link for the chosen service and a "more" control with the other services, and a play button for a short
-// clip when the artist has an Apple Music artist id. Used by every list on the page.
+// listen link for the chosen service and a "more" control with the other services. Used by every list on the page.
 
 import { listenFor, similarFor, UNCONFIRMED_NOTE } from '../app/state.js';
 import { h, externalLink } from './dom.js';
