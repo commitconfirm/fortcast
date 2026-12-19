@@ -6,7 +6,8 @@
 // the `next` link Apple returns drops `limit` and `include`, so each page's URL is built here with its own `offset` and
 // `next` is only read as "there is more"; about 6% of library artists have no catalogue artist (then there is no id and
 // the artist goes in by name); no rate-limit headers are exposed. The first page gives meta.total, the rest are read at
-// most CONCURRENCY at a time. A 4xx is never retried; a network error or 5xx is retried once.
+// most CONCURRENCY at a time. A network error or 5xx is retried once. A 429 (Apple's rate limit, seen on a first import
+// from a phone) is retried up to RATE_RETRIES times after a growing pause; any other 4xx is never retried.
 //
 // The developer token (src/apple.config.js) and the visitor's Music User Token (from MusicKit JS, src/apple-auth.js)
 // are only ever sent to https://api.music.apple.com/v1/. The paging logic takes an injected fetch and sleep and is unit
@@ -22,7 +23,10 @@ export const SOURCE_ID = 'apple';
 const API_BASE = 'https://api.music.apple.com/v1/';
 /** The largest page Apple accepts for library artists (101 answers 400). */
 export const PAGE_LIMIT = 100;
-export const CONCURRENCY = 4;
+export const CONCURRENCY = 2;
+/** How often one request is tried again after a 429, and the pause before the first retry (doubled each time). */
+export const RATE_RETRIES = 3;
+export const RATE_PAUSE_MS = 2000;
 /** Library artists read at most in one import. */
 export const ARTIST_CAP = 10000;
 /** A library artist: the visitor saved at least one of their songs (the count is not known), as one liked song. */
@@ -69,6 +73,7 @@ export function createAppleApi({ developerToken, userToken, fetch: fetchFn = (..
     const init = { headers: { Authorization: `Bearer ${developerToken}`, 'Music-User-Token': userToken } };
     if (signal) init.signal = signal;
     const stopped = () => new AppleMusicError('The import was stopped.', { kind: 'aborted' });
+    let rateTries = 0;
     for (let attempt = 1; ; attempt++) {
       if (signal?.aborted) throw stopped();
       let res;
@@ -89,7 +94,14 @@ export function createAppleApi({ developerToken, userToken, fetch: fetchFn = (..
       }
       if (res.status === 401) throw new AppleMusicError(SIGN_IN_MESSAGE, { kind: 'auth', status: 401 });
       if (res.status === 403) throw new AppleMusicError('Apple Music did not allow this request.', { kind: 'forbidden', status: 403 });
-      if (res.status === 429) throw new AppleMusicError(BUSY_MESSAGE, { kind: 'rate', status: 429 });
+      if (res.status === 429) {
+        if (rateTries < RATE_RETRIES && !signal?.aborted) {
+          await sleep(RATE_PAUSE_MS * 2 ** rateTries++);
+          attempt--; // a rate-limit wait does not use up the one retry for a network error or 5xx
+          continue;
+        }
+        throw new AppleMusicError(BUSY_MESSAGE, { kind: 'rate', status: 429 });
+      }
       throw new AppleMusicError(`Apple Music returned an error (${res.status}). Please try again.`, { kind: 'http', status: res.status });
     }
   }
