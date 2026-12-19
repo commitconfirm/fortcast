@@ -6,7 +6,6 @@ import { listenFor, similarFor, UNCONFIRMED_NOTE } from '../app/state.js';
 import { h, externalLink } from './dom.js';
 import { listenLink } from './brand.js';
 import { unconfirmedBadge } from './tooltip.js';
-import { clipControls } from './clip-player.js';
 
 /**
  * Listen link for the chosen service plus the "more" control and its hidden list.
@@ -108,8 +107,6 @@ export function artistRow({ artist, lineup, service, idBase, reason, unconfirmed
   toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
 
   const { links, more, spotify } = listenControls(artist, service, idBase);
-  const clip = clipControls(artist, idBase);
-  if (clip) links.prepend(clip.button);
   const name = h('span', { className: 'artist-name', text: artist.name });
   const badges = [];
   const reasonLine = reason?.length ? reasonParagraph(reason) : null;
@@ -120,7 +117,6 @@ export function artistRow({ artist, lineup, service, idBase, reason, unconfirmed
     // With the Spotify logo the listen controls need a line of their own, under the name (as on a phone).
     { className: spotify ? 'artist-item artist-item--spotify' : 'artist-item' },
     h('div', { className: 'artist-row' }, toggle, h('div', { className: 'artist-main' }, name, ...badges, reasonLine), links),
-    clip?.info ?? null,
     more,
     related
   );
