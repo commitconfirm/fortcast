@@ -43,3 +43,19 @@ describe('terms of use', () => {
     }
   });
 });
+
+describe('Spotify terms and disconnect instructions', () => {
+  const terms = readFileSync(new URL('../src/terms.html', import.meta.url), 'utf8');
+  const flat = (t) => t.replace(/\s+/g, ' ');
+  const APPS = 'https://www.spotify.com/account/apps/';
+  it('/terms has the Spotify section with the required clauses and the Apps page link', () => {
+    expect(terms).toContain('id="spotify"');
+    expect(flat(terms)).toContain('third-party beneficiary');
+    expect(flat(terms)).toContain('makes no warranties or representations on behalf of Spotify');
+    expect(terms).toContain(APPS);
+  });
+  it('/privacy links the Apps page and says Spotify artists are kept for at most 30 days', () => {
+    expect(html).toContain(APPS);
+    expect(flat(html)).toContain('stored only on your device, for at most 30 days after the import');
+  });
+});

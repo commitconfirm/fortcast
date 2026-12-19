@@ -12,6 +12,7 @@ export const POOL_KEY = 'fortcast:v1:pool';
 export const CLIENT_ID_KEY = 'fortcast:v1:clientId';
 export const SERVICE_KEY = 'fortcast:v1:service';
 export const YOUTUBE_IMPORTED_KEY = 'fortcast:v1:youtubeImportedAt';
+export const SPOTIFY_IMPORTED_KEY = 'fortcast:v1:spotifyImportedAt'; // no legacy name: it began after the rename
 /** The names the same values had before the rename to Fortcast: each current key and the key it replaces. */
 export const LEGACY_KEYS = {
   [POOL_KEY]: 'spotifort:v1:pool',
@@ -67,6 +68,7 @@ export function createStore(storages = {}) {
   let memPool = null;
   let memService = null;
   let memYouTubeImportedAt = null;
+  let memSpotifyImportedAt = null;
 
   const read = (storage, key) => attempt(storage, (s) => s.getItem(key));
   const write = (storage, key, value) => attempt(storage, (s) => (s.setItem(key, value), true)).ok;
@@ -185,15 +187,45 @@ export function createStore(storages = {}) {
       memYouTubeImportedAt = null;
     },
 
-    /** Clear the pool, the Client ID, the service preference and the YouTube import time from both storages and memory. */
+    /**
+     * Remember when the Spotify library artists in the pool were imported (localStorage, milliseconds since the epoch).
+     * @param {number} time
+     * @returns {boolean} false for a value that is not a positive whole number (nothing is stored)
+     */
+    saveSpotifyImportedAt(time) {
+      if (!Number.isSafeInteger(time) || time <= 0) return false;
+      memSpotifyImportedAt = write(local, SPOTIFY_IMPORTED_KEY, String(time)) ? null : time;
+      return true;
+    },
+
+    /** @returns {number|null} the stored import time; a malformed stored value is discarded */
+    loadSpotifyImportedAt() {
+      const { ok, value } = read(local, SPOTIFY_IMPORTED_KEY);
+      if (ok && value !== null) {
+        const time = /^\d{1,16}$/.test(value) ? Number(value) : NaN;
+        if (Number.isSafeInteger(time) && time > 0) return time;
+        remove(local, SPOTIFY_IMPORTED_KEY);
+      }
+      return memSpotifyImportedAt;
+    },
+
+    /** Forget the Spotify import time (its artists were removed from the pool). */
+    clearSpotifyImportedAt() {
+      removeBoth(local, SPOTIFY_IMPORTED_KEY);
+      memSpotifyImportedAt = null;
+    },
+
+    /** Clear the pool, the Client ID, the service preference and the import times from both storages and memory. */
     forgetAll() {
       for (const storage of [local, session]) {
         for (const key of Object.keys(LEGACY_KEYS)) removeBoth(storage, key);
+        removeBoth(storage, SPOTIFY_IMPORTED_KEY);
       }
       memClientId = null;
       memPool = null;
       memService = null;
       memYouTubeImportedAt = null;
+      memSpotifyImportedAt = null;
     },
   };
 }

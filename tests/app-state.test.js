@@ -9,7 +9,7 @@ import {
   useRelativeBands, validExamples, LARGE_POOL, RELATIVE_STRONG,
   playlistIntro, playlistProgressText, leftOutGroups, searchStopText, releasesStopText, playlistOutcome, playlistFailure,
   PLAYLIST_VISIBILITY_NOTE, beyondCapText, loginIsDead,
-  NO_DATA_ACTION_LABEL, noDataText, expireYouTube, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_MAX_AGE_DAYS,
+  NO_DATA_ACTION_LABEL, noDataText, expireYouTube, expireSpotify, SPOTIFY_EXPIRED_NOTICE, SPOTIFY_REMOVED_NOTE, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_MAX_AGE_DAYS,
 } from '../src/app/state.js';
 import { matchPool } from '../src/core/match.js';
 
@@ -592,6 +592,35 @@ describe('YouTube Music', () => {
     });
     it('the notice says why and what to do', () => {
       expect(YOUTUBE_EXPIRED_NOTICE).toBe('Your YouTube Music artists were removed after 30 days, as YouTube’s rules require. Connect again to refresh them.');
+    });
+  });
+
+  describe('expireSpotify', () => {
+    it('keeps the artists for 30 days', () => {
+      const pool = mixed();
+      expect(expireSpotify(pool, NOW - 30 * DAY, NOW)).toEqual({ pool, expired: false, clearTime: false, stampNow: false });
+    });
+    it('removes only the Spotify source after 30 days; the other sources stay', () => {
+      const r = expireSpotify(mixed(), NOW - 30 * DAY - 1, NOW);
+      expect(r).toMatchObject({ expired: true, clearTime: true, stampNow: false });
+      expect(r.pool.entries.map((e) => [e.name, e.sources])).toEqual([['Outsider', ['typed']], ['Alpha', ['youtube']], ['Beta', ['youtube']]]);
+    });
+    it('treats a far-future time as expired', () => {
+      expect(expireSpotify(mixed(), NOW + 2 * DAY, NOW).expired).toBe(true);
+      expect(expireSpotify(mixed(), NOW + DAY / 2, NOW).expired).toBe(false);
+    });
+    it('does not remove a pool with Spotify artists but no valid time: it asks to stamp now', () => {
+      const pool = mixed();
+      for (const t of [null, NaN, 0]) expect(expireSpotify(pool, t, NOW)).toEqual({ pool, expired: false, clearTime: false, stampNow: true });
+    });
+    it('leaves a pool without Spotify artists alone, clearing a leftover time', () => {
+      const pool = addTyped(emptyPool(), 'Outsider');
+      expect(expireSpotify(pool, null, NOW)).toEqual({ pool, expired: false, clearTime: false, stampNow: false });
+      expect(expireSpotify(pool, NOW - 90 * DAY, NOW)).toEqual({ pool, expired: false, clearTime: true, stampNow: false });
+    });
+    it('the notices say what happened and what to do', () => {
+      expect(SPOTIFY_EXPIRED_NOTICE).toBe('Your Spotify library artists were removed after 30 days. Connect again to refresh them.');
+      expect(SPOTIFY_REMOVED_NOTE).toBe('Removed your Spotify library. To take back Fortcast’s access as well, open the Apps page of your Spotify account and choose Remove access.');
     });
   });
 

@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://fortcast.app">fortcast.app</a> · <a href="https://fortcast.app/setup">Setup Guide</a> · <a href="https://fortcast.app/lineup">Full Lineup</a> · <a href="https://fortcast.app/faq">Why Client ID?</a> · <a href="https://fortcast.app/privacy">Privacy Policy</a>
+  <a href="https://fortcast.app">fortcast.app</a> · <a href="https://fortcast.app/lineup">Full Lineup</a> · <a href="https://fortcast.app/faq">FAQ</a> · <a href="https://fortcast.app/privacy">Privacy Policy</a>
 </p>
 
 ---
@@ -24,7 +24,7 @@ Fortcast (https://fortcast.app) helps you find your acts at [Treefort Music Fest
 
 All processing happens **client-side in your browser**. Fortcast has no backend, no database, no cookies, and no advertising or cross-site tracking. Anonymous, cookieless page-visit counts are collected with Cloudflare Web Analytics. What Fortcast reads from Spotify, YouTube and Apple Music never leaves your device; it changes nothing in any of these accounts, except to make a Spotify playlist when you ask for one. The Spotify and Google access tokens are held in memory only, and Fortcast signs out of Apple Music as soon as each Apple Music import ends.
 
-What is remembered, on your device only (`localStorage`): the artists you added, which listening service you chose, and your Spotify Client ID if you leave "Remember my Client ID on this device" ticked. Artists from YouTube Music are kept with the time of the import and removed after 30 days, as YouTube's rules require; your YouTube playlists themselves are never stored. Artists from Apple Music are kept like the others (names, and Apple Music ids only for lineup artists). "Forget my data" clears all of it.
+What is remembered, on your device only (`localStorage`): the artists you added and which listening service you chose. Artists from YouTube Music are kept with the time of the import and removed after 30 days, as YouTube's rules require; artists from your Spotify library are removed after 30 days too; your YouTube playlists themselves are never stored. Artists from Apple Music are kept like the others (names, and Apple Music ids only for lineup artists). "Forget my data" clears all of it.
 
 ## How It Works
 
@@ -32,33 +32,17 @@ What is remembered, on your device only (`localStorage`): the artists you added,
 2. Add a few more; results update as you go
 3. Pick where you listen; every row has a listen link and `[+]` for similar acts on the lineup
 4. Share your picks with a link, if you like
-5. Make a Spotify playlist of your picks, if you like (optional; needs the Spotify setup below)
+5. Make a Spotify playlist of your picks, if you like (optional; it asks Spotify for permission to create playlists, and only then)
 
 Recommendations come from [Last.fm](https://www.last.fm/) similar-artist data collected ahead of time for every lineup artist, so the site needs no server.
 
 ### Optional: connect Spotify
 
-1. Create a free Spotify Developer app ([setup guide](https://fortcast.app/setup))
-2. Paste your Client ID into Fortcast ("or connect your Spotify library")
-3. Authorize with Spotify (read-only access to your Liked Songs, top artists and followed artists; making a playlist asks separately, and only then, for permission to create playlists)
+Choose "Connect Spotify" and authorize with Spotify. There is nothing to set up: Fortcast has one Spotify app of its own, whose Client ID ships with the site (`SPOTIFY_CLIENT_ID` in `src/spotify.config.js`; a Client ID is public in this login flow, and there is no client secret). Access is read-only (your Liked Songs, top artists and followed artists); making a playlist asks separately, and only then, for permission to create playlists.
 
-### Why Do I Need a Client ID?
+Spotify is still reviewing Fortcast. Until it approves, only a few Spotify accounts can connect; typing your artists always works.
 
-Spotify limits how many people a new app can serve while it is in development mode, so until Fortcast is approved for wider access each user creates their own Spotify Developer app and pastes its Client ID. You never need one to use Fortcast: typing a few artists works without it. See the [FAQ](https://fortcast.app/faq#client-id).
-
-**Requirements (Spotify only):**
-- Spotify Premium account (required by Spotify for Developer Mode)
-- A desktop/laptop computer to create the Developer app (Spotify's dashboard doesn't work on mobile)
-- Once set up, Fortcast works on any device
-
-### Running the site with one shared Client ID
-
-The site can also ship one Client ID for every visitor, for a Spotify app that is allowed more than 5 users. It is off
-by default. To turn it on, set `SPOTIFY_CLIENT_ID` in `src/spotify.config.js` to that app's Client ID and register
-`https://fortcast.app/callback` (and `http://127.0.0.1:9090/callback` for development) as redirect URIs on it. Visitors
-then just choose "Connect Spotify": there is no Client ID to paste, nothing about a Client ID is stored, and the
-build turns `/setup` into a short note, drops the Client ID question from `/faq` and adjusts the privacy policy. A Client ID is public in this login
-flow; there is no client secret. See `docs/ARCHITECTURE.md`, "Spotify modes".
+The artists from your Spotify library are kept on your device for at most 30 days. To disconnect, use Remove or "Forget my data", then choose Remove access for Fortcast on the [Apps page of your Spotify account](https://www.spotify.com/account/apps/).
 
 ### Optional: connect YouTube Music
 
