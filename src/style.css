@@ -1740,11 +1740,6 @@ footer .link-button {
   width: 200px;
 }
 
-.formerly {
-  font-size: 0.875rem;
-  margin: 0 0 0.5rem;
-}
-
 @media (max-width: 767px) {
   .site-logo-lockup {
     width: 160px;
