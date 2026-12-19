@@ -165,11 +165,11 @@ describe('bands', () => {
 });
 
 describe('listen links', () => {
-  it('uses the chosen service: "Listen" when verified ("Listen on Spotify" for Spotify), "Search on X" otherwise; the rest go under more', () => {
+  it('uses the chosen service: "Listen on X" when verified, "Search on X" otherwise; the rest go under more', () => {
     const a = lineup.byN(1);
     const sp = listenFor(a, 'spotify');
     expect(sp.primary).toMatchObject({ platform: 'spotify', kind: 'verified', text: 'Listen on Spotify', url: 'https://open.spotify.com/artist/sp1' });
-    expect(listenFor(a, 'tidal').primary).toMatchObject({ platform: 'tidal', kind: 'verified', text: 'Listen' });
+    expect(listenFor(a, 'tidal').primary).toMatchObject({ platform: 'tidal', kind: 'verified', text: 'Listen on Tidal' });
     expect(listenFor(a, 'tidal').others[0]).toMatchObject({ platform: 'spotify', text: 'Listen on Spotify' });
     expect(listenFor(lineup.byN(2), 'spotify').primary).toMatchObject({ platform: 'spotify', kind: 'search', text: 'Search on Spotify' });
     expect(sp.others.map((l) => l.text)).toEqual(['Search on Apple Music', 'Search on YouTube Music', 'Listen on Tidal', 'Search on Bandcamp']);
