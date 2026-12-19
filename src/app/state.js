@@ -250,14 +250,12 @@ export function groupByBand(recommendations, { relative = false } = {}) {
  * @param {{ name: string, links?: object }} artist
  * @param {string} service one of LISTEN_PLATFORMS
  * @returns {{ primary: { platform: string, label: string, url: string, kind: string, text: string }|null, others: object[] }}
- *   text: "Listen" for a verified link, "Search on Tidal" for a generated search; a Spotify link always names
- *   Spotify ("Listen on Spotify", "Search on Spotify")
+ *   text: every link names its service: "Listen on Tidal" for a verified link, "Search on Tidal" for a generated
+ *   search (Spotify's guidelines ask for "Listen on Spotify" on a link back to Spotify; the others match it)
  */
 export function listenFor(artist, service) {
   const all = listenLinks(artist).map((l) => ({ ...l, text: l.kind === 'verified' ? `Listen on ${l.label}` : `Search on ${l.label}` }));
   const primary = all.find((l) => l.platform === service) ?? all[0] ?? null;
-  // Spotify's guidelines ask for "Listen on Spotify" (or Open / Play on Spotify) as the text of a link back to Spotify.
-  if (primary && primary.platform !== 'spotify') primary.text = primary.kind === 'verified' ? 'Listen' : `Search on ${primary.label}`;
   return { primary, others: all.filter((l) => l !== primary) };
 }
 
