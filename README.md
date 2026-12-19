@@ -24,7 +24,7 @@ Fortcast (formerly Spotifort; https://fortcast.app) helps you find your acts at 
 
 All processing happens **client-side in your browser**. Fortcast has no backend, no database, no cookies, and no advertising or cross-site tracking. Anonymous, cookieless page-visit counts are collected with Cloudflare Web Analytics. What Fortcast reads from Spotify, YouTube and Apple Music never leaves your device; it changes nothing in any of these accounts, except to make a Spotify playlist when you ask for one. The Spotify and Google access tokens are held in memory only, and Fortcast signs out of Apple Music as soon as each Apple Music import ends.
 
-What is remembered, on your device only (`localStorage`): the artists you added, which listening service you chose, and your Spotify Client ID if you leave "Remember my Client ID on this device" ticked. Artists from YouTube Music are kept with the time of the import and removed after 30 days, as YouTube's rules require; your YouTube playlists themselves are never stored. Artists from Apple Music are kept like the others (names, and Apple Music ids only for lineup artists). "Forget my data" clears all of it.
+What is remembered, on your device only (`localStorage`): the artists you added, which listening service you chose, and your Spotify Client ID if you leave "Remember my Client ID on this device" ticked. Artists from YouTube Music are kept with the time of the import and removed after 30 days, as YouTube's rules require; artists from your Spotify library are removed after 30 days too; your YouTube playlists themselves are never stored. Artists from Apple Music are kept like the others (names, and Apple Music ids only for lineup artists). "Forget my data" clears all of it.
 
 ## How It Works
 
@@ -54,10 +54,10 @@ Spotify limits how many people a new app can serve while it is in development mo
 
 ### Running the site with one shared Client ID
 
-The site can also ship one Client ID for every visitor, for a Spotify app that is allowed more than 5 users. It is off
-by default. To turn it on, set `SPOTIFY_CLIENT_ID` in `src/spotify.config.js` to that app's Client ID and register
+The site can also ship one Client ID for every visitor, for a Spotify app that is allowed more than 5 users. It is on
+in the shipped site (`SPOTIFY_CLIENT_ID` in `src/spotify.config.js`; empty switches it off, and each visitor then brings their own). To change it, set `SPOTIFY_CLIENT_ID` in `src/spotify.config.js` to that app's Client ID and register
 `https://fortcast.app/callback` (and `http://127.0.0.1:9090/callback` for development) as redirect URIs on it. Visitors
-then just choose "Connect Spotify": there is no Client ID to paste, nothing about a Client ID is stored, and the
+then just choose "Connect Spotify" (while Spotify's review of the app is pending, only the accounts Spotify allows can connect): there is no Client ID to paste, nothing about a Client ID is stored, and the
 build turns `/setup` into a short note, drops the Client ID question from `/faq` and adjusts the privacy policy. A Client ID is public in this login
 flow; there is no client secret. See `docs/ARCHITECTURE.md`, "Spotify modes".
 

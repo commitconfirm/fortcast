@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 // These tests cover the default mode, where each visitor brings their own Client ID (tests/spotify-mode.test.js covers
 // the shared one), whatever src/spotify.config.js holds.
 vi.mock('../src/spotify.config.js', () => ({ SPOTIFY_CLIENT_ID: '' }));
-import { createStore, isValidClientId, isValidService, POOL_KEY, CLIENT_ID_KEY, SERVICE_KEY, YOUTUBE_IMPORTED_KEY, LEGACY_KEYS } from '../src/store.js';
+import { createStore, isValidClientId, isValidService, POOL_KEY, CLIENT_ID_KEY, SERVICE_KEY, YOUTUBE_IMPORTED_KEY, SPOTIFY_IMPORTED_KEY, LEGACY_KEYS } from '../src/store.js';
 import { emptyPool, addTyped, addBatch } from '../src/core/pool.js';
 import * as storeModule from '../src/store.js';
 
@@ -222,12 +222,52 @@ describe('migration from the spotifort names', () => {
   });
 });
 
+describe('Spotify import time', () => {
+  const T = 1_800_000_000_000;
+  it('remembers a valid time in localStorage and reads it back', () => {
+    const local = memStorage();
+    const s = createStore({ local, session: memStorage() });
+    expect(s.loadSpotifyImportedAt()).toBeNull();
+    expect(s.saveSpotifyImportedAt(T)).toBe(true);
+    expect(SPOTIFY_IMPORTED_KEY).toBe('fortcast:v1:spotifyImportedAt');
+    expect(local.data[SPOTIFY_IMPORTED_KEY]).toBe(String(T));
+    expect(s.loadSpotifyImportedAt()).toBe(T);
+    s.clearSpotifyImportedAt();
+    expect(local.data[SPOTIFY_IMPORTED_KEY]).toBeUndefined();
+    expect(s.loadSpotifyImportedAt()).toBeNull();
+  });
+  it('refuses junk and discards a malformed stored value', () => {
+    const s = createStore({ local: memStorage(), session: memStorage() });
+    for (const bad of [0, -1, 1.5, NaN, '123', null]) expect(s.saveSpotifyImportedAt(bad)).toBe(false);
+    const local = memStorage({ [SPOTIFY_IMPORTED_KEY]: '12abc' });
+    expect(createStore({ local, session: memStorage() }).loadSpotifyImportedAt()).toBeNull();
+    expect(local.data[SPOTIFY_IMPORTED_KEY]).toBeUndefined();
+  });
+  it('keeps the time in memory when storage throws', () => {
+    const s = createStore({ local: throwing(), session: throwing() });
+    s.saveSpotifyImportedAt(T);
+    expect(s.loadSpotifyImportedAt()).toBe(T);
+  });
+  it('is independent of the YouTube time and cleared by forgetAll', () => {
+    const local = memStorage();
+    const s = createStore({ local, session: memStorage() });
+    s.saveSpotifyImportedAt(T);
+    s.saveYouTubeImportedAt(T + 1);
+    s.clearYouTubeImportedAt();
+    expect(s.loadSpotifyImportedAt()).toBe(T);
+    s.saveYouTubeImportedAt(T + 1);
+    s.forgetAll();
+    expect(local.data).toEqual({});
+    expect(s.loadSpotifyImportedAt()).toBeNull();
+  });
+});
+
 describe('surface', () => {
   it('has no generic setter and nowhere to put a token', () => {
-    expect(Object.keys(storeModule).sort()).toEqual(['CLIENT_ID_KEY', 'DEFAULT_SERVICE', 'LEGACY_KEYS', 'POOL_KEY', 'SERVICES', 'SERVICE_KEY', 'YOUTUBE_IMPORTED_KEY', 'createStore', 'isValidClientId', 'isValidService']);
+    expect(Object.keys(storeModule).sort()).toEqual(['CLIENT_ID_KEY', 'DEFAULT_SERVICE', 'LEGACY_KEYS', 'POOL_KEY', 'SERVICES', 'SERVICE_KEY', 'SPOTIFY_IMPORTED_KEY', 'YOUTUBE_IMPORTED_KEY', 'createStore', 'isValidClientId', 'isValidService']);
     const s = createStore({ local: memStorage(), session: memStorage() });
     expect(Object.keys(s).sort()).toEqual([
-      'clearYouTubeImportedAt', 'forgetAll', 'loadClientId', 'loadPool', 'loadService', 'loadYouTubeImportedAt', 'saveClientId', 'savePool', 'saveService', 'saveYouTubeImportedAt',
+      'clearSpotifyImportedAt', 'clearYouTubeImportedAt', 'forgetAll', 'loadClientId', 'loadPool', 'loadService', 'loadSpotifyImportedAt', 'loadYouTubeImportedAt', 'saveClientId', 'savePool', 'saveService', 'saveSpotifyImportedAt', 'saveYouTubeImportedAt',
     ]);
   });
   it('falls back safely with no injected storages and no browser globals', () => {

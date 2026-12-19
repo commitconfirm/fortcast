@@ -68,6 +68,10 @@ _Avoid_: Artist channel (that is the artist's own channel, which a YouTube Music
 The list shown after a YouTube Music login: Liked Music, always included, and the visitor's own playlists to tick. What is chosen is never stored.
 _Avoid_: Picker (the genre picker is a different thing)
 
+**Spotify expiry**:
+Spotify library artists are removed from the saved pool 30 days after their import, as Spotify's developer terms require, unless the visitor imports again. A pool saved before the import time was kept starts its 30 days when first loaded.
+_Avoid_: Timeout, session
+
 **YouTube expiry**:
 YouTube Music artists are removed from the saved pool 30 days after their import, as YouTube's rules require, unless the visitor imports again.
 _Avoid_: Timeout, session

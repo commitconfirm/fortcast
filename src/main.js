@@ -29,7 +29,7 @@ import {
   MANUAL_SOURCES, addByName, addSuggestion, computeResults, diagnostics, formatCount, importSummaryText, libraryCount, poolChips, resolveName,
   sharePicks, shareUrl, sharedFromHash, suggestions, useRelativeBands, validExamples,
   NO_DATA_ACTION_LABEL, noDataText, loginIsDead, playlistFailure, playlistIntro, playlistOutcome, playlistProgressText, spotifyImportFailureText,
-  expireYouTube, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_PAUSED_NOTE, YOUTUBE_RELOGIN_NOTE, YOUTUBE_REMOVED_NOTE, youtubeRevokeNote,
+  expireYouTube, expireSpotify, SPOTIFY_EXPIRED_NOTICE, SPOTIFY_REMOVED_NOTE, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_PAUSED_NOTE, YOUTUBE_RELOGIN_NOTE, YOUTUBE_REMOVED_NOTE, youtubeRevokeNote,
   APPLE_LOADING_NOTE, APPLE_READY_NOTE, APPLE_REFRESH_NOTE, APPLE_UNAVAILABLE_NOTE, appleFailure, appleImportSummary, appleProgressText, appleStartBlock,
 } from './app/state.js';
 import { clearAuth, completeAuth, cryptoAvailable, getAccessToken, hasScopes, startAuth, CryptoNotSupportedError, PLAYLIST_SCOPE } from './auth.js';
@@ -160,9 +160,19 @@ clearMusicKitStorage();
 
 const store = createStore();
 // YouTube's rules: artists from its API are removed from the saved pool after 30 days unless imported again.
-const saved = expireYouTube(store.loadPool(), store.loadYouTubeImportedAt(), Date.now());
-if (saved.expired) store.savePool(saved.pool);
-if (saved.clearTime) store.clearYouTubeImportedAt();
+const startedAt = Date.now();
+const savedYouTube = expireYouTube(store.loadPool(), store.loadYouTubeImportedAt(), startedAt);
+// Spotify's terms: library artists are kept at most 30 days. A pool saved before the time was kept starts its 30 days now.
+const savedSpotify = expireSpotify(savedYouTube.pool, store.loadSpotifyImportedAt(), startedAt);
+const saved = {
+  pool: savedSpotify.pool,
+  expired: savedYouTube.expired,
+  spotifyExpired: savedSpotify.expired,
+};
+if (savedYouTube.expired || savedSpotify.expired) store.savePool(saved.pool);
+if (savedYouTube.clearTime) store.clearYouTubeImportedAt();
+if (savedSpotify.clearTime) store.clearSpotifyImportedAt();
+if (savedSpotify.stampNow) store.saveSpotifyImportedAt(startedAt);
 const app = {
   lineup: null,
   similarity: null,
@@ -264,10 +274,11 @@ function renderPool() {
       if (sourceId === APPLE) signOutAppleMusic(); // and any MusicKit token left in storage; never loads MusicKit
       setPool(clearSource(app.pool, sourceId));
       if (sourceId === YOUTUBE) store.clearYouTubeImportedAt();
+      else if (sourceId === SPOTIFY) store.clearSpotifyImportedAt();
       el.importStatus.hidden = true;
       renderPool();
       const removed =
-        sourceId === YOUTUBE ? YOUTUBE_REMOVED_NOTE : sourceId === APPLE ? 'Removed your Apple Music artists.' : 'Removed your Spotify library.';
+        sourceId === YOUTUBE ? YOUTUBE_REMOVED_NOTE : sourceId === APPLE ? 'Removed your Apple Music artists.' : SPOTIFY_REMOVED_NOTE;
       announce(el.announcer, removed);
       focusAfterRemoval(el.poolChips, 0, el.input);
       revoked?.then((note) => note && announce(el.announcer, `${removed} ${note}`));
@@ -499,6 +510,8 @@ async function runImport() {
     setImporting(false);
     if (gen !== app.importGen) return renderPool(); // forgotten while it ran: keep nothing
     setPool(addBatch(clearSource(app.pool, SPOTIFY), SPOTIFY, items));
+    if (libraryCount(app.pool, SPOTIFY)) store.saveSpotifyImportedAt(Date.now());
+    else store.clearSpotifyImportedAt();
     setImportStatus(importSummaryText({ count: libraryCount(app.pool, SPOTIFY), songs, missing }));
   } catch (err) {
     setImporting(false);
@@ -1288,7 +1301,9 @@ async function start() {
   if (!isCallback && showSharedIfAny()) return;
   if (app.pool.entries.length) ensureSimilarity();
   recompute({ announceChange: false });
-  if (saved.expired) showMessage(YOUTUBE_EXPIRED_NOTICE);
+  if (saved.expired || saved.spotifyExpired) {
+    showMessage([saved.expired && YOUTUBE_EXPIRED_NOTICE, saved.spotifyExpired && SPOTIFY_EXPIRED_NOTICE].filter(Boolean).join(' '));
+  }
   if (!isCallback) return;
   if (!YOUTUBE_ANSWERED) {
     await handleCallback();

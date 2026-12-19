@@ -631,6 +631,11 @@ export const YOUTUBE_SOURCE = 'youtube';
 export const YOUTUBE_MAX_AGE_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+export const SPOTIFY_SOURCE = 'spotify';
+export const SPOTIFY_EXPIRED_NOTICE = 'Your Spotify library artists were removed after 30 days. Connect again to refresh them.';
+export const SPOTIFY_REMOVED_NOTE =
+  'Removed your Spotify library. To take back Fortcast’s access as well, open the Apps page of your Spotify account and choose Remove access.';
+
 export const YOUTUBE_EXPIRED_NOTICE = 'Your YouTube Music artists were removed after 30 days, as YouTube’s rules require. Connect again to refresh them.';
 // Said when the YouTube Music artists are removed: YouTube's rules ask that the deletion notice says YouTube's own data is untouched.
 export const YOUTUBE_REMOVED_NOTE = 'Removed your YouTube Music artists. Nothing on YouTube was deleted or changed.';
@@ -669,6 +674,26 @@ export function expireYouTube(pool, importedAt, now) {
   const valid = Number.isFinite(importedAt) && importedAt > 0 && importedAt <= now + DAY_MS;
   if (valid && now - importedAt <= YOUTUBE_MAX_AGE_DAYS * DAY_MS) return { pool, expired: false, clearTime: false };
   return { pool: clearSource(pool, YOUTUBE_SOURCE), expired: true, clearTime: true };
+}
+
+/**
+ * Drop the Spotify library artists from a saved pool once they are older than 30 days (the same limit as YouTube).
+ * Unlike YouTube, a pool that has Spotify artists but no valid import time (saved before the time was kept) is not
+ * removed: the caller stamps the current time, so its 30 days start now. A time more than a day in the future counts
+ * as expired.
+ * @param {{ entries: object[] }} pool
+ * @param {number|null} importedAt milliseconds since the epoch, from the store
+ * @param {number} now
+ * @returns {{ pool: { entries: object[] }, expired: boolean, clearTime: boolean, stampNow: boolean }} expired: artists
+ *   were removed (show the notice); clearTime: forget the stored time; stampNow: store `now` as the import time
+ */
+export function expireSpotify(pool, importedAt, now) {
+  const has = pool.entries.some((e) => e.sources.includes(SPOTIFY_SOURCE));
+  if (!has) return { pool, expired: false, clearTime: importedAt !== null, stampNow: false };
+  const present = Number.isFinite(importedAt) && importedAt > 0;
+  if (!present) return { pool, expired: false, clearTime: false, stampNow: true };
+  if (importedAt <= now + DAY_MS && now - importedAt <= YOUTUBE_MAX_AGE_DAYS * DAY_MS) return { pool, expired: false, clearTime: false, stampNow: false };
+  return { pool: clearSource(pool, SPOTIFY_SOURCE), expired: true, clearTime: true, stampNow: false };
 }
 
 /**
