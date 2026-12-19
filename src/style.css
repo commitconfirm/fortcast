@@ -1486,78 +1486,6 @@ button.chip:hover {
   justify-content: flex-end;
 }
 
-/* Song clip: the play button with the listen links, and the line under the row */
-.clip-button {
-  min-height: var(--tap);
-  min-width: var(--tap);
-  padding: 0;
-  background: none;
-  border: none;
-  color: var(--black);
-  font: inherit;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.clip-button .clip-icon {
-  border: 2px solid var(--black);
-  border-radius: 50%;
-  padding: 4px;
-  width: 32px;
-  height: 32px;
-}
-
-.clip-button:hover .clip-icon,
-.clip-button[data-state='playing'] .clip-icon {
-  background: var(--black);
-  color: var(--white);
-}
-
-.clip-button[data-state='loading'] .clip-icon {
-  animation: clip-spin 0.9s linear infinite;
-}
-
-.clip-button[aria-disabled='true'] {
-  cursor: default;
-}
-
-.clip-none {
-  font-size: 0.75rem;
-  color: var(--grey);
-  white-space: nowrap;
-}
-
-@keyframes clip-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.clip-info {
-  font-size: 0.8125rem;
-  color: var(--grey);
-  line-height: 1.4;
-  text-align: right;
-}
-
-.clip-track,
-.clip-status {
-  margin: 0;
-}
-
-.clip-track-name {
-  color: var(--black);
-}
-
-@media (max-width: 767px) {
-  .clip-info {
-    text-align: left;
-    padding-left: calc(var(--tap) + 0.5rem);
-  }
-}
-
 .artist-related {
   margin: 0.25rem 0 0.25rem calc(var(--tap) + 0.5rem);
   padding-left: 0.75rem;
@@ -1740,11 +1668,6 @@ footer .link-button {
   width: 200px;
 }
 
-.formerly {
-  font-size: 0.875rem;
-  margin: 0 0 0.5rem;
-}
-
 @media (max-width: 767px) {
   .site-logo-lockup {
     width: 160px;
@@ -1777,11 +1700,6 @@ footer .link-button {
 
 .artist-item--spotify .more-links {
   justify-content: flex-start;
-  padding-left: calc(var(--tap) + 0.5rem);
-}
-
-.artist-item--spotify .clip-info {
-  text-align: left;
   padding-left: calc(var(--tap) + 0.5rem);
 }
 

@@ -18,7 +18,7 @@
 
 ## What Is This?
 
-Fortcast (formerly Spotifort; https://fortcast.app) helps you find your acts at [Treefort Music Fest](https://treefortmusicfest.com/) 2027 (March 31 – April 4, Boise, Idaho). Type a few artists you like, no account needed, and it lists who you already like that is playing and recommends other acts on the lineup that sound like them, with a reason for each and a link to listen on Spotify, Apple Music, YouTube Music, Tidal or Bandcamp. If you want, connect your Spotify, YouTube Music or Apple Music library to add all your artists at once.
+Fortcast (https://fortcast.app) helps you find your acts at [Treefort Music Fest](https://treefortmusicfest.com/) 2027 (March 31 – April 4, Boise, Idaho). Type a few artists you like, no account needed, and it lists who you already like that is playing and recommends other acts on the lineup that sound like them, with a reason for each and a link to listen on Spotify, Apple Music, YouTube Music, Tidal or Bandcamp. If you want, connect your Spotify, YouTube Music or Apple Music library to add all your artists at once.
 
 ## Privacy First
 
@@ -33,7 +33,6 @@ What is remembered, on your device only (`localStorage`): the artists you added 
 3. Pick where you listen; every row has a listen link and `[+]` for similar acts on the lineup
 4. Share your picks with a link, if you like
 5. Make a Spotify playlist of your picks, if you like (optional; it asks Spotify for permission to create playlists, and only then)
-6. Press play on an artist to hear a short clip (for artists with an Apple Music id; the preview comes from Apple's iTunes service, which is contacted only when you press play)
 
 Recommendations come from [Last.fm](https://www.last.fm/) similar-artist data collected ahead of time for every lineup artist, so the site needs no server.
 
