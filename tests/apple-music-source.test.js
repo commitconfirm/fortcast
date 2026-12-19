@@ -193,7 +193,7 @@ describe('createAppleApi', () => {
     await expect(make([]).api.get('//evil.example/v1/x')).rejects.toThrow(/unexpected host/);
   });
 
-  it('retries a network error or a 5xx once, and never a 4xx', async () => {
+  it('retries a network error or a 5xx once, and never a 4xx other than 429', async () => {
     let t = make([new TypeError('offline'), res(200, { ok: 1 })]);
     expect(await t.api.get('x')).toEqual({ ok: 1 });
     t = make([res(503), res(200, { ok: 2 })]);
@@ -202,10 +202,31 @@ describe('createAppleApi', () => {
     await expect(t.api.get('x')).rejects.toMatchObject({ kind: 'network' });
     t = make([res(500), res(502)]);
     await expect(t.api.get('x')).rejects.toMatchObject({ kind: 'http', status: 502 });
-    for (const [status, kind] of [[400, 'http'], [401, 'auth'], [403, 'forbidden'], [404, 'http'], [429, 'rate']]) {
+    for (const [status, kind] of [[400, 'http'], [401, 'auth'], [403, 'forbidden'], [404, 'http']]) {
       t = make([res(status), res(200)]);
       await expect(t.api.get('x'), String(status)).rejects.toMatchObject({ kind, status });
       expect(t.calls).toHaveLength(1);
     }
+  });
+
+  it('waits and tries again after a 429, with a growing pause, and gives up after three retries', async () => {
+    const pauses = [];
+    const sleep = async (ms) => void pauses.push(ms);
+    const run = (answers) => {
+      const calls = [];
+      const fetch = async () => (calls.push(1), answers.shift());
+      return { api: createAppleApi({ developerToken: 'D', userToken: 'U', fetch, sleep }), calls };
+    };
+    let t = run([res(429), res(429), res(200, { ok: 1 })]);
+    expect(await t.api.get('x')).toEqual({ ok: 1 });
+    expect(pauses).toEqual([2000, 4000]);
+    pauses.length = 0;
+    t = run([res(429), res(429), res(429), res(429), res(200)]);
+    await expect(t.api.get('x')).rejects.toMatchObject({ kind: 'rate', status: 429 });
+    expect(t.calls).toHaveLength(4);
+    expect(pauses).toEqual([2000, 4000, 8000]);
+    // a rate-limit wait leaves the one retry for a 5xx
+    t = run([res(429), res(503), res(200, { ok: 2 })]);
+    expect(await t.api.get('x')).toEqual({ ok: 2 });
   });
 });
