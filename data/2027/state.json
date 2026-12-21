@@ -1,6 +1,6 @@
 {
   "year": 2027,
-  "lastUpdated": "2026-12-14",
+  "lastUpdated": "2026-12-21",
   "lastScrape": {
     "date": "2026-12-14",
     "added": [],
@@ -817,7 +817,8 @@
           "website": "https://alexamen.com/",
           "youtube": "https://www.youtube.com/@Alex_Amen"
         }
-      }
+      },
+      "ytmFetched": "b247c3c9-cacf-4a86-9007-d7ababe69576"
     },
     {
       "n": 2,
@@ -1128,7 +1129,8 @@
           "website": "https://www.allthemwitches.org/",
           "x": "https://x.com/allthemwitches"
         }
-      }
+      },
+      "ytmFetched": "b574bfea-2359-4e9d-93f6-71c3c9a2a4f0"
     },
     {
       "n": 3,
@@ -1435,7 +1437,8 @@
           "website": "https://almost-am.com/one-sheet",
           "youtube": "https://www.youtube.com/@almost-am"
         }
-      }
+      },
+      "ytmFetched": "bb02d517-3c0d-4f6f-8538-9888ad105070"
     },
     {
       "n": 4,
@@ -1744,7 +1747,8 @@
           "x": "https://x.com/ameliadaymusic",
           "youtube": "https://www.youtube.com/@ameliadaymusic"
         }
-      }
+      },
+      "ytmFetched": "4d73e43f-840c-46a6-9b48-d48c458b06d5"
     },
     {
       "n": 5,
@@ -1789,7 +1793,8 @@
           "soundcloud": "https://soundcloud.com/badquitters",
           "youtube": "https://www.youtube.com/@BadQuitters"
         }
-      }
+      },
+      "ytmFetched": "9356b7d5-970e-4eb9-bd8d-3a2cfbaa8ab0"
     },
     {
       "n": 6,
@@ -2096,7 +2101,8 @@
         "links": {
           "instagram": "https://www.instagram.com/balanceandcomposure"
         }
-      }
+      },
+      "ytmFetched": "0d20c42d-133c-429d-8f76-3c2458aee3e8"
     },
     {
       "n": 7,
@@ -2710,7 +2716,8 @@
       "ids": {
         "deezer": "8728650",
         "appleMusic": "585770082",
-        "tidal": "7168930"
+        "tidal": "7168930",
+        "youtubeMusic": "UCUMQU8zVcwgj5EoHx3Jp7BQ"
       },
       "mbFetched": "ddb0a21a-af9f-4333-aa31-214bdaafad37",
       "lastfm": {
@@ -2992,7 +2999,8 @@
           "x": "https://twitter.com/BeachWeather",
           "youtube": "https://youtube.com/@beachweather"
         }
-      }
+      },
+      "ytmFetched": "ddb0a21a-af9f-4333-aa31-214bdaafad37"
     },
     {
       "n": 10,
@@ -3589,7 +3597,8 @@
           "soundcloud": "https://soundcloud.com/beeblackwell-music",
           "youtube": "https://www.youtube.com/channel/UCd7kG8yVMf2zzSWTrNuS0tA"
         }
-      }
+      },
+      "ytmFetched": "1b430b82-d78b-44b0-b510-ac8c915a4ea7"
     },
     {
       "n": 12,
@@ -3892,7 +3901,8 @@
           "instagram": "https://www.instagram.com/beefheartandmcquinn/",
           "youtube": "https://www.youtube.com/@BeefheartandMcQuinn"
         }
-      }
+      },
+      "ytmFetched": "02c7aaf7-65d6-45bf-b8b9-fbf428339150"
     },
     {
       "n": 13,
@@ -4199,7 +4209,8 @@
           "appleMusic": "https://music.apple.com/us/artist/being-dead/1343141072",
           "instagram": "https://www.instagram.com/being__dead/?hl=en"
         }
-      }
+      },
+      "ytmFetched": "90955e9c-860e-4881-a454-07de62c85534"
     },
     {
       "n": 14,
@@ -4507,7 +4518,8 @@
           "instagram": "https://www.instagram.com/bellawhitemusic/",
           "website": "https://bellawhitemusic.com/"
         }
-      }
+      },
+      "ytmFetched": "f198aec9-caa8-41db-a7b5-d41fb1d967d6"
     },
     {
       "n": 15,
@@ -4821,7 +4833,8 @@
           "x": "https://l.facebook.com/l.php?u=https%3A%2F%2Ftwitter.com%2FTheBlackLips%3Ffbclid%3DIwZXh0bgNhZW0CMTAAcGRvZgVicmlkETFVeXNoMjQwZXVtZVJJRUZOc3J0YwZhcHBfaWQQMjIyMDM5MTc4ODIwMDg5MgABHsQKVZMe9Ti4uZboMbiyL-XsDGcejTFdzKdtcwclhir_-0_893TUEDkv9gSw_aem_4TA5fW_NvpcuZkK_Ra30eg&h=AUAG947Z54qtB96WOnZZ_SxwFtptNfQ59n9SYpOZg78siAzjaQ9r88zHr44jczdQnCAL1n5gdGXS8jEKwNYjSAJVzz4PYZvnrhOQd1sUcNYI_WqxDGLeNcpEfw916QwjAEBHMYRkbIQoR26vs00bl3w",
           "youtube": "https://www.youtube.com/@TheBlackLipsofficial"
         }
-      }
+      },
+      "ytmFetched": "e940d7a3-01d0-468c-86ea-5dc4d89dcf80"
     },
     {
       "n": 16,
@@ -5126,7 +5139,8 @@
           "instagram": "https://www.instagram.com/blearyeyedband",
           "website": "https://bornlosersrecords.com/collections/bleary-eyed?srsltid=AU7gw4WI2Nr2CIkJ8H0S2px7Jw2mFvS05diNHkuKWLcFgp2SrTQBASdD"
         }
-      }
+      },
+      "ytmFetched": "005824da-bc84-4bce-a955-f579a4d83c29"
     },
     {
       "n": 17,
@@ -5434,7 +5448,8 @@
           "website": "https://www.boygolden.ca/",
           "youtube": "https://www.youtube.com/channel/UCFuCZ_8LFQa2wTbt-RIWUBQ"
         }
-      }
+      },
+      "ytmFetched": "89169d2b-f18f-4961-b284-98a6481fcd30"
     },
     {
       "n": 18,
@@ -5459,7 +5474,8 @@
       "ids": {
         "deezer": "70589592",
         "appleMusic": "1474530303",
-        "tidal": "16406667"
+        "tidal": "16406667",
+        "youtubeMusic": "UCKqtlfy8WKHAXVsQS3v25Uw"
       },
       "mbFetched": "1c41bc79-be6b-446a-beaa-189c2a604506",
       "lastfm": {
@@ -5745,7 +5761,8 @@
           "website": "https://www.brennanwedl.com/",
           "youtube": "https://www.youtube.com/channel/UCrOcjQBmXxvmYxCCAwcvKbg"
         }
-      }
+      },
+      "ytmFetched": "1c41bc79-be6b-446a-beaa-189c2a604506"
     },
     {
       "n": 19,
@@ -6100,7 +6117,8 @@
           "website": "https://www.bullythemusic.com/",
           "x": "https://x.com/Bully?lang=en"
         }
-      }
+      },
+      "ytmFetched": "6d5c33ee-5357-4eee-8420-e50aec54982b"
     },
     {
       "n": 21,
@@ -6698,7 +6716,8 @@
           "x": "https://x.com/cainculto",
           "youtube": "https://youtube.com/@cainculto?si=g3gxyZByw985qe9g"
         }
-      }
+      },
+      "ytmFetched": "82fd7218-a6bb-4ccc-b001-86bd49c3cec7"
     },
     {
       "n": 23,
@@ -6996,7 +7015,8 @@
           "instagram": "https://instagram.com/mocaiola/",
           "website": "https://www.whoiscaiola.com/"
         }
-      }
+      },
+      "ytmFetched": "7be0a917-99be-4252-aaad-47d73dde5f35"
     },
     {
       "n": 24,
@@ -7303,7 +7323,8 @@
           "x": "https://twitter.com/CamelPowerClub",
           "youtube": "https://www.youtube.com/c/CamelPowerClub"
         }
-      }
+      },
+      "ytmFetched": "50ff982e-6da3-4116-b648-166a87c302bd"
     },
     {
       "n": 25,
@@ -7907,7 +7928,8 @@
           "x": "https://x.com/itsunclecarol",
           "youtube": "https://www.youtube.com/@itsunclecarol"
         }
-      }
+      },
+      "ytmFetched": "17862c0f-a9b1-46dd-b85d-7af965974afd"
     },
     {
       "n": 27,
@@ -8211,7 +8233,8 @@
           "website": "https://linktr.ee/chicodetour",
           "youtube": "https://www.youtube.com/@chicodetourmusic"
         }
-      }
+      },
+      "ytmFetched": "f4de5f74-75e0-48fe-8e4f-e4913ae1c806"
     },
     {
       "n": 28,
@@ -8523,7 +8546,8 @@
           "x": "https://x.com/ColbyAcuff",
           "youtube": "https://www.youtube.com/@colby_acuff"
         }
-      }
+      },
+      "ytmFetched": "fbed2353-569e-479e-955c-32711b1219af"
     },
     {
       "n": 29,
@@ -8550,7 +8574,8 @@
       "ids": {
         "deezer": "1701387",
         "appleMusic": "479276137",
-        "tidal": "5086494"
+        "tidal": "5086494",
+        "youtubeMusic": "UCAR6fZVOSmnctDecWdS9rtQ"
       },
       "mbFetched": "55111838-f001-494a-a1b5-9d818db85810",
       "lastfm": {
@@ -8836,7 +8861,8 @@
           "website": "https://www.courtneybarnett.com.au/",
           "youtube": "https://www.youtube.com/channel/UCAR6fZVOSmnctDecWdS9rtQ"
         }
-      }
+      },
+      "ytmFetched": "55111838-f001-494a-a1b5-9d818db85810"
     },
     {
       "n": 30,
@@ -9441,7 +9467,8 @@
           "x": "https://x.com/daribayrock",
           "youtube": "https://www.youtube.com/@daribay"
         }
-      }
+      },
+      "ytmFetched": "a3027264-6aa2-4fd9-a5e0-4db0ddff2154"
     },
     {
       "n": 32,
@@ -10806,7 +10833,8 @@
           "website": "https://www.deltasleepband.co.uk/",
           "youtube": "https://www.youtube.com/@deltasleepband"
         }
-      }
+      },
+      "ytmFetched": "0934b25a-8293-4277-a6db-ee0ad0adbfc8"
     },
     {
       "n": 37,
@@ -11111,7 +11139,8 @@
           "x": "https://x.com/dlg_soundwaves",
           "youtube": "https://www.youtube.com/@DLG_soundwaves"
         }
-      }
+      },
+      "ytmFetched": "6ed7fe26-a468-4144-9ce7-c7f461123466"
     },
     {
       "n": 38,
@@ -11421,7 +11450,8 @@
           "instagram": "https://www.instagram.com/drugchurch/",
           "website": "https://drugchurch.net/"
         }
-      }
+      },
+      "ytmFetched": "32d2897c-4c91-46db-8161-f51d3f4f0d93"
     },
     {
       "n": 39,
@@ -11736,7 +11766,8 @@
           "x": "https://x.com/trinityvigorsky?lang=en",
           "youtube": "https://www.youtube.com/channel/UC-Ye-2pUBWRrOn8wiLf88wA"
         }
-      }
+      },
+      "ytmFetched": "7f5a2d26-8625-4788-bafd-0034936895ae"
     },
     {
       "n": 40,
@@ -12044,7 +12075,8 @@
           "website": "https://www.eleanormurray.com/",
           "youtube": "https://www.youtube.com/channel/UCYGh9hPIvguY0L4enHZEB7w"
         }
-      }
+      },
+      "ytmFetched": "dca1887b-b7ca-4737-ac56-152b5f714088"
     },
     {
       "n": 41,
@@ -12344,7 +12376,8 @@
           "website": "https://www.emmaogier.com/",
           "youtube": "https://www.youtube.com/channel/UCQdfb-pAwljI_YrA1ftuKFQ"
         }
-      }
+      },
+      "ytmFetched": "2cd302f3-d66a-421e-b6b8-2a8c2ca511c4"
     },
     {
       "n": 42,
@@ -12371,7 +12404,8 @@
       "ids": {
         "deezer": "12107",
         "appleMusic": "179865613",
-        "tidal": "3581716"
+        "tidal": "3581716",
+        "youtubeMusic": "UC8_Eyiun_N-1vZuBnaRwi9A"
       },
       "mbFetched": "329f95db-f02e-40bf-a5f7-0dea11529ce3",
       "lastfm": {
@@ -12655,7 +12689,8 @@
           "website": "https://www.entershikari.com/",
           "x": "https://twitter.com/entershikari"
         }
-      }
+      },
+      "ytmFetched": "329f95db-f02e-40bf-a5f7-0dea11529ce3"
     },
     {
       "n": 43,
@@ -12953,7 +12988,8 @@
           "website": "https://www.failaci.com/",
           "youtube": "https://www.youtube.com/@Fai-Laci"
         }
-      }
+      },
+      "ytmFetched": "8e4f426e-9afc-49ee-b559-3209beb75535"
     },
     {
       "n": 44,
@@ -13258,7 +13294,8 @@
           "bandcamp": "https://fatevilchildren.bandcamp.com/",
           "website": "https://fatevilchildren.com/"
         }
-      }
+      },
+      "ytmFetched": "39a4993d-818a-4aff-a189-bc47a425a95a"
     },
     {
       "n": 45,
@@ -13595,7 +13632,8 @@
           "website": "https://www.fennelily.com/",
           "youtube": "https://www.youtube.com/channel/UCTVRNChG_UI8Fqm5LyZgpDA"
         }
-      }
+      },
+      "ytmFetched": "cd295735-b68a-4b5d-aa10-de0dea37ca89"
     },
     {
       "n": 47,
@@ -13613,7 +13651,9 @@
       "links": {
         "bandcamp": "https://fiigband.bandcamp.com/"
       },
-      "ids": {},
+      "ids": {
+        "youtubeMusic": "UChXK6_L_IjN0FseSaJzgWLw"
+      },
       "mbFetched": "0f9a4b83-7a32-46e2-a46b-b2a043626440",
       "lastfm": {
         "queriedName": "Fiig",
@@ -13661,7 +13701,8 @@
           "bandcamp": "https://fiigband.bandcamp.com/",
           "instagram": "https://www.instagram.com/fiigband/"
         }
-      }
+      },
+      "ytmFetched": "0f9a4b83-7a32-46e2-a46b-b2a043626440"
     },
     {
       "n": 48,
@@ -14260,7 +14301,8 @@
           "x": "https://x.com/floodingks?s=20",
           "youtube": "https://www.youtube.com/channel/UCRmuWCi5crJLIvV8HFoE7bg"
         }
-      }
+      },
+      "ytmFetched": "7878cd14-82b2-4828-85c6-72d805d73ddb"
     },
     {
       "n": 50,
@@ -14569,7 +14611,8 @@
           "x": "https://x.com/fouryearstrong",
           "youtube": "https://youtube.com/@fouryearstrong?si=hDhf8WvoRB-T075F"
         }
-      }
+      },
+      "ytmFetched": "c0a138e2-cef7-471b-8fbb-524e1076256a"
     },
     {
       "n": 51,
@@ -14878,7 +14921,8 @@
           "website": "https://gabrieleposo.com/",
           "youtube": "https://www.youtube.com/@gabrieleposomusic"
         }
-      }
+      },
+      "ytmFetched": "b9672e6e-813b-421b-9359-b0e0a63ed420"
     },
     {
       "n": 52,
@@ -15180,7 +15224,8 @@
           "instagram": "https://www.instagram.com/gabriella.rose.music",
           "website": "https://www.gabriellarosemusic.com/"
         }
-      }
+      },
+      "ytmFetched": "e772d6ba-8135-481a-a393-4a8f930496f8"
     },
     {
       "n": 53,
@@ -15785,7 +15830,8 @@
           "x": "https://twitter.com/gottsstreetpark",
           "youtube": "https://www.youtube.com/@gottsstreetpark8720"
         }
-      }
+      },
+      "ytmFetched": "0c91c655-444e-4ae7-a0a0-9e9cb160301c"
     },
     {
       "n": 55,
@@ -15810,7 +15856,8 @@
       "ids": {
         "deezer": "300564111",
         "appleMusic": "1607783391",
-        "tidal": "52509696"
+        "tidal": "52509696",
+        "youtubeMusic": "UCAA21KiZ2oNpqNQe9PEthjA"
       },
       "mbFetched": "d0abfd67-483b-4a2a-bf31-b525036d9401",
       "lastfm": {
@@ -16092,7 +16139,8 @@
           "website": "https://greg-freeman.net/",
           "youtube": "https://www.youtube.com/@gfreeman247"
         }
-      }
+      },
+      "ytmFetched": "d0abfd67-483b-4a2a-bf31-b525036d9401"
     },
     {
       "n": 56,
@@ -16697,7 +16745,8 @@
           "website": "https://www.guitarwolf.net/",
           "x": "https://x.com/GuitarWolfJet"
         }
-      }
+      },
+      "ytmFetched": "060e47de-6ce8-4954-808a-689ac685c28d"
     },
     {
       "n": 58,
@@ -17007,7 +17056,8 @@
           "website": "https://www.gweniferraymond.com/",
           "youtube": "https://www.youtube.com/c/gweniferraymond"
         }
-      }
+      },
+      "ytmFetched": "9fc6a2f4-ed51-4cee-a355-2d650a0e2624"
     },
     {
       "n": 59,
@@ -17315,7 +17365,8 @@
           "x": "https://x.com/HeartAttackMane",
           "youtube": "https://www.youtube.com/channel/UCBTkg4z1lohFOPeZgqhgQLA"
         }
-      }
+      },
+      "ytmFetched": "9f7a4907-9c6d-4e84-9a16-5bcaee2f8381"
     },
     {
       "n": 60,
@@ -17924,7 +17975,8 @@
           "website": "https://fatherdaughterrecords.com/collections/hello-shark?srsltid=AU7gw4VKL8O4c2zpORK9ykkl5CCOLRIJyZ6dp_65aASV_uUqetXsZcfi",
           "youtube": "https://www.youtube.com/channel/UCDA-a495UzXVsyLdvp2buuA"
         }
-      }
+      },
+      "ytmFetched": "bb0e21e1-7e19-4edd-a898-9aa6daac5fba"
     },
     {
       "n": 62,
@@ -18234,7 +18286,8 @@
           "x": "https://www.youtube.com/@hernewknife",
           "youtube": "https://www.youtube.com/@hernewknife"
         }
-      }
+      },
+      "ytmFetched": "a5b53a88-e3bf-4746-bc14-894d9229d97f"
     },
     {
       "n": 63,
@@ -18259,7 +18312,8 @@
       "ids": {
         "deezer": "136625922",
         "appleMusic": "1572931305",
-        "tidal": "26155512"
+        "tidal": "26155512",
+        "youtubeMusic": "UC66fTF1Jnx33cnGJSB31Cbw"
       },
       "mbFetched": "63094905-b963-46ca-8429-090e1afd6752",
       "lastfm": {
@@ -18543,7 +18597,8 @@
           "website": "https://www.heynothing.com/",
           "youtube": "https://youtube.com/@heynothing?si=9H_onHGUJ3tBTL8w"
         }
-      }
+      },
+      "ytmFetched": "63094905-b963-46ca-8429-090e1afd6752"
     },
     {
       "n": 64,
@@ -18568,7 +18623,8 @@
       "ids": {
         "deezer": "159503852",
         "appleMusic": "1608374327",
-        "tidal": "30511478"
+        "tidal": "30511478",
+        "youtubeMusic": "UCV9CY9dxyyw6DPcjnxGch3w"
       },
       "mbFetched": "de6a52b1-4f04-4c29-b471-345c06b93ac2",
       "lastfm": {
@@ -18854,7 +18910,8 @@
           "x": "https://twitter.com/horsegiirl420",
           "youtube": "https://www.youtube.com/channel/UC5FQWn5CcuOYDyTpk0-TqjQ"
         }
-      }
+      },
+      "ytmFetched": "de6a52b1-4f04-4c29-b471-345c06b93ac2"
     },
     {
       "n": 65,
@@ -19165,7 +19222,8 @@
           "x": "https://x.com/hotelfiction_",
           "youtube": "https://www.youtube.com/@hotelfiction"
         }
-      }
+      },
+      "ytmFetched": "2d1e3a04-c7f0-4d99-98ae-309010a1892c"
     },
     {
       "n": 66,
@@ -19476,7 +19534,8 @@
           "website": "https://hudsonfreeman.com/",
           "youtube": "https://www.youtube.com/channel/UCGpXbrMZ1n22SZB_ZKRQ9Xw"
         }
-      }
+      },
+      "ytmFetched": "34356aec-8c4b-4f15-997c-e972cdede64d"
     },
     {
       "n": 67,
@@ -19778,7 +19837,8 @@
         "links": {
           "instagram": "https://www.instagram.com/hunnytheband/?hl=en"
         }
-      }
+      },
+      "ytmFetched": "80e3f4a9-c71b-4967-9d2a-05f4e24b24f4"
     },
     {
       "n": 68,
@@ -20089,7 +20149,8 @@
           "website": "https://iceage.dk/",
           "youtube": "https://www.youtube.com/channel/UCzqKpls-68LMQccDGM7jvhw"
         }
-      }
+      },
+      "ytmFetched": "7e01053e-e701-4e55-8a29-b8cfdcdee205"
     },
     {
       "n": 69,
@@ -20398,7 +20459,8 @@
           "soundcloud": "https://soundcloud.com/tolgabuyuk",
           "youtube": "https://www.youtube.com/@islandmanmusic"
         }
-      }
+      },
+      "ytmFetched": "dfa9708f-d04e-4570-bd88-efff20b0da29"
     },
     {
       "n": 70,
@@ -20707,7 +20769,8 @@
           "website": "https://theseams.online/",
           "youtube": "https://www.youtube.com/channel/UCIZKIbC5Z0GljliPaSroeuQ"
         }
-      }
+      },
+      "ytmFetched": "d38d7c76-1026-4d8d-b220-9892ef07f56e"
     },
     {
       "n": 71,
@@ -21010,7 +21073,8 @@
           "instagram": "https://www.instagram.com/jeffreylewisband/",
           "website": "https://thejeffreylewissite.com/"
         }
-      }
+      },
+      "ytmFetched": "6a46ba2a-507d-455e-8588-fb39b3d04685"
     },
     {
       "n": 72,
@@ -21315,7 +21379,8 @@
           "bandcamp": "https://numerojejune.bandcamp.com/album/wait-a-lifetime",
           "instagram": "https://www.instagram.com/jejune_band/"
         }
-      }
+      },
+      "ytmFetched": "6fb1e6e6-07ab-434d-8e4c-5b8df0f92cac"
     },
     {
       "n": 73,
@@ -21626,7 +21691,8 @@
           "website": "https://www.jesseblakerundle.com/",
           "youtube": "https://www.youtube.com/@jesseblakerundle"
         }
-      }
+      },
+      "ytmFetched": "4c10c3c0-577e-42f7-aefe-4ef935450710"
     },
     {
       "n": 74,
@@ -21935,7 +22001,8 @@
           "website": "https://www.wellesmusic.com/",
           "youtube": "https://youtube.com/@hellswelles"
         }
-      }
+      },
+      "ytmFetched": "7c6eca15-4e98-4016-95cd-a238d840bca1"
     },
     {
       "n": 75,
@@ -22237,7 +22304,8 @@
           "instagram": "https://www.instagram.com/jiwon___music/",
           "youtube": "https://www.youtube.com/channel/UCDP7Pt-QRs8ewxgBYZybcLA"
         }
-      }
+      },
+      "ytmFetched": "2d237240-5a17-4096-8ffb-07a7d25abd3b"
     },
     {
       "n": 76,
@@ -22549,7 +22617,8 @@
           "x": "https://twitter.com/joyoladokun",
           "youtube": "https://www.youtube.com/channel/UCKJHNfh8q7RYvZqQ64feJ0Q"
         }
-      }
+      },
+      "ytmFetched": "a2abdca1-2041-45b9-8d01-e34fdef7922f"
     },
     {
       "n": 77,
@@ -22889,7 +22958,8 @@
           "instagram": "https://www.instagram.com/karenylosremedios/",
           "youtube": "https://www.youtube.com/channel/UCunSOVe0R8JHr7fXDH3varQ"
         }
-      }
+      },
+      "ytmFetched": "47e3a7f7-873c-465e-8e0b-482dacdc1f49"
     },
     {
       "n": 79,
@@ -23193,7 +23263,8 @@
           "instagram": "https://www.instagram.com/kate_stephenson/",
           "website": "https://katestephenson.basketball/"
         }
-      }
+      },
+      "ytmFetched": "55a7fb15-9bd6-4d28-bdbc-11fe15b9f789"
     },
     {
       "n": 80,
@@ -23217,7 +23288,8 @@
       "ids": {
         "deezer": "3774781",
         "appleMusic": "79382206",
-        "tidal": "4654264"
+        "tidal": "4654264",
+        "youtubeMusic": "UCWHyQ2-tYWMrWCZH_fpRjDA"
       },
       "mbFetched": "42c5e9b5-5cff-41fc-aca7-fb0bcf555bc7",
       "lastfm": {
@@ -23503,7 +23575,8 @@
           "x": "https://x.com/kennymason",
           "youtube": "https://www.youtube.com/@KennyMason"
         }
-      }
+      },
+      "ytmFetched": "42c5e9b5-5cff-41fc-aca7-fb0bcf555bc7"
     },
     {
       "n": 81,
@@ -24097,7 +24170,8 @@
           "x": "https://x.com/WeAreKooKoo",
           "youtube": "https://www.youtube.com/@koo__koo"
         }
-      }
+      },
+      "ytmFetched": "b9f0a52f-7e90-442b-844e-6d8d8ad0a882"
     },
     {
       "n": 83,
@@ -24407,7 +24481,8 @@
           "x": "https://x.com/lareezymusic?s=11&t=9DofKqwzJK7VsFfNvvuc_w",
           "youtube": "https://youtube.com/@lareezymusic"
         }
-      }
+      },
+      "ytmFetched": "62a678d1-1b0f-4f9c-80ab-9332d55cb999"
     },
     {
       "n": 84,
@@ -24717,7 +24792,8 @@
           "website": "https://linktr.ee/la_securite_avant_tout",
           "youtube": "https://youtube.com/@la_securite_avant_tout"
         }
-      }
+      },
+      "ytmFetched": "a03666b0-23ba-455f-bc74-1e8a7140fed3"
     },
     {
       "n": 85,
@@ -25024,7 +25100,8 @@
           "website": "https://ladyradiator.com/",
           "youtube": "https://youtube.com/@lady_radiator?si=QBL5rrchMk5swccf"
         }
-      }
+      },
+      "ytmFetched": "3110faa6-1297-4761-a38c-932e5e7a724a"
     },
     {
       "n": 86,
@@ -25332,7 +25409,8 @@
           "website": "https://www.letterstolions.com/",
           "youtube": "https://www.youtube.com/channel/UCPHXbtJ92fv9sONs1Cb8CYg"
         }
-      }
+      },
+      "ytmFetched": "b1f7620e-47fa-4c1d-ac0b-4ed1f60b1ead"
     },
     {
       "n": 87,
@@ -25640,7 +25718,8 @@
           "website": "https://lilyseabird.com/",
           "youtube": "https://www.youtube.com/channel/UC-xNozs_egdoZZzhsIJTXUw"
         }
-      }
+      },
+      "ytmFetched": "486cd411-0337-4e46-97bc-c9854e064dc7"
     },
     {
       "n": 88,
@@ -25948,7 +26027,8 @@
           "instagram": "https://www.instagram.com/limegardenband/",
           "website": "https://www.limegarden.co.uk/"
         }
-      }
+      },
+      "ytmFetched": "47d7fd0d-6598-43a0-b7b3-39bfff0d3ce4"
     },
     {
       "n": 89,
@@ -25975,7 +26055,8 @@
       "ids": {
         "deezer": "62568252",
         "appleMusic": "1458046064",
-        "tidal": "15394962"
+        "tidal": "15394962",
+        "youtubeMusic": "UCFRUfTbCE21j9xdiDHyNjAQ"
       },
       "mbFetched": "65337aaf-a187-43ff-a195-8ef83b7384a2",
       "lastfm": {
@@ -26258,7 +26339,8 @@
           "website": "https://www.lipcritic.com/",
           "youtube": "https://www.youtube.com/channel/UCwH5vyrF2i7HZHOckojO6rg"
         }
-      }
+      },
+      "ytmFetched": "65337aaf-a187-43ff-a195-8ef83b7384a2"
     },
     {
       "n": 90,
@@ -26567,7 +26649,8 @@
           "x": "https://x.com/liquidmikeband",
           "youtube": "https://www.youtube.com/@Liquidmikeband"
         }
-      }
+      },
+      "ytmFetched": "56a6f0a7-cb01-4f57-8049-4dc79b919134"
     },
     {
       "n": 91,
@@ -27034,7 +27117,8 @@
       "ids": {
         "deezer": "230762235",
         "appleMusic": "77792926",
-        "tidal": "3551745"
+        "tidal": "3551745",
+        "youtubeMusic": "UC7mS-xMeuHXTQz-DFlSp6Mw"
       },
       "mbFetched": "967775fc-8997-47ed-8c2e-55a0eb59bfae",
       "lastfm": {
@@ -27315,7 +27399,8 @@
           "website": "https://losmirlos.com/",
           "youtube": "https://www.youtube.com/channel/UCd5SVvD7bIcfsd-ZEHpIhsg"
         }
-      }
+      },
+      "ytmFetched": "967775fc-8997-47ed-8c2e-55a0eb59bfae"
     },
     {
       "n": 94,
@@ -27617,7 +27702,8 @@
           "appleMusic": "https://music.apple.com/us/artist/love-letter/1709623658",
           "instagram": "https://www.instagram.com/love_letter_band/?hl=en"
         }
-      }
+      },
+      "ytmFetched": "382f82dd-94ab-4202-94c8-3e638f6efa41"
     },
     {
       "n": 95,
@@ -27923,7 +28009,8 @@
           "website": "https://lpgiobbi.com/",
           "youtube": "https://www.youtube.com/channel/UCEjLlx9Gsi76cfggHDSoakQ"
         }
-      }
+      },
+      "ytmFetched": "dae7874c-3428-4e16-be51-5cb1968c8a97"
     },
     {
       "n": 96,
@@ -28508,7 +28595,8 @@
           "website": "https://www.lusafrica.com/en/our-artists/lucibela/",
           "youtube": "https://youtube.com/channel/UCx9Ro4Fc7-X433Hk4gX7RGg?si=Mx1Wz-QvEm0eKLjr"
         }
-      }
+      },
+      "ytmFetched": "3f9f15d9-4b91-4281-a5c2-5d71510706e1"
     },
     {
       "n": 98,
@@ -28809,7 +28897,8 @@
         "confidence": "festival",
         "via": "album",
         "albumId": "2Eepx7kt4gbeqYIOGjUOw2"
-      }
+      },
+      "ytmFetched": "ddefada4-c07e-43d3-9837-318805f37776"
     },
     {
       "n": 99,
@@ -28945,7 +29034,8 @@
           "instagram": "https://www.instagram.com/macimattrav/?hl=en",
           "website": "https://linktr.ee/macimattrav?utm_source=linktree_profile_share&ltsid=91f2a409-6909-4048-b0c9-2371a7a38a9f"
         }
-      }
+      },
+      "ytmFetched": "92c310f4-3b18-4c16-b389-72cae37e6a8d"
     },
     {
       "n": 100,
@@ -29253,7 +29343,8 @@
           "website": "https://www.martinlukebrown.com/",
           "youtube": "https://www.youtube.com/channel/UCPDqKXnfpm8QiTxt5l13ouQ"
         }
-      }
+      },
+      "ytmFetched": "79aaf5c5-c0d8-4f8a-ab80-f5c93b417a53"
     },
     {
       "n": 101,
@@ -29278,7 +29369,8 @@
       "ids": {
         "deezer": "206058",
         "appleMusic": "1534332864",
-        "tidal": "43714754"
+        "tidal": "43714754",
+        "youtubeMusic": "UCe0O0Tyxy4kACdKPTMzwshw"
       },
       "mbFetched": "54f43a0a-34b9-4363-a357-1996195d0556",
       "lastfm": {
@@ -29562,7 +29654,8 @@
           "website": "https://www.thebandmercury.com/home",
           "youtube": "https://www.youtube.com/channel/UC6E4RagLRmzImkNWJf_iHSw"
         }
-      }
+      },
+      "ytmFetched": "54f43a0a-34b9-4363-a357-1996195d0556"
     },
     {
       "n": 102,
@@ -29867,7 +29960,8 @@
           "instagram": "https://www.instagram.com/midriftofficial/?hl=en",
           "website": "https://midriftband.com/"
         }
-      }
+      },
+      "ytmFetched": "1fec510f-94cc-4d38-adc9-aade4283ac0a"
     },
     {
       "n": 103,
@@ -30172,7 +30266,8 @@
           "website": "https://www.minotband.org/",
           "youtube": "https://www.youtube.com/@MINOT_MT"
         }
-      }
+      },
+      "ytmFetched": "870ff0c2-ddf8-4934-bec3-68acd782b58a"
     },
     {
       "n": 104,
@@ -30474,7 +30569,8 @@
           "website": "https://www.molowda.com/",
           "x": "https://twitter.com/MoLowda"
         }
-      }
+      },
+      "ytmFetched": "b9f94908-e267-4900-a152-05858cb0d075"
     },
     {
       "n": 105,
@@ -30776,7 +30872,8 @@
         "links": {
           "website": "https://moderncolorband.com/"
         }
-      }
+      },
+      "ytmFetched": "3436fc1e-eccb-4ed2-bd09-b21956e5b3e3"
     },
     {
       "n": 106,
@@ -31089,7 +31186,8 @@
           "x": "https://x.com/modestmouseband",
           "youtube": "https://www.youtube.com/channel/UCBEGcyJUC-0SFTJ1t45yOzw"
         }
-      }
+      },
+      "ytmFetched": "a96ac800-bfcb-412a-8a63-0a98df600700"
     },
     {
       "n": 107,
@@ -31683,7 +31781,8 @@
           "instagram": "https://www.instagram.com/monophonics/",
           "website": "https://www.monophonics.com/"
         }
-      }
+      },
+      "ytmFetched": "f1745cca-1cae-4696-a0d3-62553c742b0c"
     },
     {
       "n": 109,
@@ -31992,7 +32091,8 @@
           "website": "https://moondoggymusic.com/home",
           "youtube": "https://youtube.com/@moondoggymusic"
         }
-      }
+      },
+      "ytmFetched": "fb75daee-3218-4834-884b-1829665d15ee"
     },
     {
       "n": 110,
@@ -32298,7 +32398,8 @@
           "x": "https://x.com/Mothersoki?s=20",
           "youtube": "https://www.youtube.com/channel/UCrn7CSIDr3W1-Seqz6wgUcQ"
         }
-      }
+      },
+      "ytmFetched": "0545d375-f548-4287-b127-811238ecd6d8"
     },
     {
       "n": 111,
@@ -32601,7 +32702,8 @@
           "bandcamp": "https://mywonderfulboyfriend.bandcamp.com/",
           "instagram": "https://www.instagram.com/mywonderfulboyfriend/?hl=en"
         }
-      }
+      },
+      "ytmFetched": "02132f3f-a1a7-44bf-8753-2926e05a36ba"
     },
     {
       "n": 112,
@@ -32923,7 +33025,8 @@
       "ids": {
         "deezer": "13914831",
         "appleMusic": "973218344",
-        "tidal": "7737006"
+        "tidal": "7737006",
+        "youtubeMusic": "UCuhscHezuMk-tz3UWuLbtSQ"
       },
       "mbFetched": "d2c944b5-7475-47bd-b3bf-df1b68f80a68",
       "lastfm": {
@@ -33209,7 +33312,8 @@
           "x": "https://twitter.com/NARROW_HEAD",
           "youtube": "https://www.youtube.com/channel/UCRjJJpPagSwPdCsTMz0k5oA"
         }
-      }
+      },
+      "ytmFetched": "d2c944b5-7475-47bd-b3bf-df1b68f80a68"
     },
     {
       "n": 114,
@@ -33513,7 +33617,8 @@
           "x": "https://x.com/n4t4nya",
           "youtube": "https://www.youtube.com/channel/UCKxHLGYw0x0c2hgRr1rJ79A"
         }
-      }
+      },
+      "ytmFetched": "35521d07-4346-49f6-a40e-5b04b70f871e"
     },
     {
       "n": 115,
@@ -33821,7 +33926,8 @@
           "x": "https://twitter.com/nicoleatkins",
           "youtube": "https://youtube.com/user/nicoleatkins"
         }
-      }
+      },
+      "ytmFetched": "637e3261-3f47-402c-9dac-980de5317100"
     },
     {
       "n": 116,
@@ -34128,7 +34234,8 @@
           "instagram": "https://www.instagram.com/niisband/",
           "website": "https://riserecords.com/collections/niis"
         }
-      }
+      },
+      "ytmFetched": "c51d04b2-f09c-4608-8c05-0963b88d25fc"
     },
     {
       "n": 117,
@@ -34435,7 +34542,8 @@
           "website": "https://www.okonskimusic.com/",
           "youtube": "https://youtube.com/channel/UCDa2bqr9CJiETY_qLPkyqBA?si=AZXkv27UJYNNzG_A"
         }
-      }
+      },
+      "ytmFetched": "f7cc8cac-1710-437c-afdd-8d2370352563"
     },
     {
       "n": 118,
@@ -35039,7 +35147,8 @@
           "x": "https://x.com/orvillepeck",
           "youtube": "https://youtube.com/channel/UCi3DjKw4R7Pz8pfPLH-L4wQ"
         }
-      }
+      },
+      "ytmFetched": "437b356d-88f1-4dde-af5e-dec1c9d7dde4"
     },
     {
       "n": 120,
@@ -35675,7 +35784,8 @@
       "ids": {
         "deezer": "9440080",
         "appleMusic": "1064857646",
-        "tidal": "7440595"
+        "tidal": "7440595",
+        "youtubeMusic": "UC4liCZx9y8tNIKEuqhTFTlQ"
       },
       "mbFetched": "40c857d5-6ab0-41f4-aa1d-7614a79a0686",
       "lastfm": {
@@ -35957,7 +36067,8 @@
           "instagram": "https://www.instagram.com/postanimal",
           "website": "https://www.postanimal.us/"
         }
-      }
+      },
+      "ytmFetched": "40c857d5-6ab0-41f4-aa1d-7614a79a0686"
     },
     {
       "n": 124,
@@ -36560,7 +36671,8 @@
           "x": "https://x.com/purehexband?s=20",
           "youtube": "https://youtube.com/@purehex8863?si=43uN8wAxwAbBTq2v"
         }
-      }
+      },
+      "ytmFetched": "046f36ab-3c37-4ca6-a0ec-d8648ca10186"
     },
     {
       "n": 126,
@@ -36870,7 +36982,8 @@
           "website": "https://www.rfa.band/",
           "youtube": "https://www.youtube.com/@radiofreealice"
         }
-      }
+      },
+      "ytmFetched": "8af999e2-b2f7-4095-af72-ba91b2683a16"
     },
     {
       "n": 127,
@@ -37181,7 +37294,8 @@
           "website": "https://www.ratboysband.com/",
           "youtube": "https://youtube.com/@ratboys"
         }
-      }
+      },
+      "ytmFetched": "423a85de-66ba-4113-abdc-ba2678ee89ba"
     },
     {
       "n": 128,
@@ -37606,7 +37720,8 @@
           "website": "https://www.rikasband.com/",
           "youtube": "https://www.youtube.com/channel/UCHUTNiTM1w97yVrV9b1ChdA"
         }
-      }
+      },
+      "ytmFetched": "59c85e04-a68a-4784-a7a0-d362085704ed"
     },
     {
       "n": 130,
@@ -37912,7 +38027,8 @@
           "instagram": "https://www.instagram.com/robertlesterfolsom?vrfl=MTgzNmJ5OThic3diNw==",
           "website": "https://www.robertlesterfolsom.com/"
         }
-      }
+      },
+      "ytmFetched": "851ed4f5-5754-4175-a566-77ab082f72cc"
     },
     {
       "n": 131,
@@ -38212,7 +38328,8 @@
           "instagram": "https://www.instagram.com/rockierode/",
           "website": "https://rockierode.com/?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAZXh0bgNhZW0CMTEAcGRvZgJzcnRjBmFwcF9pZA85MzY2MTk3NDMzOTI0NTkAAad2ajzWF9d9EzKTIp3tB7n26BMGBZv5auJn1HNCZ9CwF44nWXPaNbH8yZ73xQ_aem_l-ssSZT2XAHtfI1AM9Q1yw"
         }
-      }
+      },
+      "ytmFetched": "f2d8acf4-8768-43e2-ab4d-b0cfd25b3965"
     },
     {
       "n": 132,
@@ -38523,7 +38640,8 @@
           "website": "https://www.sadurn.net/",
           "youtube": "https://www.youtube.com/@sadurn444"
         }
-      }
+      },
+      "ytmFetched": "88d7a5bf-f589-4b1a-a451-6028edcbda5b"
     },
     {
       "n": 133,
@@ -38571,7 +38689,8 @@
           "appleMusic": "https://music.apple.com/us/artist/sam-and-louise-sullivan/1552069849",
           "instagram": "https://www.instagram.com/samandlouisesullivan/?hl=en"
         }
-      }
+      },
+      "ytmFetched": "81bdb2d6-2e40-407a-aab8-dd59c5909236"
     },
     {
       "n": 134,
@@ -38878,7 +38997,8 @@
           "website": "https://www.sarahjulia.com/",
           "youtube": "https://www.youtube.com/user/sarahjulianauta"
         }
-      }
+      },
+      "ytmFetched": "2f82270c-a4a1-4376-802c-d24aabe1ee88"
     },
     {
       "n": 135,
@@ -39216,7 +39336,8 @@
           "instagram": "https://instagram.com/savestheday",
           "website": "https://savestheday.com/"
         }
-      }
+      },
+      "ytmFetched": "593f8594-83ad-4df4-a9b8-e4d225f55440"
     },
     {
       "n": 137,
@@ -39517,7 +39638,8 @@
           "website": "https://www.scattrbrain.com/",
           "youtube": "https://www.youtube.com/channel/UCEnRSi1MUg2PhYQji0k1GtQ"
         }
-      }
+      },
+      "ytmFetched": "3d2c2a08-e4aa-4357-9293-def89c31f7c0"
     },
     {
       "n": 138,
@@ -39842,7 +39964,8 @@
       "ids": {
         "deezer": "5326959",
         "appleMusic": "501699727",
-        "tidal": "6024212"
+        "tidal": "6024212",
+        "youtubeMusic": "UCA8pnMfgpmkAetG1sBmK0eg"
       },
       "mbFetched": "09d8290b-6ada-422f-8ce3-19349fb1c15d",
       "lastfm": {
@@ -40128,7 +40251,8 @@
           "x": "https://twitter.com/sleafordmods",
           "youtube": "https://www.youtube.com/channel/UCazOser7OKdZ4ETdBG2MC3A"
         }
-      }
+      },
+      "ytmFetched": "09d8290b-6ada-422f-8ce3-19349fb1c15d"
     },
     {
       "n": 140,
@@ -40442,7 +40566,8 @@
           "x": "https://twitter.com/slowpulpband",
           "youtube": "https://youtube.com/@slowpulp"
         }
-      }
+      },
+      "ytmFetched": "00505f51-68a8-45fc-b6d6-51be64751378"
     },
     {
       "n": 141,
@@ -41769,7 +41894,8 @@
         "youtube": "https://www.youtube.com/channel/UCrbJsM7lqMJZkbqNdZk598w"
       },
       "ids": {
-        "appleMusic": "1689160758"
+        "appleMusic": "1689160758",
+        "youtubeMusic": "UCp1ttrXI4_E8a1ghP1Z4FGA"
       },
       "mbFetched": "228bcb8d-1462-45dc-bdb5-a3e55021c6dc",
       "lastfm": {
@@ -42050,7 +42176,8 @@
           "website": "https://www.surfingfordaisy.com/home",
           "youtube": "https://www.youtube.com/@SurfingforDaisy"
         }
-      }
+      },
+      "ytmFetched": "228bcb8d-1462-45dc-bdb5-a3e55021c6dc"
     },
     {
       "n": 149,
@@ -42361,7 +42488,8 @@
           "website": "https://www.surprise-chef.com/",
           "youtube": "https://www.youtube.com/@surprise-chef"
         }
-      }
+      },
+      "ytmFetched": "be809d9a-5841-4733-ad12-979ad6047a22"
     },
     {
       "n": 150,
@@ -42667,7 +42795,8 @@
           "instagram": "https://www.instagram.com/tele_novella_tx/?hl=en",
           "website": "https://www.telenovella.world/?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAZXh0bgNhZW0CMTEAc3J0YwZhcHBfaWQPOTM2NjE5NzQzMzkyNDU5AAGnSwXnbrmHEERKTBcG5lpFiT7iXkRKctyWTGOycn8cx41D0wv2t9ojoIXqmSY_aem_76-CQiTK9KEVIMFXYx4V4A"
         }
-      }
+      },
+      "ytmFetched": "e2c42d76-43ac-4f6b-9d04-a9929094b98e"
     },
     {
       "n": 151,
@@ -43268,7 +43397,8 @@
           "website": "https://thaothaothao.com/",
           "x": "https://www.twitter.com/thaogetstaydown"
         }
-      }
+      },
+      "ytmFetched": "27ab1ef7-7f44-4900-b963-0efe97d74a40"
     },
     {
       "n": 153,
@@ -43575,7 +43705,8 @@
           "x": "https://x.com/thealtons",
           "youtube": "https://www.youtube.com/@thealtons"
         }
-      }
+      },
+      "ytmFetched": "32775e1d-30f3-415a-9062-94fb98599708"
     },
     {
       "n": 154,
@@ -43875,7 +44006,8 @@
           "website": "https://theanimeros.com/",
           "x": "https://x.com/TheAnimerosBand"
         }
-      }
+      },
+      "ytmFetched": "9ab7af83-5717-4831-a354-0bde3a32ebdd"
     },
     {
       "n": 155,
@@ -44179,7 +44311,8 @@
           "website": "https://www.theblacktones.com/",
           "youtube": "https://www.youtube.com/channel/UCM4ijebMDH8hflLN9qxh0ig"
         }
-      }
+      },
+      "ytmFetched": "ddcfd686-79f0-4eda-9eb9-4c28591bf87e"
     },
     {
       "n": 156,
@@ -44836,7 +44969,8 @@
           "website": "https://thecrookedrugs.com/",
           "youtube": "https://www.youtube.com/@thecrookedrugs"
         }
-      }
+      },
+      "ytmFetched": "aeefe8ea-6f15-4b6a-a876-2ac1d201fab1"
     },
     {
       "n": 159,
@@ -46317,7 +46451,8 @@
           "website": "https://linktr.ee/tmtmthemeatslab",
           "youtube": "https://youtube.com/@themanthemyththemeatslab"
         }
-      }
+      },
+      "ytmFetched": "35e74b84-50a8-441d-82ac-9d4458db4e60"
     },
     {
       "n": 164,
@@ -46630,7 +46765,8 @@
           "x": "https://x.com/thenotwist",
           "youtube": "https://youtube.com/@thenotwist4886"
         }
-      }
+      },
+      "ytmFetched": "f180cec2-9421-4417-a841-c7372090d13d"
     },
     {
       "n": 165,
@@ -46985,7 +47121,8 @@
           "website": "https://www.theesacredsouls.com/",
           "youtube": "https://www.youtube.com/c/theesacredsouls"
         }
-      }
+      },
+      "ytmFetched": "32b87bbc-2363-457a-97b4-3103a569f3a7"
     },
     {
       "n": 167,
@@ -47293,7 +47430,8 @@
           "x": "https://x.com/theesinseers",
           "youtube": "https://www.youtube.com/@theesinseersofficial"
         }
-      }
+      },
+      "ytmFetched": "f57fae16-a63e-4ac0-ad66-1c4a38491db2"
     },
     {
       "n": 168,
@@ -47593,7 +47731,8 @@
           "website": "https://linktr.ee/ThomasDollbaum",
           "youtube": "https://youtube.com/@ThomasDollbaum"
         }
-      }
+      },
+      "ytmFetched": "6d3c2104-18a0-4d32-938a-57e6e965173d"
     },
     {
       "n": 169,
@@ -47904,7 +48043,8 @@
           "website": "https://www.timatlas.co/",
           "youtube": "https://www.youtube.com/channel/UCBcVrluvrb3TicrZUAWFZGA"
         }
-      }
+      },
+      "ytmFetched": "e4b3a8b3-a476-4f61-a59e-2d8a9c71a4d7"
     },
     {
       "n": 170,
@@ -48914,7 +49054,8 @@
           "website": "https://www.mothland.com/truck-violence",
           "youtube": "https://youtube.com/@truckviolence"
         }
-      }
+      },
+      "ytmFetched": "16dabc02-90ab-4edf-a6aa-23c3bed096ba"
     },
     {
       "n": 174,
@@ -49221,7 +49362,8 @@
           "website": "https://www.trumansinclair.us/",
           "youtube": "https://www.youtube.com/channel/UCWQgLzG53k7vBOzn156OvEw"
         }
-      }
+      },
+      "ytmFetched": "dad54108-729f-450e-848b-42b4c5126484"
     },
     {
       "n": 175,
@@ -49827,7 +49969,8 @@
           "x": "https://x.com/TWEN_band",
           "youtube": "https://www.youtube.com/c/twenbandtv"
         }
-      }
+      },
+      "ytmFetched": "9987f4cb-15a4-492d-964b-7afb5bf05470"
     },
     {
       "n": 177,
@@ -50421,7 +50564,8 @@
           "instagram": "https://www.instagram.com/victoryland___/",
           "website": "https://www.victorylandmusic.com/"
         }
-      }
+      },
+      "ytmFetched": "c03ce9b2-6351-41c8-8014-0b82f50bd2b9"
     },
     {
       "n": 179,
@@ -50730,7 +50874,8 @@
           "website": "https://www.violetgrohl.com/",
           "youtube": "https://www.youtube.com/@violet-grohl"
         }
-      }
+      },
+      "ytmFetched": "c17f32b5-66fc-4d73-99c9-2085201ff9a6"
     },
     {
       "n": 180,
@@ -51031,7 +51176,8 @@
           "instagram": "https://www.instagram.com/waylonwyatt/",
           "website": "https://www.waylonwyatt.com/"
         }
-      }
+      },
+      "ytmFetched": "92d62a2e-0e1d-4b6b-9327-6d4e2360eb08"
     },
     {
       "n": 181,
@@ -51341,7 +51487,8 @@
           "x": "https://x.com/WildPinkNYC",
           "youtube": "https://www.youtube.com/@wildpinknyc"
         }
-      }
+      },
+      "ytmFetched": "94fdf751-0644-4b78-9e72-dbdce539b5b7"
     },
     {
       "n": 182,
@@ -51650,7 +51797,8 @@
           "website": "https://www.wintermcquinn.com/",
           "youtube": "https://www.youtube.com/channel/UCkmuc-WMlDdoF-qYshmhuBg"
         }
-      }
+      },
+      "ytmFetched": "07941ed1-4db3-48c5-8ab6-290166bf87e0"
     },
     {
       "n": 183,
@@ -51958,7 +52106,8 @@
           "instagram": "https://www.instagram.com/wishy_music_777/",
           "youtube": "https://www.youtube.com/@wishymusic777"
         }
-      }
+      },
+      "ytmFetched": "30f10b3a-cd98-414d-b7e5-336931335f42"
     },
     {
       "n": 184,
@@ -52269,7 +52418,8 @@
           "x": "https://x.com/worldnewsband",
           "youtube": "https://www.youtube.com/@worldnewsvevo6005"
         }
-      }
+      },
+      "ytmFetched": "49211211-44e2-41e2-8ea2-2dd3a5fd0a3c"
     },
     {
       "n": 185,
@@ -52575,7 +52725,8 @@
           "instagram": "https://instagram.com/world.peace.dmt",
           "youtube": "https://youtube.com/@worldpeacedmt"
         }
-      }
+      },
+      "ytmFetched": "ccf34cee-ac88-482c-a651-cb5170a8c5f4"
     },
     {
       "n": 186,
@@ -52879,7 +53030,8 @@
           "x": "https://x.com/yanated",
           "youtube": "https://www.youtube.com/channel/UCLIDC42-Y-Bb7zVn5jzE3OQ"
         }
-      }
+      },
+      "ytmFetched": "d7e9f6da-1829-4069-8bef-78652da1cb74"
     },
     {
       "n": 187,
@@ -53428,7 +53580,8 @@
           "x": "https://x.com/zeamaysrock",
           "youtube": "https://www.youtube.com/c/ZeaMaysOfficial"
         }
-      }
+      },
+      "ytmFetched": "ebbff461-2251-49bd-9fd4-cf9e9be1c7ed"
     },
     {
       "n": 189,
@@ -53467,7 +53620,8 @@
       "ids": {
         "deezer": "11926479",
         "appleMusic": "1204838812",
-        "tidal": "9342771"
+        "tidal": "9342771",
+        "youtubeMusic": "UCUdMQSZu3e12dk_DREEz80w"
       },
       "mbFetched": "ab1a3f85-e0ea-470a-af5c-175447ae774c",
       "mbName": "underscores",
@@ -53737,7 +53891,8 @@
           ["indie rock", 16],
           ["electropop", 11]
         ]
-      }
+      },
+      "ytmFetched": "ab1a3f85-e0ea-470a-af5c-175447ae774c"
     },
     {
       "n": 190,
@@ -54662,7 +54817,8 @@
         "tags": [
           ["epic doom metal", 100]
         ]
-      }
+      },
+      "ytmFetched": "6ccebe7c-aa9b-405c-be5d-2d5f8c889a41"
     },
     {
       "n": 194,
@@ -55012,7 +55168,8 @@
           ["2", 10],
           ["trap soul", 10]
         ]
-      }
+      },
+      "ytmFetched": "5350b9d6-a29e-46cd-a906-e6dee4aa3649"
     },
     {
       "n": 196,
@@ -55650,7 +55807,8 @@
         "url": null,
         "similar": [],
         "tags": []
-      }
+      },
+      "ytmFetched": "1353ce5b-e3aa-4ecb-800b-f6a2fc920017"
     },
     {
       "n": 199,
@@ -56556,7 +56714,8 @@
           ["alternative rock", 15],
           ["psychedelic rock", 10]
         ]
-      }
+      },
+      "ytmFetched": "3ac29e99-21a0-45da-9c65-073c1866a041"
     },
     {
       "n": 203,
@@ -56866,7 +57025,8 @@
           ["alaska", 66],
           ["indigenous", 66]
         ]
-      }
+      },
+      "ytmFetched": "eb99716e-6ce8-487d-b3a1-8f40127b55b2"
     },
     {
       "n": 207,
@@ -58376,7 +58536,8 @@
           ["electronic", 100],
           ["dance", 66]
         ]
-      }
+      },
+      "ytmFetched": "e0bebecd-c6bb-49b2-a21f-538b481ffd74"
     },
     {
       "n": 213,
@@ -58675,7 +58836,8 @@
           ["punk rock", 66],
           ["psychedelic", 16]
         ]
-      }
+      },
+      "ytmFetched": "ee6f9fad-5700-40e5-b9e9-fedeb8268a54"
     },
     {
       "n": 214,
@@ -60261,7 +60423,8 @@
           ["adelaide", 10],
           ["indie-alternative", 10]
         ]
-      }
+      },
+      "ytmFetched": "72796bbb-e64c-4fe6-8a58-dfbe5842187f"
     },
     {
       "n": 220,
@@ -61338,7 +61501,8 @@
           ["alternative", 31],
           ["rock", 24]
         ]
-      }
+      },
+      "ytmFetched": "3ac482b8-1494-4071-a0e9-f192f9d2c2b0"
     },
     {
       "n": 225,
@@ -61628,7 +61792,8 @@
         "tags": [
           ["rock", 100]
         ]
-      }
+      },
+      "ytmFetched": "f45c207d-0e8f-4a93-b7fb-395a5f364c32"
     },
     {
       "n": 227,
@@ -62228,7 +62393,8 @@
           ["pop rock", 10],
           ["indie rock", 10]
         ]
-      }
+      },
+      "ytmFetched": "77f4b530-5657-4c75-ad4f-92a75f72deb1"
     },
     {
       "n": 229,
@@ -62828,7 +62994,8 @@
           ["indie rock", 100],
           ["rock", 100]
         ]
-      }
+      },
+      "ytmFetched": "5eb5be6c-c071-4f5d-b487-1e55dac5d194"
     },
     {
       "n": 231,
@@ -63190,7 +63357,8 @@
           ["dream pop", 64],
           ["indie pop", 24]
         ]
-      }
+      },
+      "ytmFetched": "00a8bd6b-4cb2-491c-8fe5-3fca06909973"
     },
     {
       "n": 233,
@@ -63496,7 +63664,8 @@
           ["minnesota", 30],
           ["americana", 25]
         ]
-      }
+      },
+      "ytmFetched": "6619d534-0e17-4241-a1d0-2f8ec84968c4"
     },
     {
       "n": 234,
@@ -64080,7 +64249,8 @@
           ["Gashum", 0.029]
         ],
         "tags": []
-      }
+      },
+      "ytmFetched": "16da25f0-b8b9-4f12-93ef-4658445efa4c"
     },
     {
       "n": 236,
@@ -64386,7 +64556,8 @@
           ["psychedelic rock", 17],
           ["psychedelic", 17]
         ]
-      }
+      },
+      "ytmFetched": "1951caa6-cb19-4492-8abb-c4e138ac1e98"
     },
     {
       "n": 237,
@@ -64729,7 +64900,8 @@
           ["pop punk", 10],
           ["pop-punk", 10]
         ]
-      }
+      },
+      "ytmFetched": "3a78c901-741c-44cc-9d35-ab9d195bf4ae"
     },
     {
       "n": 239,
@@ -65034,7 +65206,8 @@
           ["female vocalists", 32],
           ["arizona", 13]
         ]
-      }
+      },
+      "ytmFetched": "42f0a4aa-644b-4bb6-aca0-07207562e8cb"
     },
     {
       "n": 240,
@@ -65340,7 +65513,8 @@
           ["indie folk", 22],
           ["blues", 15]
         ]
-      }
+      },
+      "ytmFetched": "7de336ea-298e-430b-9fcf-5e574256c6e6"
     },
     {
       "n": 241,
@@ -65858,7 +66032,8 @@
           ["Native Sun", 0.002]
         ],
         "tags": []
-      }
+      },
+      "ytmFetched": "a95a498d-afe8-474c-8569-59a8c268795f"
     },
     {
       "n": 246,
@@ -66746,7 +66921,8 @@
           ["rock", 100],
           ["post-punk", 66]
         ]
-      }
+      },
+      "ytmFetched": "2692f23d-1155-4acb-bbee-06a11dcce009"
     },
     {
       "n": 249,
@@ -66794,7 +66970,8 @@
         "url": "https://www.last.fm/music/Devyn+Rae",
         "similar": [],
         "tags": []
-      }
+      },
+      "ytmFetched": "05d9f423-11dc-498c-bbb2-b6ef512d9d98"
     },
     {
       "n": 250,
@@ -67090,7 +67267,8 @@
           ["The Muggs", 0.032]
         ],
         "tags": []
-      }
+      },
+      "ytmFetched": "8aedacbc-8cce-4031-b504-223aed25d2b4"
     },
     {
       "n": 251,
@@ -67400,7 +67578,8 @@
           ["garage", 33],
           ["blues rock", 33]
         ]
-      }
+      },
+      "ytmFetched": "e783eb9f-44f8-4b0c-a04c-abeaa3bde362"
     },
     {
       "n": 252,
@@ -68568,7 +68747,8 @@
       "ids": {
         "deezer": "221188795",
         "appleMusic": "1696953372",
-        "tidal": "41434166"
+        "tidal": "41434166",
+        "youtubeMusic": "UCZD6H27aZwvim4h72mbGVMg"
       },
       "mbFetched": "8b16f1e6-d960-432b-92d1-70fc3e61176d",
       "mbName": "Fat Dog",
@@ -68838,7 +69018,8 @@
           ["new rave", 19],
           ["dance-punk", 12]
         ]
-      }
+      },
+      "ytmFetched": "8b16f1e6-d960-432b-92d1-70fc3e61176d"
     },
     {
       "n": 262,
@@ -70077,7 +70258,8 @@
           ["garage rock", 100],
           ["punk rock", 100]
         ]
-      }
+      },
+      "ytmFetched": "29d71354-c804-4a43-96f5-ced6b26b7912"
     },
     {
       "n": 268,
@@ -70377,7 +70559,8 @@
           ["squiggly", 66],
           ["colorado indie", 66]
         ]
-      }
+      },
+      "ytmFetched": "d3e082b1-433a-4287-9f06-f305d6ea322a"
     },
     {
       "n": 269,
@@ -70683,7 +70866,8 @@
           ["indie", 44],
           ["indie rock", 29]
         ]
-      }
+      },
+      "ytmFetched": "047159d7-1923-4d98-93ba-a5eb615827ad"
     },
     {
       "n": 270,
@@ -70988,7 +71172,8 @@
           ["www bandcamp com", 10],
           ["maidavalelover was here", 10]
         ]
-      }
+      },
+      "ytmFetched": "98a175cd-860f-4d34-a0ee-8e6de97107b6"
     },
     {
       "n": 271,
@@ -71586,7 +71771,8 @@
           ["hip-hop", 30],
           ["rap", 24]
         ]
-      }
+      },
+      "ytmFetched": "632258cb-4ab5-4f2d-be29-bcc641a275eb"
     },
     {
       "n": 273,
@@ -71887,7 +72073,8 @@
           ["sludge metal", 29],
           ["doom metal", 29]
         ]
-      }
+      },
+      "ytmFetched": "d0c4ce76-274c-4010-a9c2-8b21b9d1aaf8"
     },
     {
       "n": 274,
@@ -72189,7 +72376,8 @@
           ["rnb", 100],
           ["alternative rnb", 45]
         ]
-      }
+      },
+      "ytmFetched": "722c286b-39aa-4757-ad40-d2e5550bd254"
     },
     {
       "n": 275,
@@ -73376,7 +73564,8 @@
           ["Blake Ruby", 0.009]
         ],
         "tags": []
-      }
+      },
+      "ytmFetched": "05f2b1f7-4abc-481f-994e-9ee0782420f5"
     },
     {
       "n": 280,
@@ -73685,7 +73874,8 @@
           ["indie rock", 47],
           ["rock", 18]
         ]
-      }
+      },
+      "ytmFetched": "6cbe1e63-5895-4168-ac7e-f0d2836ba0c1"
     },
     {
       "n": 281,
@@ -73983,7 +74173,8 @@
           ["east coast rap", 23],
           ["hip hop", 10]
         ]
-      }
+      },
+      "ytmFetched": "550cb78b-4995-4873-baea-76ef265531f5"
     },
     {
       "n": 282,
@@ -75228,7 +75419,8 @@
           ["indie", 30],
           ["lo-fi", 12]
         ]
-      }
+      },
+      "ytmFetched": "53477174-604a-4405-be1d-39a521bed5c1"
     },
     {
       "n": 288,
@@ -76011,7 +76203,8 @@
           ["metalcore", 20],
           ["pornogrind", 10]
         ]
-      }
+      },
+      "ytmFetched": "ef0ac7cb-3c08-437a-bd16-2895633ee92c"
     },
     {
       "n": 292,
@@ -76406,7 +76599,8 @@
           ["indie folk", 100],
           ["alt-country", 100]
         ]
-      }
+      },
+      "ytmFetched": "19d3eef5-3983-4b92-a1c9-8e1039a2340d"
     },
     {
       "n": 296,
@@ -77042,7 +77236,8 @@
           ["acoustic", 11],
           ["folk", 11]
         ]
-      }
+      },
+      "ytmFetched": "77012f22-ad7b-4e2e-824a-cd98039a07d1"
     },
     {
       "n": 299,
@@ -77345,7 +77540,8 @@
           ["folk", 29],
           ["indie", 29]
         ]
-      }
+      },
+      "ytmFetched": "7ed712bf-df94-4764-9221-6c8b8ec5dcad"
     },
     {
       "n": 300,
@@ -78011,7 +78207,8 @@
           ["garage rock", 29],
           ["alternative rock", 15]
         ]
-      }
+      },
+      "ytmFetched": "dc010eb5-ebdc-4b88-85cf-6db44c3a9ba3"
     },
     {
       "n": 304,
@@ -78380,7 +78577,8 @@
           ["Southtowne Lanes", 0.004]
         ],
         "tags": []
-      }
+      },
+      "ytmFetched": "3a324f8b-4fbc-48ea-87a9-b3e7dd2ed069"
     },
     {
       "n": 306,
@@ -78769,7 +78967,8 @@
           ["indie", 100],
           ["indie rock", 44]
         ]
-      }
+      },
+      "ytmFetched": "0f37d5a9-77aa-41b0-99be-a140bc8c65d1"
     },
     {
       "n": 309,
@@ -79154,7 +79353,8 @@
           ["indie", 30],
           ["folk rock", 15]
         ]
-      }
+      },
+      "ytmFetched": "eac962e1-0295-4e69-a266-4dab2adb4f11"
     },
     {
       "n": 312,
@@ -79532,7 +79732,8 @@
           ["rap", 100],
           ["hip-hop", 100]
         ]
-      }
+      },
+      "ytmFetched": "0c6f2857-7905-42a7-acdc-9c8aba961deb"
     },
     {
       "n": 315,
@@ -79827,7 +80028,8 @@
         "tags": [
           ["bluegrass", 100]
         ]
-      }
+      },
+      "ytmFetched": "d320681d-4dfe-4918-923a-17a75e00b250"
     },
     {
       "n": 316,
@@ -81511,7 +81713,8 @@
           ["ambient", 100],
           ["bass", 66]
         ]
-      }
+      },
+      "ytmFetched": "0bd663a1-8870-4ca6-bee2-dd97bb1c0ee5"
     },
     {
       "n": 325,
@@ -81660,7 +81863,8 @@
       "ids": {
         "deezer": "1177620",
         "appleMusic": "1779619637",
-        "tidal": "5890718"
+        "tidal": "5890718",
+        "youtubeMusic": "UCbNOc1VC0ZokkOmG7nDe8Lg"
       },
       "mbFetched": "0b6c5f20-66a9-4259-ae3c-29d31f782dc1",
       "mbName": "MISFIRE",
@@ -81926,7 +82130,8 @@
           ["shoegaze", 100],
           ["post punk", 25]
         ]
-      }
+      },
+      "ytmFetched": "0b6c5f20-66a9-4259-ae3c-29d31f782dc1"
     },
     {
       "n": 327,
@@ -82290,7 +82495,8 @@
       "ids": {
         "deezer": "60391472",
         "appleMusic": "1780515318",
-        "tidal": "15137166"
+        "tidal": "15137166",
+        "youtubeMusic": "UCaiRsZQqpIjeAkCJ0R2j6ow"
       },
       "mbFetched": "adef6e0a-0610-45df-8a17-55aa92a47c15",
       "mbName": "Mollie Elizabeth",
@@ -82557,7 +82763,8 @@
           ["fairy", 66],
           ["traumacore", 66]
         ]
-      }
+      },
+      "ytmFetched": "adef6e0a-0610-45df-8a17-55aa92a47c15"
     },
     {
       "n": 330,
@@ -82645,7 +82852,8 @@
           ["Desolation Horse", 1]
         ],
         "tags": []
-      }
+      },
+      "ytmFetched": "7a5bd3ea-baa3-48d9-a60e-32089613d52d"
     },
     {
       "n": 332,
@@ -82947,7 +83155,8 @@
           ["psychedelic", 66],
           ["rock", 17]
         ]
-      }
+      },
+      "ytmFetched": "60e915b1-a7e0-4d07-b90d-e334e9a05b7b"
     },
     {
       "n": 333,
@@ -82988,7 +83197,8 @@
       "ids": {
         "deezer": "4026494",
         "appleMusic": "564959127",
-        "tidal": "4734248"
+        "tidal": "4734248",
+        "youtubeMusic": "UCf50tCXyCZcimIEEpZL8wtg"
       },
       "mbFetched": "23fc6dff-c119-432e-b9e8-2f712a0bdd6d",
       "mbName": "Moontricks",
@@ -83257,7 +83467,8 @@
           ["folktronica", 33],
           ["electronic", 33]
         ]
-      }
+      },
+      "ytmFetched": "23fc6dff-c119-432e-b9e8-2f712a0bdd6d"
     },
     {
       "n": 334,
@@ -83574,7 +83785,8 @@
           ["Luca Mantovanelli", 0.014]
         ],
         "tags": []
-      }
+      },
+      "ytmFetched": "3981463c-0546-4bf3-b07a-389e3232b177"
     },
     {
       "n": 339,
@@ -83863,7 +84075,8 @@
           ["Jonny's Day Out", 0.076]
         ],
         "tags": []
-      }
+      },
+      "ytmFetched": "084acb0e-0eb8-4a01-be14-f74a94997e27"
     },
     {
       "n": 340,
@@ -84206,7 +84419,8 @@
           ["indie", 25],
           ["indie pop", 16]
         ]
-      }
+      },
+      "ytmFetched": "37a47b81-dc0f-4eda-a651-deec5c11925f"
     },
     {
       "n": 342,
@@ -84562,7 +84776,8 @@
           ["female vocalists", 100],
           ["indie", 29]
         ]
-      }
+      },
+      "ytmFetched": "d0d25805-3446-49eb-bf6b-b4fa821c3a7f"
     },
     {
       "n": 345,
@@ -85211,7 +85426,8 @@
           ["garage rock", 16],
           ["stoner rock", 16]
         ]
-      }
+      },
+      "ytmFetched": "01dab8e8-0fbe-47ee-ba32-1608514c5abe"
     },
     {
       "n": 349,
@@ -86097,7 +86313,8 @@
           ["dungeon synth", 31],
           ["deathrock", 15]
         ]
-      }
+      },
+      "ytmFetched": "99e1a3c4-3f44-4c6d-9098-5380e3056fae"
     },
     {
       "n": 352,
@@ -86712,7 +86929,8 @@
           ["penis punk", 66],
           ["uke punk", 66]
         ]
-      }
+      },
+      "ytmFetched": "7d04f9e7-740f-476a-b482-59352e222774"
     },
     {
       "n": 355,
@@ -87345,7 +87563,8 @@
           ["post-punk", 29],
           ["art rock", 15]
         ]
-      }
+      },
+      "ytmFetched": "6824d820-be15-421f-acd1-f3353ddd2c57"
     },
     {
       "n": 358,
@@ -87652,7 +87871,8 @@
           ["shoegaze", 17],
           ["experimental", 17]
         ]
-      }
+      },
+      "ytmFetched": "66a4e277-c051-47a6-b77e-04e24f64ee52"
     },
     {
       "n": 359,
@@ -88360,7 +88580,8 @@
           ["KB DeVaughn", 0.051]
         ],
         "tags": []
-      }
+      },
+      "ytmFetched": "15995850-fb52-435d-9691-3b2872212d56"
     },
     {
       "n": 362,
@@ -88669,7 +88890,8 @@
           ["singer-songwriter", 66],
           ["indie rock", 66]
         ]
-      }
+      },
+      "ytmFetched": "41a318d7-294a-4aa0-8b8c-5007d10628c3"
     },
     {
       "n": 363,
@@ -89843,7 +90065,8 @@
           ["Boot Juice", 0.026]
         ],
         "tags": []
-      }
+      },
+      "ytmFetched": "48d8dec2-4f16-4e6a-94fd-b703334e45d9"
     },
     {
       "n": 372,
@@ -90176,7 +90399,8 @@
           ["pop punk", 10],
           ["streamer", 10]
         ]
-      }
+      },
+      "ytmFetched": "83bfab6e-2baf-4cce-9712-e9845ee35130"
     },
     {
       "n": 374,
@@ -90218,7 +90442,8 @@
       "ids": {
         "deezer": "410246",
         "appleMusic": "456494592",
-        "tidal": "11471852"
+        "tidal": "11471852",
+        "youtubeMusic": "UCdSYTWbU6IWYrTieY5jB5TQ"
       },
       "mbFetched": "9385f1a7-8623-4d0c-b171-f1e6e87220c5",
       "mbName": "Shygirl",
@@ -90488,7 +90713,8 @@
           ["experimental", 22],
           ["hyperpop", 13]
         ]
-      }
+      },
+      "ytmFetched": "9385f1a7-8623-4d0c-b171-f1e6e87220c5"
     },
     {
       "n": 375,
@@ -90751,7 +90977,8 @@
         "tags": [
           ["harsh noise", 100]
         ]
-      }
+      },
+      "ytmFetched": "974510af-9280-4374-a31f-19374e0d3e9f"
     },
     {
       "n": 378,
@@ -90790,7 +91017,8 @@
         "youtube": "https://www.youtube.com/channel/UCjcIT6fiT3thjP96cGpgDvQ"
       },
       "ids": {
-        "appleMusic": "1744342155"
+        "appleMusic": "1744342155",
+        "youtubeMusic": "UCkCsplFAyY278zBqgFRkOxw"
       },
       "mbFetched": "5b468602-86b9-433e-bf80-d7aac2c20b2f",
       "mbName": "smush",
@@ -91057,7 +91285,8 @@
           ["alternative rock", 18],
           ["noise rock", 12]
         ]
-      }
+      },
+      "ytmFetched": "5b468602-86b9-433e-bf80-d7aac2c20b2f"
     },
     {
       "n": 379,
@@ -91658,7 +91887,8 @@
           ["post-hardcore", 48],
           ["punk", 10]
         ]
-      }
+      },
+      "ytmFetched": "d10d6441-dcc1-4202-93bf-0c0acf72913a"
     },
     {
       "n": 381,
@@ -93696,7 +93926,8 @@
         "url": "https://www.last.fm/music/Tears+of+Bliss",
         "similar": [],
         "tags": []
-      }
+      },
+      "ytmFetched": "0f754856-8c15-4fd3-a3db-6f47cded391b"
     },
     {
       "n": 392,
@@ -94005,7 +94236,8 @@
           ["power pop", 16],
           ["indie", 16]
         ]
-      }
+      },
+      "ytmFetched": "1db01c33-55e5-4088-a807-8973649771b9"
     },
     {
       "n": 393,
@@ -94163,7 +94395,8 @@
       "ids": {
         "deezer": "12635619",
         "appleMusic": "1249727049",
-        "tidal": "8854687"
+        "tidal": "8854687",
+        "youtubeMusic": "UClS8Nj7Ia_MuQ_Go52DR9QA"
       },
       "mbFetched": "a2d140d8-ae17-4d72-b680-b89c77f1ed52",
       "mbName": "This Is Lorelei",
@@ -94431,7 +94664,8 @@
           ["bedroom pop", 26],
           ["experimental", 16]
         ]
-      }
+      },
+      "ytmFetched": "a2d140d8-ae17-4d72-b680-b89c77f1ed52"
     },
     {
       "n": 396,
@@ -95071,7 +95305,8 @@
           ["experimental", 17],
           ["electronic", 17]
         ]
-      }
+      },
+      "ytmFetched": "55a9e5da-989a-4bb2-8612-4d5d20945aa0"
     },
     {
       "n": 399,
@@ -95663,7 +95898,8 @@
           ["progressive", 100],
           ["space", 100]
         ]
-      }
+      },
+      "ytmFetched": "43fe6eee-38cc-4b75-86c9-91fc5f4065ec"
     },
     {
       "n": 401,
@@ -96303,7 +96539,8 @@
           ["punk", 32],
           ["garage punk", 16]
         ]
-      }
+      },
+      "ytmFetched": "c97b7cfb-3637-4cc7-a7c5-470f79a20a9d"
     },
     {
       "n": 404,
@@ -96607,7 +96844,8 @@
           ["Ploegendienst", 0.013]
         ],
         "tags": []
-      }
+      },
+      "ytmFetched": "ca03d4d3-de77-4b50-9008-681a6e043142"
     },
     {
       "n": 405,
@@ -97240,7 +97478,8 @@
           ["indie folk", 66],
           ["folk pop", 33]
         ]
-      }
+      },
+      "ytmFetched": "5034284a-7109-4bb6-b4e0-9624a4918979"
     },
     {
       "n": 408,
@@ -97551,7 +97790,8 @@
           ["country", 34],
           ["singer-songwriter", 22]
         ]
-      }
+      },
+      "ytmFetched": "2edad2c2-cff9-4a69-96f6-8a53616051b5"
     },
     {
       "n": 409,
@@ -97941,7 +98181,8 @@
           ["comedy", 100],
           ["lyrical", 100]
         ]
-      }
+      },
+      "ytmFetched": "bfc9548c-1be9-476b-b9f4-5ba795b5ec8d"
     },
     {
       "n": 412,
@@ -98247,7 +98488,8 @@
           ["rock", 29],
           ["alternative", 15]
         ]
-      }
+      },
+      "ytmFetched": "af58f826-1c07-41d4-89e7-9b8e6c1265e0"
     },
     {
       "n": 413,
@@ -98546,7 +98788,8 @@
           ["slench", 100],
           ["dance-punk", 100]
         ]
-      }
+      },
+      "ytmFetched": "86e8aa37-7a04-4ea4-b8a8-86f9ca814076"
     }
   ]
 }
