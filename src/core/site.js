@@ -77,7 +77,7 @@ export function spotifyConnectionOpen({ isPublic, requested, answered }) {
 
 /**
  * Whether the page was opened with the review flag (?appleplaylist=1), which offers "Make an Apple Music playlist"
- * while APPLE_PLAYLIST_PUBLIC is false.
+ * when APPLE_PLAYLIST_PUBLIC is false.
  * @param {string} search location.search
  * @returns {boolean}
  */

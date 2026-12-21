@@ -900,7 +900,7 @@ export const APPLE_PLAYLIST_WHERE = 'Look for it under Playlists in your Apple M
  * Whether "Make an Apple Music playlist" is offered. All of these must hold: an Apple Music library is connected
  * (libraryCount of the Apple source, at least one artist); no Spotify library is in the pool (Spotify's rules forbid
  * moving Spotify data to another service); the Apple Music import is available on this page; the feature is open (to
- * everyone, or on the review link); and the page is not the read-only Shared picks view.
+ * everyone, or on the ?appleplaylist=1 link when turned off); and the page is not the read-only Shared picks view.
  * @param {{ appleCount: number, spotifyCount: number, importAvailable: boolean, open: boolean, sharedView?: boolean }} p
  * @returns {boolean}
  */
