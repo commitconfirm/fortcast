@@ -17,16 +17,17 @@
 // Step 4: a failure never rejects (the playlist exists): the result is 'incomplete' and says how far it got; a write
 // is never retried after a network error or 5xx, because it may have happened. The facts the numbers below rest on
 // (the song limit of one request, the batch size, how a storefront without the artist answers) are not documented by
-// Apple and were not measured: they are named constants so one live test can settle them.
+// Apple: they are named constants. SONGS_VIEW_LIMIT and ADD_BATCH_SIZE both worked in a live run on 2026-12-21 (48
+// artists, 144 songs); the true maximums are still unknown.
 
 import { AppleMusicError, CONCURRENCY } from './apple-music.js';
 import { mapLimit } from './spotify.js';
 import { APPLE_PLAYLIST_DESCRIPTION, LEFT_OUT, TRACKS_PER_ARTIST, batches, chooseAppleSongs, playlistName } from '../core/playlist.js';
 import { log } from '../log.js';
 
-/** Songs asked for in one top-songs view; only the first few that pass the song rules are used. UNMEASURED: Apple states no maximum. */
+/** Songs asked for in one top-songs view; only the first few that pass the song rules are used. Apple states no maximum; 10 worked in a live run on 2026-12-21 (48 artists, 144 songs), the true maximum is unknown. */
 export const SONGS_VIEW_LIMIT = 10;
-/** Songs in one add request. UNMEASURED: Apple states no limit, so this is a conservative guess. */
+/** Songs in one add request. Apple states no limit; 25 worked in a live run on 2026-12-21 (144 songs), the true maximum is unknown. */
 export const ADD_BATCH_SIZE = 25;
 /** The storefront used when `me/storefront` cannot be read. */
 export const DEFAULT_STOREFRONT = 'us';

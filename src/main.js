@@ -21,7 +21,7 @@ import { prepareSimilarity } from './core/similarity-index.js';
 import { addBatch, clearSource, emptyPool, removeSources, MAX_POOL_ENTRIES } from './core/pool.js';
 import { keepLineupIds } from './core/match.js';
 import { takeYouTubeCallback } from './youtube-auth.js';
-import { authorizeAppleMusic, clearMusicKitStorage, musicKitReady, prepareMusicKit, signOutAppleMusic } from './apple-auth.js';
+import { appleUserToken, authorizeAppleMusic, clearMusicKitStorage, hasAppleSignIn, musicKitReady, prepareMusicKit, signOutAppleMusic } from './apple-auth.js';
 import { applePlaylistPlan, playlistPlan } from './core/playlist.js';
 import { listTags } from './core/recommend.js';
 import { PLATFORM_LABELS } from './core/links.js';
@@ -750,8 +750,15 @@ async function handleYouTubeCallback(answer) {
 
 // --- Apple Music ---------------------------------------------------------------------------------
 // Read-only. Continue loads MusicKit JS from Apple (never before); "Sign in to Apple Music" opens Apple's pop-up from its
-// own click. The Music User Token lives in a local variable for one import, then MusicKit is signed out and its storage
-// keys removed (src/apple-auth.js), so every Refresh signs in again. The import shares the "My artists" progress line.
+// own click. The Music User Token is then kept in memory for this page visit (src/apple-auth.js; MusicKit's storage keys
+// are removed at once), so the import, Refresh and the playlist need no second sign-in. Remove, "Forget my data" and a 401
+// or 403 from Apple end it. The import shares the "My artists" progress line.
+
+/** The panel step to show when nothing is running: no sign-in button for a visitor who is already signed in. */
+const appleStep = () => (!hasAppleSignIn() && musicKitReady() ? 'ready' : 'intro');
+const appleStepNote = () => (appleStep() === 'ready' ? APPLE_READY_NOTE : '');
+/** A refusal from Apple means the token is no longer good: drop it, so the next action asks to sign in again. */
+const appleTokenRefused = (err) => err?.kind === 'auth' || err?.kind === 'forbidden';
 
 const appleEls = { continueBtn: el.appleContinue, signInBtn: el.appleSignIn, note: el.appleNote };
 
@@ -763,8 +770,8 @@ function setApplePanel(open) {
 function openAppleIntro({ note = '', focus = false } = {}) {
   setApplePanel(true);
   el.appleStatus.textContent = '';
-  const ready = musicKitReady();
-  showAppleStep(appleEls, ready ? 'ready' : 'intro', note || (ready ? APPLE_READY_NOTE : ''));
+  const ready = appleStep() === 'ready';
+  showAppleStep(appleEls, appleStep(), note || appleStepNote());
   if (focus) {
     el.applePanel.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     (ready ? el.appleSignIn : el.appleHeading).focus({ preventScroll: true });
@@ -773,7 +780,7 @@ function openAppleIntro({ note = '', focus = false } = {}) {
 
 function showAppleError(message) {
   setApplePanel(true);
-  showAppleStep(appleEls, musicKitReady() ? 'ready' : 'intro');
+  showAppleStep(appleEls, appleStep(), appleStepNote());
   el.appleStatus.textContent = message;
   el.appleStatus.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 }
@@ -787,6 +794,11 @@ async function onAppleContinue() {
   el.appleStatus.textContent = '';
   const busy = appleBusyText();
   if (busy) return showAppleError(busy);
+  if (hasAppleSignIn()) { // already signed in on this page: straight to the work
+    setApplePanel(false);
+    runAppleImport(appleUserToken());
+    return;
+  }
   showAppleStep(appleEls, 'loading', APPLE_LOADING_NOTE);
   try {
     await prepareMusicKit(appleMusicSource.developerToken());
@@ -814,8 +826,8 @@ function onAppleSignIn() {
     (userToken) => {
       app.appleSignInOpen = false;
       if (gen !== app.importGen || app.importing || app.playlistBusy) {
-        signOutAppleMusic(); // forgotten or busy meanwhile: use nothing
-        showAppleStep(appleEls, 'ready', APPLE_READY_NOTE);
+        // forgotten or busy meanwhile: the visitor did sign in, so the token stays in memory, but no work starts
+        showAppleStep(appleEls, appleStep(), appleStepNote());
         return;
       }
       setApplePanel(false);
@@ -823,7 +835,7 @@ function onAppleSignIn() {
     },
     (err) => {
       app.appleSignInOpen = false;
-      signOutAppleMusic(); // MusicKit may have stored something before failing
+      clearMusicKitStorage(); // MusicKit may have stored something before failing
       showAppleError(appleFailure(err).text);
       el.appleSignIn.focus();
     }
@@ -849,8 +861,9 @@ async function runAppleImport(userToken) {
   } finally {
     settled = true;
   }
-  // Finished or failed: sign out and remove MusicKit's token from storage before anything is reported.
-  await signOutAppleMusic();
+  // Finished or failed: MusicKit's keys are gone from storage again; a token Apple refused is dropped.
+  clearMusicKitStorage();
+  if (appleTokenRefused(failure)) await signOutAppleMusic();
   setImporting(false);
   if (gen !== app.importGen) return renderPool(); // forgotten or removed while it ran: keep nothing
   if (failure || !app.lineup) {
@@ -868,11 +881,18 @@ async function runAppleImport(userToken) {
   setImportStatus(appleImportSummary({ count, read: result.read, byId, capped: result.capped, poolFull, cap: APPLE_ARTIST_CAP }) + followed);
 }
 
-/** "Refresh from Apple Music": sign in again (no sign-in is kept), or say why that cannot happen now. */
+/** "Refresh from Apple Music": reuse this visit's sign-in, else ask to sign in; or say why that cannot happen now. */
 function refreshApple() {
   if (app.importing) return;
   if (!appleMusicSource.isAvailable()) {
     setImportStatus(APPLE_UNAVAILABLE_NOTE);
+    return;
+  }
+  if (hasAppleSignIn()) {
+    const busy = appleBusyText();
+    if (busy) return setImportStatus(busy);
+    setApplePanel(false);
+    runAppleImport(appleUserToken());
     return;
   }
   openAppleIntro({ note: APPLE_REFRESH_NOTE, focus: true });
@@ -1119,10 +1139,11 @@ async function runPlaylist() {
 
 // --- Apple Music playlist ------------------------------------------------------------------------
 // "Make an Apple Music playlist" (in My artists), offered only with an Apple Music library connected and no Spotify
-// library in the pool, and, while APPLE_PLAYLIST_PUBLIC is false, only on a page opened with ?appleplaylist=1. Like the
+// library in the pool, and, unless APPLE_PLAYLIST_PUBLIC is turned off (then only on a page opened with ?appleplaylist=1). Like the
 // import it needs its own two clicks (Continue loads MusicKit, "Sign in to Apple Music" opens the pop-up), keeps the Music
-// User Token in a local variable for the one run and signs out afterwards, failure or not. Nothing about the playlist
-// is stored; whether one was made in this visit is kept in memory only.
+// User Token in memory for the page visit (shared with the import, so a visitor who is signed in skips the sign-in) and
+// ends it only when Apple refuses it. Nothing about the playlist is stored; whether one was made in this visit is kept in
+// memory only.
 
 const applePlaylistEls = { continueBtn: el.applePlaylistContinue, signInBtn: el.applePlaylistSignIn, note: el.applePlaylistNote };
 const APPLE_SIGN_IN_OPEN = 'Apple’s sign-in window is already open. Finish there first.';
@@ -1163,8 +1184,7 @@ const applePlaylistBlock = () =>
 function renderAppleIntroNumbers(note = '') {
   const intro = applePlaylistIntro(currentApplePlan(), { madeBefore: app.applePlaylistMade });
   renderPlaylistIntro({ summary: el.applePlaylistSummary, notes: el.applePlaylistNotes, details: el.applePlaylistDetails, button: el.applePlaylistContinue }, intro);
-  const ready = musicKitReady();
-  showAppleStep(applePlaylistEls, ready ? 'ready' : 'intro', note || (ready ? APPLE_READY_NOTE : ''));
+  showAppleStep(applePlaylistEls, appleStep(), note || appleStepNote());
 }
 
 /** Open the panel on its intro (what will happen). */
@@ -1202,6 +1222,10 @@ async function onApplePlaylistContinue() {
   const busy = applePlaylistBlock();
   if (busy) return showApplePlaylistError(busy);
   if (!currentApplePlan().artists.length) return renderAppleIntroNumbers();
+  if (hasAppleSignIn()) { // already signed in on this page: straight to the work
+    runApplePlaylist(appleUserToken());
+    return;
+  }
   showAppleStep(applePlaylistEls, 'loading', APPLE_LOADING_NOTE);
   try {
     await prepareMusicKit(appleMusicSource.developerToken());
@@ -1230,7 +1254,7 @@ function onApplePlaylistSignIn() {
     (userToken) => {
       app.appleSignInOpen = false;
       if (panelGen !== app.applePlaylistGen || gen !== app.importGen || app.importing || app.playlistBusy || !applePlaylistIsOffered()) {
-        signOutAppleMusic(); // cancelled, forgotten, busy or no longer offered meanwhile: use nothing
+        // cancelled, forgotten, busy or no longer offered meanwhile: the token stays in memory (the visitor did sign in), no work starts
         if (!el.applePlaylistPanel.hidden) renderAppleIntroNumbers();
         return;
       }
@@ -1238,7 +1262,7 @@ function onApplePlaylistSignIn() {
     },
     (err) => {
       app.appleSignInOpen = false;
-      signOutAppleMusic(); // MusicKit may have stored something before failing
+      clearMusicKitStorage(); // MusicKit may have stored something before failing
       showApplePlaylistError(applePlaylistFailure(err).text);
       el.applePlaylistSignIn.focus();
     }
@@ -1259,18 +1283,12 @@ async function makeApplePlaylist(userToken, onProgress) {
 
 /** Make the playlist with the Music User Token from the sign-in. Never two at once: the busy flag is set before the first await. */
 async function runApplePlaylist(userToken) {
-  if (app.playlistBusy || app.importing) {
-    await signOutAppleMusic();
-    return;
-  }
-  if (!applePlaylistIsOffered()) { // a Spotify library may have arrived since the button was pressed
-    await signOutAppleMusic();
-    return;
-  }
+  if (app.playlistBusy || app.importing) return;
+  if (!applePlaylistIsOffered()) return; // a Spotify library may have arrived since the button was pressed
   setPlaylistBusy(true); // first, before any await
   let outcome;
   try {
-    // Inside the try: if the display code throws, the busy flag is still cleared and MusicKit still signed out.
+    // Inside the try: if the display code throws, the busy flag is still cleared and MusicKit's keys still removed.
     const starting = applePlaylistProgressText({});
     setApplePlaylistPanel(true);
     el.applePlaylistIntro.hidden = true;
@@ -1296,7 +1314,8 @@ async function runApplePlaylist(userToken) {
     log.error('Apple Music playlist failed:', err?.message);
     outcome = { failure: err };
   } finally {
-    await signOutAppleMusic(); // the token was for this one run, whatever happened
+    clearMusicKitStorage(); // whatever happened, nothing MusicKit wrote stays in storage
+    if (appleTokenRefused(outcome?.failure)) await signOutAppleMusic(); // Apple refused the token: the next try signs in again
   }
   setPlaylistBusy(false);
   el.applePlaylistProgress.hidden = true;

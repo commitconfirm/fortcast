@@ -257,9 +257,10 @@
             </p>
             <p>
               After your sign-in, Apple's MusicKit JS writes a Music User Token into this site's localStorage by itself.
-              Fortcast uses it for that one import only: as soon as the import finishes or fails, Fortcast signs out of Apple
-              Music and removes everything MusicKit JS left in this site's storage. So Fortcast keeps no access to your Apple
-              Music account between imports, and refreshing your artists means signing in again.
+              Fortcast removes it from storage at once and keeps the token only in this page's memory. It is never saved on
+              your device, and it is gone when you close or reload the page. Until then, refreshing your artists or making a
+              playlist needs no new sign-in. Remove on the Apple Music chip or "Forget my data" ends it at once, and so does
+              an answer from Apple that the token is no longer valid.
             </p>
             <p>
               Fortcast keeps the artist names, and the Apple Music catalogue ids of artists on the Treefort lineup, with your
@@ -272,8 +273,8 @@
             <h2>If you make an Apple Music playlist</h2>
             <p>
               Only when you press "Make an Apple Music playlist", and only if an Apple Music library is connected, Fortcast
-              asks you to sign in to Apple Music again (the same Apple sign-in window as for the import) and makes one playlist
-              of the Treefort artists in your lists. This is not open to everyone yet.
+              asks you to sign in to Apple Music, unless you already did on this page, and makes one playlist
+              of the Treefort artists in your lists.
             </p>
             <p>
               <strong>What it reads:</strong> your Apple Music storefront (the country version of Apple Music your account
@@ -287,9 +288,9 @@
               that in Apple Music.
             </p>
             <p>
-              <strong>What it stores:</strong> nothing. The Music User Token is held in memory for that one run, and Fortcast
-              signs out of Apple Music and removes everything MusicKit JS left in this site's storage as soon as the run ends,
-              whether it worked or not. The storefront, the songs and the playlist are not kept. If a Spotify library is
+              <strong>What it stores:</strong> nothing. The Music User Token is held in this page's memory only (see above), and
+              Fortcast removes everything MusicKit JS left in this site's storage as soon as you sign in and again when the run
+              ends, whether it worked or not. The storefront, the songs and the playlist are not kept. If a Spotify library is
               connected, Fortcast does not offer an Apple Music playlist at all.
             </p>
           </div>
