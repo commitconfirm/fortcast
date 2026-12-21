@@ -29,13 +29,14 @@ import {
   MANUAL_SOURCES, addByName, addSuggestion, computeResults, diagnostics, formatCount, importSummaryText, libraryCount, poolChips, resolveName,
   sharePicks, shareUrl, sharedFromHash, suggestions, useRelativeBands, validExamples,
   NO_DATA_ACTION_LABEL, noDataText, loginIsDead, playlistFailure, playlistIntro, playlistOutcome, playlistProgressText, spotifyImportFailureText,
-  serviceForImport, expireYouTube, expireSpotify, SPOTIFY_EXPIRED_NOTICE, SPOTIFY_REMOVED_NOTE, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_PAUSED_NOTE, YOUTUBE_RELOGIN_NOTE, YOUTUBE_REMOVED_NOTE, youtubeRevokeNote,
+  serviceForImport, expireYouTube, expireSpotify, SPOTIFY_EXPIRED_NOTICE, SPOTIFY_PAUSED_NOTE, SPOTIFY_REMOVED_NOTE, playlistOffered, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_PAUSED_NOTE, YOUTUBE_RELOGIN_NOTE, YOUTUBE_REMOVED_NOTE, youtubeRevokeNote,
   APPLE_LOADING_NOTE, APPLE_READY_NOTE, APPLE_REFRESH_NOTE, APPLE_UNAVAILABLE_NOTE, appleFailure, appleImportSummary, appleProgressText, appleStartBlock,
 } from './app/state.js';
 import { clearAuth, completeAuth, cryptoAvailable, getAccessToken, hasScopes, startAuth, CryptoNotSupportedError, PLAYLIST_SCOPE } from './auth.js';
-import { createApi, spotifySource, SOURCE_ID as SPOTIFY } from './sources/spotify.js';
+import { createApi, spotifySource, spotifyConnectionOffered, openSpotifyPreview, SOURCE_ID as SPOTIFY } from './sources/spotify.js';
 import { createPlaylist } from './sources/spotify-playlist.js';
 import { youtubeSource, openYouTubePreview, SOURCE_ID as YOUTUBE } from './sources/youtube.js';
+import { spotifyAnswered } from './core/site.js';
 import { appleMusicSource, ARTIST_CAP as APPLE_ARTIST_CAP, SOURCE_ID as APPLE } from './sources/apple-music.js';
 import { showAppleStep } from './ui/apple.js';
 import { formatDate } from './utils.js';
@@ -55,6 +56,9 @@ import { chosenPlaylists, renderYouTubeChooser } from './ui/youtube.js';
 const IS_CALLBACK = window.location.pathname.replace(/\/$/, '') === '/callback';
 let youtubeCallback = IS_CALLBACK ? takeYouTubeCallback() : null;
 const YOUTUBE_ANSWERED = youtubeCallback !== null;
+// Spotify's answer (library or playlist login) to a login started from the review flag: keep the connection in reach
+// for this page load, before handleCallback cleans the query from the address bar.
+if (IS_CALLBACK && spotifyAnswered(window.location.pathname, window.location.search)) openSpotifyPreview();
 if (YOUTUBE_ANSWERED) openYouTubePreview(); // Google's answer to a login started from the review flag: keep the import in reach
 
 const YEAR = __FESTIVAL_YEAR__;
@@ -258,6 +262,7 @@ function setPool(next, { save = true, announceChange = true } = {}) {
 function renderPool() {
   const chips = poolChips(app.pool);
   el.pool.hidden = !app.pool.entries.length && !app.importing && el.importStatus.hidden && el.playlistPanel.hidden;
+  el.playlistBtn.hidden = !playlistOffered({ spotifyCount: libraryCount(app.pool, SPOTIFY), connectionOpen: spotifyConnectionOffered() });
   renderPoolChips(el.poolChips, chips, {
     busy: app.importing,
     onRemove: (key) => {
@@ -484,6 +489,7 @@ function onSpotifySubmit(e) {
 
 /** "Refresh from Spotify": re-read with the token in memory, or log in again (no token is ever stored). */
 function refreshSpotify() {
+  if (!spotifyConnectionOffered()) return setImportStatus(SPOTIFY_PAUSED_NOTE);
   if (spotifySource.isConnected()) {
     runImport();
     return;
@@ -546,6 +552,7 @@ async function runImport() {
 }
 
 async function handleCallback() {
+  if (!spotifyConnectionOffered()) return; // not Spotify's answer: nothing to complete, and no Spotify panel to show
   let done;
   try {
     done = await completeAuth(SHARED_CLIENT_ID ?? store.loadClientId() ?? ENV_CLIENT_ID);
@@ -1228,6 +1235,7 @@ function wireStaticControls() {
     else openGenrePanel({ focus: true });
   });
   el.spotifyForm.addEventListener('submit', onSpotifySubmit);
+  if (spotifyConnectionOffered()) el.spotifyToggle.hidden = false;
   if (youtubeSource.isAvailable()) {
     el.youtubeToggle.hidden = false;
     el.youtubeToggle.addEventListener('click', () => {

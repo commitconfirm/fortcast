@@ -667,6 +667,21 @@ export function youtubeRevokeNote(outcome) {
   return '';
 }
 
+/** Said when Refresh is pressed on the Spotify chip while the Spotify connection is not open (Spotify is reviewing the app). */
+export const SPOTIFY_PAUSED_NOTE =
+  'Spotify is still reviewing Fortcast, so the Spotify connection is not open to everyone yet. Your artists stay as they are.';
+
+/**
+ * Whether "Make a Spotify playlist" is offered: a Spotify library is connected (libraryCount of the Spotify source) and
+ * the Spotify connection is open on this page load. Permanent: a visitor with only YouTube Music or Apple Music never
+ * sees it.
+ * @param {{ spotifyCount: number, connectionOpen: boolean }} p
+ * @returns {boolean}
+ */
+export function playlistOffered({ spotifyCount, connectionOpen }) {
+  return spotifyCount > 0 && connectionOpen;
+}
+
 /** Said when Refresh is pressed on the YouTube Music entry where the import is not offered (for example on a preview). */
 export const YOUTUBE_PAUSED_NOTE = 'The YouTube Music import is not available on this page. Your artists stay as they are.';
 

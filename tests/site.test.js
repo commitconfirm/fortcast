@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { APPLE_TOKEN_MARGIN_MS, DEFAULT_SITE_ORIGIN, SITE_ORIGINS, appleMusicOfferedAt, isSiteOrigin, productionRedirectUri, youtubeOfferedAt, youtubePreviewRequested } from '../src/core/site.js';
+import { APPLE_TOKEN_MARGIN_MS, DEFAULT_SITE_ORIGIN, SITE_ORIGINS, appleMusicOfferedAt, isSiteOrigin, productionRedirectUri, youtubeOfferedAt, youtubePreviewRequested, spotifyPreviewRequested, spotifyAnswered, spotifyConnectionOpen } from '../src/core/site.js';
 
 describe('appleMusicOfferedAt', () => {
   const now = Date.UTC(2026, 11, 13);
@@ -68,5 +68,30 @@ describe('youtubeOfferedAt', () => {
     expect(youtubeOfferedAt({ clientId: 'id', origin: 'https://spotifort.com', registeredOrigins })).toBe(false);
     expect(youtubeOfferedAt({ clientId: 'id', origin: 'https://x.pages.dev', registeredOrigins })).toBe(false);
     expect(youtubeOfferedAt({ clientId: '', origin: 'https://fortcast.app', registeredOrigins })).toBe(false);
+  });
+});
+
+describe('Spotify connection while Spotify reviews the app', () => {
+  it('spotifyPreviewRequested reads only ?spotify=1', () => {
+    expect(spotifyPreviewRequested('?spotify=1')).toBe(true);
+    expect(spotifyPreviewRequested('?a=b&spotify=1')).toBe(true);
+    expect(spotifyPreviewRequested('')).toBe(false);
+    expect(spotifyPreviewRequested('?spotify=0')).toBe(false);
+    expect(spotifyPreviewRequested('?youtube=1')).toBe(false);
+    expect(spotifyPreviewRequested(undefined)).toBe(false);
+  });
+  it('spotifyAnswered is true only for /callback with a code or an error in the query', () => {
+    expect(spotifyAnswered('/callback', '?code=abc&state=x.library')).toBe(true);
+    expect(spotifyAnswered('/callback/', '?code=abc&state=x.playlist')).toBe(true);
+    expect(spotifyAnswered('/callback', '?error=access_denied&state=x.library')).toBe(true);
+    expect(spotifyAnswered('/callback', '')).toBe(false);
+    expect(spotifyAnswered('/callback', '#access_token=t')).toBe(false);
+    expect(spotifyAnswered('/', '?code=abc')).toBe(false);
+  });
+  it('spotifyConnectionOpen: public, or the review flag, or Spotify\'s answer', () => {
+    expect(spotifyConnectionOpen({ isPublic: true, requested: false, answered: false })).toBe(true);
+    expect(spotifyConnectionOpen({ isPublic: false, requested: false, answered: false })).toBe(false);
+    expect(spotifyConnectionOpen({ isPublic: false, requested: true, answered: false })).toBe(true);
+    expect(spotifyConnectionOpen({ isPublic: false, requested: false, answered: true })).toBe(true);
   });
 });

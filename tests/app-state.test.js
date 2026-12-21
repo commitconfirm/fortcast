@@ -734,3 +734,19 @@ describe('serviceForImport', () => {
     for (const id of ['typed', 'picked', '', undefined, '__proto__']) expect(serviceForImport(id, false)).toBeNull();
   });
 });
+
+import { SPOTIFY_PAUSED_NOTE, playlistOffered } from '../src/app/state.js';
+
+describe('Spotify connection hidden while Spotify reviews the app', () => {
+  it('says what Refresh cannot do, and that the artists stay', () => {
+    expect(SPOTIFY_PAUSED_NOTE).toBe(
+      'Spotify is still reviewing Fortcast, so the Spotify connection is not open to everyone yet. Your artists stay as they are.',
+    );
+  });
+  it('offers "Make a Spotify playlist" only with a Spotify library and an open Spotify connection', () => {
+    expect(playlistOffered({ spotifyCount: 3, connectionOpen: true })).toBe(true);
+    expect(playlistOffered({ spotifyCount: 0, connectionOpen: true })).toBe(false); // only YouTube Music or Apple Music connected
+    expect(playlistOffered({ spotifyCount: 3, connectionOpen: false })).toBe(false); // review not passed, no flag
+    expect(playlistOffered({ spotifyCount: 0, connectionOpen: false })).toBe(false);
+  });
+});

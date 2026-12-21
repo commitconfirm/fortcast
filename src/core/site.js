@@ -43,6 +43,38 @@ export function youtubePreviewRequested(search) {
   return new URLSearchParams(search || '').get('youtube') === '1';
 }
 
+/**
+ * Whether the page was opened with the review flag (?spotify=1), which shows the Spotify connection while Spotify is
+ * still reviewing the app (only when SPOTIFY_PUBLIC is false).
+ * @param {string} search location.search
+ * @returns {boolean}
+ */
+export function spotifyPreviewRequested(search) {
+  return new URLSearchParams(search || '').get('spotify') === '1';
+}
+
+/**
+ * Whether this page is Spotify's answer to a login (library or playlist): /callback with a code or an error in the query.
+ * @param {string} pathname location.pathname
+ * @param {string} search location.search
+ * @returns {boolean}
+ */
+export function spotifyAnswered(pathname, search) {
+  if ((pathname || '').replace(/\/$/, '') !== '/callback') return false;
+  const q = new URLSearchParams(search || '');
+  return q.has('code') || q.has('error');
+}
+
+/**
+ * Whether the Spotify connection is offered on this page load: open to every visitor, or opened for review with the
+ * flag, or Spotify's answer to a login started from such a page.
+ * @param {{ isPublic: boolean, requested: boolean, answered: boolean }} p
+ * @returns {boolean}
+ */
+export function spotifyConnectionOpen({ isPublic, requested, answered }) {
+  return Boolean(isPublic || requested || answered);
+}
+
 /** How long before its expiry the Apple Music developer token is treated as expired (an import must not outlive it). */
 export const APPLE_TOKEN_MARGIN_MS = 10 * 60 * 1000;
 
