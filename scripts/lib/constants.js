@@ -21,6 +21,19 @@ export const API_TIMEOUT_MS = 30000;        // per request, body included
 export const MAX_SCHEDULE_EVENTS = 5000;    // a schedule larger than this is not stored (something is wrong)
 export const MAX_CONSECUTIVE_ERRORS = 3;    // abort a stage after this many failed records in a row
 
+// YouTube Music id stage (scripts/lineup-youtube.js). The YouTube Data API allows 10,000 units a day: a search costs
+// 100, every other call used here costs 1. The daily allowance resets at midnight Pacific time.
+export const YT_SEARCH_COST = 100;
+export const YT_DEFAULT_SEARCH_BUDGET = 90;  // searches per run (FORTCAST_YT_SEARCH_BUDGET); the allowance is 100 a day
+export const YT_OTHER_UNITS_BUDGET = 3000;   // units for every non-search call, per run
+export const YT_MIN_INTERVAL_MS = 250;
+export const YT_REFRESH_AFTER_DAYS = 25;     // YouTube's policy: API-derived data is refreshed or deleted within 30 days
+export const YT_RESEARCH_AFTER_DAYS = 60;    // an artist with no accepted id is searched again after this long
+export const YT_MIN_TITLE_CHARS = 4;         // shorter song titles are never evidence
+export const YT_SINGLE_HIT_MIN_CHARS = 8;    // one hit suffices for an artist with few known titles only if the title is this long
+export const YT_FEW_KNOWN_TITLES = 5;
+export const MB_RECORDING_PAGES = 3;         // MusicBrainz recording browse: 100 per page
+
 // The public reverse index keeps only matches at or above a cutoff. The build starts at the first rung and
 // steps up this ladder until similarity.json fits its RAW byte budget (BUDGET_SIMILARITY_RAW); no rung fits =
 // the build fails. The decision uses raw bytes on purpose: gzip output differs between zlib versions, and

@@ -60,7 +60,9 @@ export function resolveRecord(record, override) {
   }
 
   const ids = {};
-  for (const [p, v] of Object.entries({ ...fest.ids, ...(record.ids ?? {}), ...(override.ids ?? {}) })) {
+  // An id the YouTube stage found fills youtubeMusic where MusicBrainz has none; MusicBrainz and overrides win.
+  const searched = record.ytTopic?.id ? { youtubeMusic: record.ytTopic.id } : {};
+  for (const [p, v] of Object.entries({ ...fest.ids, ...searched, ...(record.ids ?? {}), ...(override.ids ?? {}) })) {
     if (v != null) ids[p] = v;
   }
   const idOrder = ['tidal', 'appleMusic', 'deezer', 'youtubeMusic'];
@@ -99,6 +101,35 @@ export function resolveRecord(record, override) {
     tags,
     note: override.note ?? null,
     hasOverride: Object.keys(override).length > 0,
+  };
+}
+
+/**
+ * Counts for the review report's YouTube section; null while the stage has never run.
+ * @param {object[]} records active state records
+ * @param {object[]} artists resolved records, same order
+ */
+export function youtubeStageStats(records, artists) {
+  if (!records.some((r) => r.ytTopic || r.ytTopicSearch)) return null;
+  const count = { searched: 0, accepted: 0, musicbrainz: 0, channel: 0, both: 0, ambiguous: 0, 'no-candidate': 0, 'no-evidence': 0 };
+  const ambiguous = [];
+  for (const r of records) {
+    const s = r.ytTopicSearch;
+    if (s) {
+      count.searched++;
+      if (s.result !== 'accepted' && s.result in count) count[s.result]++;
+      if (s.result === 'ambiguous') ambiguous.push({ name: r.name, candidates: s.candidates ?? null });
+    }
+    if (r.ytTopic) {
+      count.accepted++;
+      if (r.ytTopic.evidence in count) count[r.ytTopic.evidence]++;
+    }
+  }
+  return {
+    ...count,
+    ambiguousList: ambiguous,
+    withoutId: artists.filter((a) => !a.ids.youtubeMusic).length,
+    fromMusicbrainz: records.filter((r) => r.ids?.youtubeMusic).length,
   };
 }
 
@@ -190,6 +221,8 @@ export function buildOutputs({ state, overrides }) {
     reverseNames: reverse.names.length,
     reversePairs: reverse.edges.reduce((s, e) => s + e.length / 2, 0),
   };
+
+  stats.youtubeStage = youtubeStageStats(active, artists);
 
   const review = formatReview({ state, artists, warnings, stats });
   const sanity = formatSanity({ artists, neighbours, similarity, stats });
