@@ -102,6 +102,7 @@ export function formatReview({ state, artists, warnings, stats }) {
   out.push(list(noSimilar, (a) => `${a.name}: ${a.lastfmWhy ?? `Last.fm returned an empty list (${a.lastfm?.listeners ?? '?'} listeners)`}`));
   out.push('');
   out.push(...scheduleSection(state.schedule));
+  if (stats.youtubeStage) out.push('', ...youtubeSection(stats.youtubeStage));
   if (unresolved.length) {
     out.push('');
     out.push(`## Spotify not resolved yet (${unresolved.length})`);
@@ -135,6 +136,16 @@ function sourceSection(source) {
     if (source.duplicateNames?.length) out.push(`Performers sharing a normalised name with another, skipped: ${source.duplicateNames.join(', ')}.`);
     if (source.musicTagsNotInTagList?.length) out.push(`WARNING: configured music tags not in the festival's tag list: ${source.musicTagsNotInTagList.join(', ')}.`);
   }
+  return out;
+}
+
+function youtubeSection(y) {
+  const out = ['## YouTube Music ids found by search'];
+  out.push(`Searched ${y.searched}; accepted ${y.accepted} (evidence: MusicBrainz titles ${y.musicbrainz}, official channel titles ${y.channel}, both ${y.both}); ambiguous ${y.ambiguous}; no candidate ${y['no-candidate']}; no evidence ${y['no-evidence']}.`);
+  if (y.expired) out.push(`${y.expired} of the accepted ids were last verified over 30 days ago and are NOT shipped until the stage re-checks them.`);
+  out.push(`${y.fromMusicbrainz} ids come from MusicBrainz. ${y.withoutId} artists have no YouTube Music id.`);
+  out.push(`### Ambiguous, several channels with this title and similar evidence (${y.ambiguousList.length})`);
+  out.push(list(y.ambiguousList, (a) => `${a.name}${a.candidates ? ` (${a.candidates} channels)` : ''}`));
   return out;
 }
 

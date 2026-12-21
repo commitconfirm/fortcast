@@ -10,6 +10,7 @@ import { festivalLinksFor } from './festival.js';
 import { computeLineupSimilarity, fitReverseIndex, roundTo } from './similarity.js';
 import { TAGS_IN_OUTPUT } from './constants.js';
 import { formatReview, formatSanity } from './report.js';
+import { searchedIdIsFresh } from './youtube.js';
 
 /**
  * One record with overrides applied and untrusted Last.fm data removed.
@@ -26,7 +27,7 @@ export function mbConfirms(record, override, spotifyId) {
   return normalizeName(record.mbName) === normalizeName(record.name);
 }
 
-export function resolveRecord(record, override) {
+export function resolveRecord(record, override, date = null) {
   const sp = effectiveSpotify(record, override);
   const lf = record.lastfm ?? null;
   const stale = lf && lf.queriedName !== lastfmQueryName(record, override);
@@ -60,7 +61,11 @@ export function resolveRecord(record, override) {
   }
 
   const ids = {};
-  for (const [p, v] of Object.entries({ ...fest.ids, ...(record.ids ?? {}), ...(override.ids ?? {}) })) {
+  // An id the YouTube stage found fills youtubeMusic only where the festival, MusicBrainz and the overrides have none,
+  // and only while it was verified at most 30 days before the build (YouTube's limit on keeping API data).
+  const searchedFresh = searchedIdIsFresh(record.ytTopic, date);
+  const searched = searchedFresh ? { youtubeMusic: record.ytTopic.id } : {};
+  for (const [p, v] of Object.entries({ ...searched, ...fest.ids, ...(record.ids ?? {}), ...(override.ids ?? {}) })) {
     if (v != null) ids[p] = v;
   }
   const idOrder = ['tidal', 'appleMusic', 'deezer', 'youtubeMusic'];
@@ -103,18 +108,49 @@ export function resolveRecord(record, override) {
 }
 
 /**
+ * Counts for the review report's YouTube section; null while the stage has never run.
+ * @param {object[]} records active state records
+ * @param {object[]} artists resolved records, same order
+ */
+export function youtubeStageStats(records, artists, date = null) {
+  if (!records.some((r) => r.ytTopic || r.ytTopicSearch)) return null;
+  const count = { searched: 0, accepted: 0, musicbrainz: 0, channel: 0, both: 0, ambiguous: 0, 'no-candidate': 0, 'no-evidence': 0, expired: 0 };
+  const ambiguous = [];
+  for (const r of records) {
+    const s = r.ytTopicSearch;
+    if (s) {
+      count.searched++;
+      if (s.result !== 'accepted' && s.result in count) count[s.result]++;
+      if (s.result === 'ambiguous') ambiguous.push({ name: r.name, candidates: s.candidates ?? null });
+    }
+    if (r.ytTopic) {
+      if (!searchedIdIsFresh(r.ytTopic, date)) count.expired++;
+      count.accepted++;
+      if (r.ytTopic.evidence in count) count[r.ytTopic.evidence]++;
+    }
+  }
+  return {
+    ...count,
+    ambiguousList: ambiguous,
+    withoutId: artists.filter((a) => !a.ids.youtubeMusic).length,
+    fromMusicbrainz: records.filter((r) => r.ids?.youtubeMusic).length,
+  };
+}
+
+/**
  * @param {object} args
  * @param {object} args.state
  * @param {Record<string, object>} args.overrides
+ * @param {string|null} [args.date] the build date, YYYY-MM-DD; searched YouTube ids verified over 30 days before it are not shipped
  * @returns {{lineup: object, similarity: object, review: string, sanity: string, stats: object, warnings: string[]}}
  */
-export function buildOutputs({ state, overrides }) {
+export function buildOutputs({ state, overrides, date = null }) {
   const index = indexOverrides(overrides);
   const warnings = [];
   for (const name of unusedOverrides(index, state.artists)) warnings.push(`override "${name}" matches no artist in the state`);
 
   const active = state.artists.filter((a) => !a.removed).sort((a, b) => a.n - b.n);
-  const artists = active.map((r) => resolveRecord(r, overrideFor(index, r)));
+  const artists = active.map((r) => resolveRecord(r, overrideFor(index, r), date));
 
   const seen = new Map();
   for (const a of artists) {
@@ -190,6 +226,8 @@ export function buildOutputs({ state, overrides }) {
     reverseNames: reverse.names.length,
     reversePairs: reverse.edges.reduce((s, e) => s + e.length / 2, 0),
   };
+
+  stats.youtubeStage = youtubeStageStats(active, artists, date);
 
   const review = formatReview({ state, artists, warnings, stats });
   const sanity = formatSanity({ artists, neighbours, similarity, stats });

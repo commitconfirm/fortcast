@@ -16,6 +16,7 @@
     "lineup:spotify": "node scripts/lineup-spotify.js",
     "lineup:musicbrainz": "node scripts/lineup-musicbrainz.js",
     "lineup:lastfm": "node scripts/lineup-lastfm.js",
+    "lineup:youtube": "node scripts/lineup-youtube.js",
     "lineup:build": "node scripts/lineup-build.js"
   },
   "devDependencies": {

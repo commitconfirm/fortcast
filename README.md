@@ -130,6 +130,7 @@ npm run lineup:festival     # fallback only: the festival's own performer feed f
 npm run lineup:spotify      # Spotify ids: festival link first, search as the fallback (SPOTIFY_CLIENT_ID + SPOTIFY_CLIENT_SECRET in .env.local, see .env.local.example)
 npm run lineup:musicbrainz  # links to other platforms (1 request per second; a first run takes about 7 minutes)
 npm run lineup:lastfm       # similar artists and tags (LASTFM_API_KEY in .env.local)
+npm run lineup:youtube      # YouTube Music artist ids MusicBrainz lacks (YOUTUBE_API_KEY in .env.local); run by hand for now, not part of `npm run lineup`. At most FORTCAST_YT_SEARCH_BUDGET searches per run (default 85 of the 100 a day); ids are re-checked after 25 days
 npm run lineup:build        # outputs and the review and sanity reports; no network
 ```
 
