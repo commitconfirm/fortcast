@@ -113,10 +113,18 @@ export function resolveRecord(record, override, date = null) {
  * @param {object[]} artists resolved records, same order
  */
 export function youtubeStageStats(records, artists, date = null) {
-  if (!records.some((r) => r.ytTopic || r.ytTopicSearch)) return null;
+  if (!records.some((r) => r.ytTopic || r.ytTopicSearch || r.ytPlaylistPass)) return null;
   const count = { searched: 0, accepted: 0, musicbrainz: 0, channel: 0, both: 0, ambiguous: 0, 'no-candidate': 0, 'no-evidence': 0, expired: 0 };
   const ambiguous = [];
+  const playlistAmbiguous = [];
+  let fromSearch = 0;
+  let fromPlaylist = 0;
+  let playlistExamined = 0;
   for (const r of records) {
+    if (r.ytPlaylistPass) {
+      playlistExamined++;
+      if (r.ytPlaylistPass.result === 'ambiguous') playlistAmbiguous.push({ name: r.name, candidates: r.ytPlaylistPass.candidates ?? null });
+    }
     const s = r.ytTopicSearch;
     if (s) {
       count.searched++;
@@ -126,12 +134,18 @@ export function youtubeStageStats(records, artists, date = null) {
     if (r.ytTopic) {
       if (!searchedIdIsFresh(r.ytTopic, date)) count.expired++;
       count.accepted++;
+      if (r.ytTopic.source === 'playlist') fromPlaylist++;
+      else fromSearch++;
       if (r.ytTopic.evidence in count) count[r.ytTopic.evidence]++;
     }
   }
   return {
     ...count,
     ambiguousList: ambiguous,
+    playlistAmbiguousList: playlistAmbiguous,
+    playlistExamined,
+    fromSearch,
+    fromPlaylist,
     withoutId: artists.filter((a) => !a.ids.youtubeMusic).length,
     fromMusicbrainz: records.filter((r) => r.ids?.youtubeMusic).length,
   };

@@ -35,6 +35,9 @@ export const YT_CACHE_MAX_AGE_DAYS = 25;     // cached YouTube answers are not r
 export const YT_SHIP_MAX_AGE_DAYS = 30;      // the build ships a searched id only if it was verified at most this long ago
 export const YT_SINGLE_HIT_MIN_CHARS = 8;    // one hit suffices for an artist with few known titles only if the title is this long
 export const YT_FEW_KNOWN_TITLES = 5;
+export const YT_MAX_PLAYLISTS = 8;           // playlists scanned per artist by the playlist pass (first page of 50 items each)
+export const YT_PARTIAL_RECHECK_DAYS = 7;    // a playlist-pass negative from a partial view (playlists left unscanned, a full first page, a missing playlist) is retried after this long
+export const YT_MIN_OWNED_VIDEOS = 2;        // the playlist pass accepts a Topic channel only when it owns at least this many distinct videos
 export const MB_RECORDING_PAGES = 3;         // MusicBrainz recording browse: 100 per page
 
 // The public reverse index keeps only matches at or above a cutoff. The build starts at the first rung and
