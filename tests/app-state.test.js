@@ -9,7 +9,7 @@ import {
   useRelativeBands, validExamples, LARGE_POOL, RELATIVE_STRONG,
   playlistIntro, playlistProgressText, leftOutGroups, searchStopText, releasesStopText, playlistOutcome, playlistFailure,
   PLAYLIST_VISIBILITY_NOTE, beyondCapText, loginIsDead,
-  NO_DATA_ACTION_LABEL, noDataText, expireYouTube, expireSpotify, SPOTIFY_EXPIRED_NOTICE, SPOTIFY_REMOVED_NOTE, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_MAX_AGE_DAYS,
+  NO_DATA_ACTION_LABEL, noDataText, expireYouTube, expireSpotify, SPOTIFY_EXPIRED_NOTICE, SPOTIFY_REMOVED_NOTE, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_MAX_AGE_DAYS, serviceForImport,
 } from '../src/app/state.js';
 import { matchPool } from '../src/core/match.js';
 
@@ -714,5 +714,19 @@ describe('noDataText', () => {
     expect(t).not.toMatch(/don't have|error|unknown/i);
     expect(noDataText('<b>x</b>')).toContain('“<b>x</b>”');
     expect(NO_DATA_ACTION_LABEL).toBe('Pick the genres you like instead');
+  });
+});
+
+describe('serviceForImport', () => {
+  it('maps each library to its listen service when no service is saved', () => {
+    expect(serviceForImport('spotify', false)).toBe('spotify');
+    expect(serviceForImport('youtube', false)).toBe('youtubeMusic');
+    expect(serviceForImport('apple', false)).toBe('appleMusic');
+  });
+  it('changes nothing when the visitor already has a saved service', () => {
+    for (const id of ['spotify', 'youtube', 'apple']) expect(serviceForImport(id, true)).toBeNull();
+  });
+  it('ignores sources that are not a library', () => {
+    for (const id of ['typed', 'picked', '', undefined, '__proto__']) expect(serviceForImport(id, false)).toBeNull();
   });
 });

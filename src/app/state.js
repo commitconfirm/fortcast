@@ -16,6 +16,20 @@ import { LEFT_OUT, MAX_PLAYLIST_ARTISTS, TRACKS_PER_ARTIST, planEstimate } from 
 export const MANUAL_SOURCES = [SOURCE_TYPED, SOURCE_PICKED];
 export const LIBRARY_LABELS = { spotify: 'Spotify library', youtube: 'YouTube Music', apple: 'Apple Music' };
 
+const LIBRARY_SERVICES = { spotify: 'spotify', youtube: 'youtubeMusic', apple: 'appleMusic' };
+
+/**
+ * The listen service a finished library import switches to: that library's own service, but only while the visitor has
+ * no saved service. The switch saves the service, so it happens at most once.
+ * @param {string} sourceId pool source id of the import: 'spotify', 'youtube' or 'apple'
+ * @param {boolean} hasSavedService whether a service choice is already stored
+ * @returns {string|null} a service id, or null to leave the service alone
+ */
+export function serviceForImport(sourceId, hasSavedService) {
+  if (hasSavedService || !Object.hasOwn(LIBRARY_SERVICES, sourceId)) return null;
+  return LIBRARY_SERVICES[sourceId];
+}
+
 /**
  * Large libraries saturate the absolute bands (seen with a 1,300-artist library): with this many pool artists or more, and
  * more than RELATIVE_STRONG results in the strong band, the bands are assigned by rank instead.

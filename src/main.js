@@ -29,7 +29,7 @@ import {
   MANUAL_SOURCES, addByName, addSuggestion, computeResults, diagnostics, formatCount, importSummaryText, libraryCount, poolChips, resolveName,
   sharePicks, shareUrl, sharedFromHash, suggestions, useRelativeBands, validExamples,
   NO_DATA_ACTION_LABEL, noDataText, loginIsDead, playlistFailure, playlistIntro, playlistOutcome, playlistProgressText, spotifyImportFailureText,
-  expireYouTube, expireSpotify, SPOTIFY_EXPIRED_NOTICE, SPOTIFY_REMOVED_NOTE, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_PAUSED_NOTE, YOUTUBE_RELOGIN_NOTE, YOUTUBE_REMOVED_NOTE, youtubeRevokeNote,
+  serviceForImport, expireYouTube, expireSpotify, SPOTIFY_EXPIRED_NOTICE, SPOTIFY_REMOVED_NOTE, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_PAUSED_NOTE, YOUTUBE_RELOGIN_NOTE, YOUTUBE_REMOVED_NOTE, youtubeRevokeNote,
   APPLE_LOADING_NOTE, APPLE_READY_NOTE, APPLE_REFRESH_NOTE, APPLE_UNAVAILABLE_NOTE, appleFailure, appleImportSummary, appleProgressText, appleStartBlock,
 } from './app/state.js';
 import { clearAuth, completeAuth, cryptoAvailable, getAccessToken, hasScopes, startAuth, CryptoNotSupportedError, PLAYLIST_SCOPE } from './auth.js';
@@ -364,6 +364,23 @@ function renderServices() {
   });
 }
 
+/**
+ * After a library import that added artists: the first library a visitor connects sets "I listen on", unless they
+ * already have a saved service. Saving it is what makes this happen once.
+ * @returns {string} the sentence to add to the import's message ('' when nothing changed or the service was already it)
+ */
+function followImport(sourceId) {
+  const service = serviceForImport(sourceId, store.hasSavedService());
+  if (!service) return '';
+  const changed = service !== app.service;
+  store.saveService(service);
+  if (!changed) return '';
+  app.service = service;
+  renderServices();
+  rerenderLists();
+  return ` Listen links now open ${PLATFORM_LABELS[service]}.`;
+}
+
 /** Redraw everything that shows listen links (after a service change). */
 function rerenderLists() {
   recompute({ announceChange: false });
@@ -510,9 +527,12 @@ async function runImport() {
     setImporting(false);
     if (gen !== app.importGen) return renderPool(); // forgotten while it ran: keep nothing
     setPool(addBatch(clearSource(app.pool, SPOTIFY), SPOTIFY, items));
-    if (libraryCount(app.pool, SPOTIFY)) store.saveSpotifyImportedAt(Date.now());
-    else store.clearSpotifyImportedAt();
-    setImportStatus(importSummaryText({ count: libraryCount(app.pool, SPOTIFY), songs, missing }));
+    let followed = '';
+    if (libraryCount(app.pool, SPOTIFY)) {
+      store.saveSpotifyImportedAt(Date.now());
+      followed = followImport(SPOTIFY);
+    } else store.clearSpotifyImportedAt();
+    setImportStatus(importSummaryText({ count: libraryCount(app.pool, SPOTIFY), songs, missing }) + followed);
   } catch (err) {
     setImporting(false);
     if (gen !== app.importGen) return renderPool();
@@ -656,9 +676,12 @@ async function runYouTubeImport(playlists) {
     if (gen !== app.importGen) return renderPool(); // forgotten or removed while it ran: keep nothing, store nothing
     setPool(addBatch(clearSource(app.pool, YOUTUBE), YOUTUBE, r.items));
     const count = libraryCount(app.pool, YOUTUBE);
-    if (count) store.saveYouTubeImportedAt(Date.now());
-    else store.clearYouTubeImportedAt();
-    setImportStatus(youtubeImportSummary({ ...r, count }));
+    let followed = '';
+    if (count) {
+      store.saveYouTubeImportedAt(Date.now());
+      followed = followImport(YOUTUBE);
+    } else store.clearYouTubeImportedAt();
+    setImportStatus(youtubeImportSummary({ ...r, count }) + followed);
   } catch (err) {
     setImporting(false);
     if (gen !== app.importGen) return renderPool();
@@ -800,7 +823,8 @@ async function runAppleImport(userToken) {
   setPool(addBatch(clearSource(app.pool, APPLE), APPLE, items));
   const count = libraryCount(app.pool, APPLE);
   const poolFull = app.pool.entries.length >= MAX_POOL_ENTRIES && count < items.length;
-  setImportStatus(appleImportSummary({ count, read: result.read, byId, capped: result.capped, poolFull, cap: APPLE_ARTIST_CAP }));
+  const followed = count ? followImport(APPLE) : '';
+  setImportStatus(appleImportSummary({ count, read: result.read, byId, capped: result.capped, poolFull, cap: APPLE_ARTIST_CAP }) + followed);
 }
 
 /** "Refresh from Apple Music": sign in again (no sign-in is kept), or say why that cannot happen now. */
