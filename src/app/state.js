@@ -652,8 +652,8 @@ export function youtubeRevokeNote(outcome) {
   return '';
 }
 
-/** Said when Refresh is pressed on the YouTube Music entry while the import is not open to every visitor. */
-export const YOUTUBE_PAUSED_NOTE = 'Google is still reviewing Fortcast’s YouTube Music import, so it is not open to everyone yet. Your artists stay as they are.';
+/** Said when Refresh is pressed on the YouTube Music entry where the import is not offered (for example on a preview). */
+export const YOUTUBE_PAUSED_NOTE = 'The YouTube Music import is not available on this page. Your artists stay as they are.';
 
 export const YOUTUBE_RELOGIN_NOTE = 'Google’s permission lasts an hour, and it has run out. Continue to ask Google again, then choose what to import.';
 
