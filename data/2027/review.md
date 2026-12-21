@@ -172,7 +172,11 @@ Events with performers not on the lineup: 0 (0 distinct performer ids). Events w
 The festival has not published set times yet.
 
 ## YouTube Music ids found by search
-Searched 76; accepted 55 (evidence: MusicBrainz titles 32, official channel titles 1, both 22); ambiguous 1; no candidate 16; no evidence 4.
-24 ids come from MusicBrainz. 334 artists have no YouTube Music id.
+Searched 76; accepted 68 (evidence: MusicBrainz titles 32, official channel titles 1, both 22); ambiguous 1; no candidate 16; no evidence 4.
+Ids by source: MusicBrainz 24, search 55, playlist 13. 321 artists have no YouTube Music id.
+Artists the playlist pass looked at: 197.
 ### Ambiguous, several channels with this title and similar evidence (1)
 - Kate Stephenson (3 channels)
+### Ambiguous in the playlist pass, several channels titled exactly like the artist's Topic channel (2)
+- Amber Ryann (2 channels)
+- Teens in Trouble (2 channels)
