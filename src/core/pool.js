@@ -20,7 +20,9 @@ const MAX_SOURCES_PER_ENTRY = 8;
 export const SOURCE_TYPED = 'typed';
 export const SOURCE_PICKED = 'picked';
 const SOURCE_ID = /^[a-z0-9][a-z0-9:_-]{0,39}$/i;
-const ID_PLATFORMS = new Set(['spotify', 'tidal', 'appleMusic', 'deezer']);
+const ID_PLATFORMS = new Set(['spotify', 'tidal', 'appleMusic', 'deezer', 'youtubeMusic']);
+// The id a library source gives its entries; removing the source removes it too (a typed entry keeps no library data).
+const SOURCE_ID_PLATFORM = { spotify: 'spotify', youtube: 'youtubeMusic', apple: 'appleMusic' };
 const PLATFORM_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const MAX_N = 100000;
 
@@ -220,7 +222,9 @@ export function clearSource(pool, sourceId) {
     delete sourceWeights[sourceId];
     const sources = Object.keys(sourceWeights);
     if (!sources.length) continue;
-    entries.push({ ...e, sources, sourceWeights, weight: Math.max(...Object.values(sourceWeights)) });
+    const ids = { ...e.ids };
+    delete ids[SOURCE_ID_PLATFORM[sourceId]];
+    entries.push({ ...e, sources, sourceWeights, ids, weight: Math.max(...Object.values(sourceWeights)) });
   }
   return { entries };
 }

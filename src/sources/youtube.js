@@ -4,8 +4,10 @@
 //
 // YouTube has no artist ids. The only artist signal is the channel an item belongs to: songs YouTube files under an
 // artist sit on that artist's "Name - Topic" channel. Only such items are used, the name is the channel title without
-// the suffix, and everything else is counted as skipped. Pool entries from this source carry a name only, so lineup
-// matches are by normalised name and show as "unconfirmed".
+// the suffix, and everything else is counted as skipped. That channel's id IS the artist's YouTube Music id, so each
+// item carries it (ids.youtubeMusic) and the app keeps it only where it equals a lineup artist's (keepLineupIds, as
+// for Apple Music); such a match is by id, every other one is by normalised name and shows as "unconfirmed". A name
+// whose songs sit on several Topic channels (several artists with one name) gives one item per channel.
 //
 // Every call costs quota from one daily budget shared by every visitor, so this is frugal: pages are read one after
 // another with a short pause, a 4xx is never retried, and a network error or 5xx is retried once. The paging logic
@@ -102,12 +104,21 @@ export function topicArtist(title) {
   return name || null;
 }
 
+const channelOf = (artist, id) => {
+  let c = artist.channels.get(id);
+  if (!c) {
+    c = { videos: new Set(), anon: 0 };
+    artist.channels.set(id, c);
+  }
+  return c;
+};
+
 /**
  * Per-artist tallies across everything read in one import. A song counts once per artist even when it is both liked
  * and in a playlist, and a skipped video counts once, by video id (items without one always count).
  */
 export function createTally() {
-  const artists = new Map(); // key -> { name, videos: Set, anon }
+  const artists = new Map(); // key -> { name, channels: Map<channelId|'', { videos: Set, anon }> }
   const skippedVideos = new Set();
   let skippedAnon = 0;
   const hasId = (videoId) => typeof videoId === 'string' && videoId.length > 0;
@@ -116,7 +127,7 @@ export function createTally() {
      * @param {string|null|undefined} channelTitle
      * @param {string|null|undefined} videoId
      */
-    add(channelTitle, videoId) {
+    add(channelTitle, videoId, channelId) {
       const name = topicArtist(channelTitle);
       const key = name && normalizeName(name);
       if (!key || GENERIC_TOPIC_KEYS.has(key)) {
@@ -126,20 +137,25 @@ export function createTally() {
       }
       let a = artists.get(key);
       if (!a) {
-        a = { name, videos: new Set(), anon: 0 };
+        a = { name, channels: new Map() };
         artists.set(key, a);
       }
-      if (hasId(videoId)) a.videos.add(videoId);
-      else a.anon++;
+      const c = channelOf(a, typeof channelId === 'string' ? channelId : '');
+      if (hasId(videoId)) c.videos.add(videoId);
+      else c.anon++;
     },
     /** Add everything another tally holds (a playlist read in full) into this one, deduplicating by video id. */
     merge(other) {
       for (const [key, b] of other.artists) {
-        const a = artists.get(key);
-        if (!a) artists.set(key, { name: b.name, videos: new Set(b.videos), anon: b.anon });
-        else {
-          for (const v of b.videos) a.videos.add(v);
-          a.anon += b.anon;
+        let a = artists.get(key);
+        if (!a) {
+          a = { name: b.name, channels: new Map() };
+          artists.set(key, a);
+        }
+        for (const [id, bc] of b.channels) {
+          const c = channelOf(a, id);
+          for (const v of bc.videos) c.videos.add(v);
+          c.anon += bc.anon;
         }
       }
       for (const v of other.skippedVideos) skippedVideos.add(v);
@@ -153,9 +169,19 @@ export function createTally() {
     get skipped() {
       return skippedVideos.size + skippedAnon;
     },
-    /** @returns {{ name: string, weight: number }[]} one item per artist, weighted by how many songs name it */
+    /**
+     * @returns {{ name: string, ids?: { youtubeMusic: string }, weight: number }[]} one item per artist channel, weighted
+     * by how many songs it holds; songs with no channel id give an item without ids
+     */
     items() {
-      return [...artists.values()].map((a) => ({ name: a.name, weight: likedSongsWeight(a.videos.size + a.anon) }));
+      const out = [];
+      for (const a of artists.values()) {
+        for (const [id, c] of a.channels) {
+          const weight = likedSongsWeight(c.videos.size + c.anon);
+          out.push(id ? { name: a.name, ids: { youtubeMusic: id }, weight } : { name: a.name, weight });
+        }
+      }
+      return out;
     },
   };
 }
@@ -167,7 +193,7 @@ const totalOf = (page) => (Number.isInteger(page?.pageInfo?.totalResults) && pag
 
 /** Add a page of playlist items to the tally. */
 function tallyPlaylistItems(items, tally) {
-  for (const it of items) tally.add(it?.snippet?.videoOwnerChannelTitle, it?.snippet?.resourceId?.videoId);
+  for (const it of items) tally.add(it?.snippet?.videoOwnerChannelTitle, it?.snippet?.resourceId?.videoId, it?.snippet?.videoOwnerChannelId);
 }
 
 /**
@@ -233,7 +259,7 @@ export async function fetchLikedMusic(api, tally, { sleep = defaultSleep, onProg
     maxPages: MAX_LIKED_PAGES,
     sleep,
     onPage: (items, total) => {
-      for (const v of items) tally.add(v?.snippet?.channelTitle, typeof v?.id === 'string' ? v.id : null);
+      for (const v of items) tally.add(v?.snippet?.channelTitle, typeof v?.id === 'string' ? v.id : null, v?.snippet?.channelId);
       done += items.length;
       onProgress({ phase: 'liked', done, total: Math.max(total, done) });
     },
@@ -271,7 +297,7 @@ export async function fetchMyPlaylists(api, { sleep = defaultSleep } = {}) {
  * @param {{ get: Function }} api
  * @param {{ playlists?: { id: string, title: string, itemCount?: number }[], sleep?: Function, onProgress?: Function, cap?: number }} [options]
  *   onProgress: { phase: 'liked', done, total } then { phase: 'playlist', title, index, count, done, total }
- * @returns {Promise<{ items: { name: string, weight: number }[], liked: number, likedTotal: number, via: 'LM'|'likes', likedCapped: boolean, playlistsRead: string[], failed: string[], cutShort: string[], songs: number, skipped: number }>}
+ * @returns {Promise<{ items: { name: string, ids?: { youtubeMusic: string }, weight: number }[], liked: number, likedTotal: number, via: 'LM'|'likes', likedCapped: boolean, playlistsRead: string[], failed: string[], cutShort: string[], songs: number, skipped: number }>}
  */
 export async function importYouTube(api, { playlists = [], sleep = defaultSleep, onProgress = () => {}, cap = PLAYLIST_ITEM_CAP } = {}) {
   const tally = createTally();

@@ -102,9 +102,12 @@ export function youtubeMusicUrl(youtubeUrl) {
   return m ? cleanPlatformUrl('youtubeMusic', `https://music.youtube.com/channel/${m[1]}`) : null;
 }
 
-/** The stored or derived verified link for a listen platform, or null. */
-function verifiedLink(platform, links) {
-  return platform === 'youtubeMusic' ? youtubeMusicUrl(links.youtube) : cleanPlatformUrl(platform, links[platform]);
+/** The stored or derived verified link for a listen platform, or null. A YouTube Music artist id gives its channel page. */
+function verifiedLink(platform, links, ids) {
+  if (platform !== 'youtubeMusic') return cleanPlatformUrl(platform, links[platform]);
+  const id = ids.youtubeMusic;
+  const fromId = typeof id === 'string' && /^UC[A-Za-z0-9_-]{22}$/.test(id) ? cleanPlatformUrl('youtubeMusic', `https://music.youtube.com/channel/${id}`) : null;
+  return fromId ?? youtubeMusicUrl(links.youtube);
 }
 
 const SEARCH_URLS = {
@@ -130,16 +133,17 @@ export function searchUrl(platform, name) {
 
 /**
  * Listen links for a lineup artist, in the fixed order Spotify, Apple Music, YouTube Music, Tidal, Bandcamp.
- * A verified link from `artist.links` (for YouTube Music, derived from `links.youtube`) is used when it passes the allow-list (`kind: 'verified'`); otherwise a
+ * A verified link from `artist.links` (for YouTube Music, the channel of `ids.youtubeMusic`, else derived from `links.youtube`) is used when it passes the allow-list (`kind: 'verified'`); otherwise a
  * generated search URL (`kind: 'search'`). Every returned URL is https and on the allow-list.
- * @param {{ name?: string, links?: Record<string, unknown> }} artist
+ * @param {{ name?: string, links?: Record<string, unknown>, ids?: Record<string, unknown> }} artist
  * @returns {{ platform: string, label: string, url: string, kind: 'verified'|'search' }[]}
  */
 export function listenLinks(artist) {
   const out = [];
   const links = artist && typeof artist.links === 'object' && artist.links ? artist.links : {};
+  const ids = artist && typeof artist.ids === 'object' && artist.ids ? artist.ids : {};
   for (const platform of LISTEN_PLATFORMS) {
-    const verified = verifiedLink(platform, links);
+    const verified = verifiedLink(platform, links, ids);
     if (verified) {
       out.push({ platform, label: PLATFORM_LABELS[platform], url: verified, kind: 'verified' });
       continue;

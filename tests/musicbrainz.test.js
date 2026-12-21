@@ -73,3 +73,33 @@ describe('extractLinks', () => {
     expect(extractLinks([{}, { url: {} }])).toEqual({ links: {}, ids: {} });
   });
 });
+
+describe('extractLinks: YouTube Music artist id', () => {
+  const CH = 'UCFRUfTbCE21j9xdiDHyNjAQ';
+  const ytm = (resource, type = 'youtube music') => ({ type, url: { resource } });
+  it('reads the channel id of a `youtube music` relation', () => {
+    expect(extractLinks([ytm(`https://music.youtube.com/channel/${CH}`)]).ids).toEqual({ youtubeMusic: CH });
+  });
+  it('is not a stored link, and the youtube link is unaffected', () => {
+    const { links, ids } = extractLinks([ytm(`https://music.youtube.com/channel/${CH}`), rel('https://www.youtube.com/channel/UCBRFx9wNwixjN__A-qDjjTQ')]);
+    expect(links).toEqual({ youtube: 'https://www.youtube.com/channel/UCBRFx9wNwixjN__A-qDjjTQ' });
+    expect(ids).toEqual({ youtubeMusic: CH });
+  });
+  it('ignores other relation types, other hosts, handles, search and malformed ids', () => {
+    for (const [resource, type] of [
+      [`https://music.youtube.com/channel/${CH}`, 'streaming music'],
+      [`https://www.youtube.com/channel/${CH}`, 'youtube music'],
+      [`https://evil.example/channel/${CH}`, 'youtube music'],
+      [`http://music.youtube.com/channel/${CH}`, 'youtube music'],
+      ['https://music.youtube.com/search?q=x', 'youtube music'],
+      ['https://music.youtube.com/@band', 'youtube music'],
+      ['https://music.youtube.com/channel/UCshort', 'youtube music'],
+      [`https://music.youtube.com/channel/${CH}/about`, 'youtube music'],
+      [`https://music.youtube.com/channel/${CH}/`, 'youtube music'],
+    ]) expect(extractLinks([ytm(resource, type)]).ids, `${type} ${resource}`).toEqual({});
+  });
+  it('keeps the first one', () => {
+    const other = 'UCuhscHezuMk-tz3UWuLbtSQ';
+    expect(extractLinks([ytm(`https://music.youtube.com/channel/${CH}`), ytm(`https://music.youtube.com/channel/${other}`)]).ids).toEqual({ youtubeMusic: CH });
+  });
+});

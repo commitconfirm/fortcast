@@ -110,6 +110,14 @@ describe('YouTube Music listen link', () => {
   it('ignores a youtubeMusic field in the data; only links.youtube is used', () => {
     expect(ytm({ youtubeMusic: `https://music.youtube.com/channel/${CH}` }).kind).toBe('search');
   });
+  it('uses the artist id when there is one, over the youtube link, and counts it verified', () => {
+    const OTHER = 'UCuhscHezuMk-tz3UWuLbtSQ';
+    const link = (a) => listenLinks({ name: 'Band', ...a }).find((l) => l.platform === 'youtubeMusic');
+    expect(link({ ids: { youtubeMusic: CH } })).toMatchObject({ kind: 'verified', url: `https://music.youtube.com/channel/${CH}` });
+    expect(link({ ids: { youtubeMusic: CH }, links: { youtube: `https://www.youtube.com/channel/${OTHER}` } }).url).toBe(`https://music.youtube.com/channel/${CH}`);
+    expect(link({ ids: { youtubeMusic: 'UCshort' }, links: { youtube: `https://www.youtube.com/channel/${OTHER}` } }).url).toBe(`https://music.youtube.com/channel/${OTHER}`);
+    expect(link({ ids: { youtubeMusic: 'UCshort' } }).kind).toBe('search');
+  });
   it('allow-list accepts only https music.youtube.com channel and search paths', () => {
     expect(cleanPlatformUrl('youtubeMusic', `https://music.youtube.com/channel/${CH}`)).toBe(`https://music.youtube.com/channel/${CH}`);
     expect(cleanPlatformUrl('youtubeMusic', 'https://music.youtube.com/search?q=x')).toBe('https://music.youtube.com/search?q=x');

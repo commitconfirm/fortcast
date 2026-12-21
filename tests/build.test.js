@@ -127,6 +127,18 @@ describe('buildOutputs', () => {
     expect(a.tags).toEqual(['post-punk']);
   });
 
+  it('ships ids.youtubeMusic from state, and an override can set or clear it', () => {
+    const CH = 'UCFRUfTbCE21j9xdiDHyNjAQ';
+    const OTHER = 'UCuhscHezuMk-tz3UWuLbtSQ';
+    const s = fixture();
+    s.artists[0].ids = { deezer: '2', youtubeMusic: CH };
+    s.artists[1].ids = { youtubeMusic: CH };
+    const out = buildOutputs({ state: s, overrides: { Alpha: { ids: { youtubeMusic: OTHER } }, [s.artists[1].name]: { ids: { youtubeMusic: null } } } });
+    expect(out.lineup.artists[0].ids).toEqual({ deezer: '2', youtubeMusic: OTHER });
+    expect(out.lineup.artists[1].ids).toEqual({});
+    expect(buildOutputs({ state: s, overrides: {} }).lineup.artists[0].ids).toEqual({ deezer: '2', youtubeMusic: CH });
+  });
+
   it('never ships a link that fails the allow-list, even from state', () => {
     const s = fixture();
     s.artists[0].links = { bandcamp: 'http://alpha.bandcamp.com/', youtube: 'https://evil.example/x', soundcloud: 'https://soundcloud.com/ok' };

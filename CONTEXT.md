@@ -61,7 +61,7 @@ Apple Music's id for an artist in its catalogue, as opposed to the id of that ar
 _Avoid_: Library id
 
 **Topic channel**:
-A YouTube channel named "Artist - Topic" that YouTube makes for an artist's songs. In a YouTube Music import it is the only thing that names an artist; the name is the channel title without " - Topic", and items on any other channel are skipped.
+A YouTube channel named "Artist - Topic" that YouTube makes for an artist's songs. In a YouTube Music import it is the only thing that names an artist, and its channel id is the artist's YouTube Music id; the name is the channel title without " - Topic", and items on any other channel are skipped.
 _Avoid_: Artist channel (that is the artist's own channel, which a YouTube Music import does not use)
 
 **Chooser**:
@@ -169,7 +169,7 @@ _Avoid_: Latest albums, new music
 - The **Lineup** has many **Lineup artists**; each has one **Lineup number**.
 - The **Pool** has many artists, each from one or more **Pool sources**; an artist is a lineup artist or an **Outside artist**.
 - A **Library import** is one **Pool source**; a **Typed pick** and a **Picked artist** are the hand-added sources.
-- A YouTube Music import names artists from **Topic channels** only, so its **Matches** are always **Unconfirmed**.
+- A YouTube Music import names artists from **Topic channels** only. The channel id is the artist's YouTube Music id: a **Match** is by id where that equals a lineup artist's `ids.youtubeMusic`, and otherwise by name (**Unconfirmed**).
 - An Apple Music import matches by **Catalogue id** where the library artist has one that is a lineup artist's, and otherwise by name (**Unconfirmed**).
 - Every pool artist that is a lineup artist becomes a **Match**; a **Match** is **Unconfirmed** when it is by name only or the lineup artist is **Unverified**.
 - Every other lineup artist that sounds like pool artists becomes a **Recommendation** with one **Band** and a **Reason**.

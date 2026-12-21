@@ -675,7 +675,8 @@ async function runYouTubeImport(playlists) {
     });
     setImporting(false);
     if (gen !== app.importGen) return renderPool(); // forgotten or removed while it ran: keep nothing, store nothing
-    setPool(addBatch(clearSource(app.pool, YOUTUBE), YOUTUBE, r.items));
+    const kept = app.lineup ? keepLineupIds(r.items, app.lineup, 'youtubeMusic', { dropNameTwins: true }).items : r.items.map((i) => ({ name: i.name, weight: i.weight }));
+    setPool(addBatch(clearSource(app.pool, YOUTUBE), YOUTUBE, kept));
     const count = libraryCount(app.pool, YOUTUBE);
     let followed = '';
     if (count) {

@@ -63,7 +63,7 @@ export function resolveRecord(record, override) {
   for (const [p, v] of Object.entries({ ...fest.ids, ...(record.ids ?? {}), ...(override.ids ?? {}) })) {
     if (v != null) ids[p] = v;
   }
-  const idOrder = ['tidal', 'appleMusic', 'deezer'];
+  const idOrder = ['tidal', 'appleMusic', 'deezer', 'youtubeMusic'];
   const orderedIds = Object.fromEntries(idOrder.filter((p) => ids[p]).map((p) => [p, ids[p]]));
 
   const mbConfirmed = mbConfirms(record, override, sp.ids[0]);
@@ -178,7 +178,7 @@ export function buildOutputs({ state, overrides }) {
     ),
     mbids: artists.filter((a) => a.mbid).length,
     linksPerPlatform: Object.fromEntries(PLATFORMS.map((p) => [p, artists.filter((a) => a.links[p]).length])),
-    idsPerPlatform: Object.fromEntries(['tidal', 'appleMusic', 'deezer'].map((p) => [p, artists.filter((a) => a.ids[p]).length])),
+    idsPerPlatform: Object.fromEntries(['tidal', 'appleMusic', 'deezer', 'youtubeMusic'].map((p) => [p, artists.filter((a) => a.ids[p]).length])),
     withSimilar: artists.filter((a) => a.similar.length > 0).length,
     withTags: artists.filter((a) => a.tags.length > 0).length,
     neighbourCounts: counts,

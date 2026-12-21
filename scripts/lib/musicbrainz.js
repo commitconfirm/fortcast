@@ -10,6 +10,9 @@ const ID_PATHS = {
   tidal: /^\/(?:browse\/)?artist\/(\d+)\/?$/i,
   deezer: /^\/(?:[a-z]{2}\/)?artist\/(\d+)\/?$/i,
 };
+// The YouTube Music artist id is the channel id of the artist's "Name - Topic" channel; MusicBrainz holds it as a
+// `youtube music` URL relation. Only an artist channel page on music.youtube.com counts.
+const YT_MUSIC_CHANNEL_ID = /^\/channel\/(UC[A-Za-z0-9_-]{22})\/?$/;
 const YOUTUBE_PATH = /^\/(?:channel\/|c\/|user\/|@)/i;
 
 /**
@@ -49,11 +52,22 @@ export function platformLink(platform, resource) {
 }
 
 /**
+ * The channel id in a `youtube music` URL relation, or null.
+ * @param {object} rel one url-rel
+ * @returns {string|null}
+ */
+export function youtubeMusicChannelId(rel) {
+  if (rel?.type !== 'youtube music' || typeof rel?.url?.resource !== 'string') return null;
+  const url = cleanPlatformUrl('youtubeMusic', rel.url.resource);
+  return url ? (YT_MUSIC_CHANNEL_ID.exec(new URL(url).pathname)?.[1] ?? null) : null;
+}
+
+/**
  * @param {Array} relations url-rels from an artist lookup
  * @returns {{links: Record<string, string>, ids: Record<string, string>}}
  *   links: appleMusic, tidal, deezer, bandcamp, youtube, soundcloud, lastfm (first valid per platform, response order)
  *   ids: tidal, appleMusic, deezer where the URL carries one. Platform pages without an id are not kept
- *   for those three (they are not artist pages).
+ *   for those three (they are not artist pages). youtubeMusic: the channel id of a `youtube music` relation.
  */
 export function extractLinks(relations) {
   const links = {};
@@ -67,6 +81,10 @@ export function extractLinks(relations) {
       if (!found) continue;
       if (found.id) ids[platform] = found.id;
       links[platform] = found.url;
+    }
+    if (!ids.youtubeMusic) {
+      const m = youtubeMusicChannelId(rel);
+      if (m) ids.youtubeMusic = m;
     }
   }
   return { links, ids };

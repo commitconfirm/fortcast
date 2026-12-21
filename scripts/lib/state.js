@@ -299,8 +299,8 @@ export function effectiveMbid(record, override) {
 export function needsMbLinks(record, override) {
   if (record.removed) return false;
   const mbid = effectiveMbid(record, override);
-  // mbName was added later: records fetched before it get one more (cached) read
-  return Boolean(mbid) && (record.mbFetched !== mbid || typeof record.mbName !== 'string');
+  // mbName and ytmFetched were added later: records fetched before them get one more (cached) read
+  return Boolean(mbid) && (record.mbFetched !== mbid || typeof record.mbName !== 'string' || record.ytmFetched !== mbid);
 }
 
 /** The name to ask Last.fm for, or null for "use no Last.fm data". */
