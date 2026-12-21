@@ -24,7 +24,7 @@ const lineup = prepareLineup({
 describe('constants', () => {
   it('has the agreed values', () => {
     expect([TRACKS_PER_ARTIST, MAX_RELEASES, ADD_BATCH_SIZE]).toEqual([3, 3, 100]);
-    expect(LEFT_OUT).toEqual({ UNVERIFIED: 'unverified', NO_SPOTIFY: 'no-spotify', NO_TRACKS: 'no-tracks', QUOTA: 'quota', LOOKUP_FAILED: 'lookup-failed' });
+    expect(LEFT_OUT).toEqual({ UNVERIFIED: 'unverified', NO_SPOTIFY: 'no-spotify', NO_APPLE: 'no-apple', NO_TRACKS: 'no-tracks', QUOTA: 'quota', LOOKUP_FAILED: 'lookup-failed' });
     expect(Object.isFrozen(LEFT_OUT)).toBe(true);
     expect(PLAYLIST_DESCRIPTION).toBe('Made with fortcast.app. Not affiliated with Treefort Music Fest or Spotify.');
   });

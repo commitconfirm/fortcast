@@ -176,7 +176,7 @@
                 <p>
                   Fortcast can read the artists in your <strong>Apple Music library</strong> and add them to
                   <strong>My artists</strong>. It reads nothing else. What it reads stays in your browser, and it changes
-                  nothing in your Apple Music account.
+                  nothing in your Apple Music account unless you ask it to make a playlist (a separate step, with its own sign-in).
                 </p>
                 <p>
                   Apple shows its own sign-in window, in a pop-up. You need an <strong>Apple Music subscription</strong>.
@@ -214,6 +214,7 @@
             <p class="pool-actions">
               <button type="button" class="btn" id="share-btn">Share my picks</button>
               <button type="button" class="btn" id="playlist-btn" aria-expanded="false" aria-controls="playlist-panel">Make a Spotify playlist</button>
+              <button type="button" class="btn" id="apple-playlist-btn" aria-expanded="false" aria-controls="apple-playlist-panel" hidden>Make an Apple Music playlist</button>
               <button type="button" class="link-button forget-button" id="forget-btn">Forget my data</button>
             </p>
             <div id="share-output" class="share-output" hidden>
@@ -253,6 +254,29 @@
               <div id="playlist-progress" class="import-status" hidden></div>
               <div id="playlist-result" class="playlist-result" hidden></div>
               <p id="playlist-done" class="playlist-buttons" hidden><button type="button" class="link-button" id="playlist-close">Close</button></p>
+            </section>
+            <section id="apple-playlist-panel" class="sub-panel playlist-panel" aria-labelledby="apple-playlist-heading" hidden>
+              <h3 id="apple-playlist-heading" tabindex="-1">Make an Apple Music playlist</h3>
+              <div id="apple-playlist-intro">
+                <p id="apple-playlist-summary"></p>
+                <ul id="apple-playlist-notes" class="playlist-notes" hidden></ul>
+                <div id="apple-playlist-details">
+                  <p><strong>What happens.</strong> Apple shows its own sign-in window, in a pop-up; you need an <strong>Apple Music subscription</strong>. After you sign in, Fortcast looks up each artist’s most popular songs on Apple Music, creates one new playlist in your Apple Music library and adds those songs to it. It reads nothing from your library for this, it changes nothing else in your account, and it cannot rename or delete the playlist afterwards.</p>
+                  <p><strong>Where it goes.</strong> The playlist is added to your Apple Music library, under Playlists, and can take a moment to appear. To rename or delete it, use Apple Music.</p>
+                  <p class="field-help">Importing your library is separate and asks for its own sign-in. Fortcast signs out of Apple Music as soon as the playlist is made, so it keeps no access, and it stores nothing about the playlist.</p>
+                  <p class="field-help">By continuing you agree to Fortcast’s <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy policy</a>.</p>
+                  <p id="apple-playlist-note" class="spotify-status" role="status"></p>
+                  <p class="playlist-buttons">
+                    <button type="button" class="btn btn-primary" id="apple-playlist-continue">Continue</button>
+                    <button type="button" class="btn btn-primary" id="apple-playlist-sign-in" hidden>Sign in to Apple Music</button>
+                    <button type="button" class="link-button" id="apple-playlist-cancel">Cancel</button>
+                  </p>
+                </div>
+                <p id="apple-playlist-error" class="spotify-status" role="alert"></p>
+              </div>
+              <div id="apple-playlist-progress" class="import-status" hidden></div>
+              <div id="apple-playlist-result" class="playlist-result" hidden></div>
+              <p id="apple-playlist-done" class="playlist-buttons" hidden><button type="button" class="link-button" id="apple-playlist-close">Close</button></p>
             </section>
           </section>
 

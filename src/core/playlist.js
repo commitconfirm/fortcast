@@ -11,8 +11,9 @@ export const TRACKS_PER_ARTIST = 3;
 export const MAX_PLAYLIST_ARTISTS = 100;
 export const MAX_RELEASES = 3;
 export const ADD_BATCH_SIZE = 100;
-export const LEFT_OUT = Object.freeze({ UNVERIFIED: 'unverified', NO_SPOTIFY: 'no-spotify', NO_TRACKS: 'no-tracks', QUOTA: 'quota', LOOKUP_FAILED: 'lookup-failed' });
+export const LEFT_OUT = Object.freeze({ UNVERIFIED: 'unverified', NO_SPOTIFY: 'no-spotify', NO_APPLE: 'no-apple', NO_TRACKS: 'no-tracks', QUOTA: 'quota', LOOKUP_FAILED: 'lookup-failed' });
 export const PLAYLIST_DESCRIPTION = 'Made with fortcast.app. Not affiliated with Treefort Music Fest or Spotify.';
+export const APPLE_PLAYLIST_DESCRIPTION = 'Made with fortcast.app. Not affiliated with Treefort Music Fest or Apple Music.';
 
 const MAX_TITLE = 300;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -26,6 +27,27 @@ export function isSpotifyId(value) {
 }
 
 const spotifyIdsOf = (a) => (Array.isArray(a.spotifyIds) ? a.spotifyIds : []).filter(isSpotifyId);
+
+/**
+ * @param {unknown} value
+ * @returns {boolean} true for a non-empty string of digits (an Apple Music catalogue artist or song id)
+ */
+export function isAppleId(value) {
+  return typeof value === 'string' && /^\d{1,20}$/.test(value);
+}
+
+const appleIdsOf = (a) => [a?.ids?.appleMusic].filter(isAppleId);
+
+/**
+ * The plan for an Apple Music playlist: the same cap and left-out rules as the Spotify plan, with the Apple Music
+ * artist id (`ids.appleMusic`) in place of the Spotify ids. Each planned artist is { n, name, appleIds }.
+ * @param {{ matches?: { n: number }[], recommendations?: { n: number }[] }} results
+ * @param {{ byN: (n: number) => any }} lineup
+ * @param {{ limit?: number }} [options]
+ */
+export function applePlaylistPlan(results, lineup, { limit = MAX_PLAYLIST_ARTISTS } = {}) {
+  return playlistPlan(results, lineup, { limit, idsOf: appleIdsOf, idsKey: 'appleIds', noIdReason: LEFT_OUT.NO_APPLE });
+}
 
 /**
  * Decides which picks get tracks. Order: matches, then recommendations, as given. At most `limit` picks get tracks:
@@ -232,6 +254,29 @@ export function allocateTracks(entries, { limit = TRACKS_PER_ARTIST } = {}) {
     const padded = chooseOwnTracks(pool, e?.spotifyIds, { limit, already: tracks });
     return { tracks, fromSearch: fromSearch[i].length, shared: padded.slice(tracks.length) };
   });
+}
+
+/**
+ * Picks up to `limit` songs for one artist from an Apple Music top-songs list (most popular first): one per song,
+ * plain titles preferred over versions of the same song, songs in `exclude` (taken by an earlier artist) skipped.
+ * @param {unknown} candidates Apple Music `songs` resources
+ * @param {{ limit?: number, exclude?: Set<string>|null }} [options]
+ * @returns {string[]} song ids
+ */
+export function chooseAppleSongs(candidates, { limit = TRACKS_PER_ARTIST, exclude = null } = {}) {
+  const groups = new Map();
+  const seen = new Set();
+  (Array.isArray(candidates) ? candidates : []).forEach((s, pos) => {
+    const name = s?.attributes?.name;
+    if (!s || typeof s !== 'object' || !isAppleId(s.id) || typeof name !== 'string' || seen.has(s.id) || exclude?.has(s.id)) return;
+    seen.add(s.id);
+    const key = songKey(name);
+    const entry = { id: s.id, plain: !isVersionTitle(name), pos };
+    const g = groups.get(key);
+    if (!g) groups.set(key, { best: entry, pos });
+    else if (entry.plain !== g.best.plain ? entry.plain : false) g.best = entry;
+  });
+  return [...groups.values()].sort((a, b) => a.pos - b.pos).slice(0, Math.max(0, limit)).map((g) => g.best.id);
 }
 
 function dateKey(value) {

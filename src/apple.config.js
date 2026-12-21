@@ -11,3 +11,10 @@ export const APPLE_MUSIC_TOKEN = typeof __APPLE_MUSIC_TOKEN__ === 'string' ? __A
 export const APPLE_MUSIC_TOKEN_EXP = typeof __APPLE_MUSIC_TOKEN_EXP__ === 'number' ? __APPLE_MUSIC_TOKEN_EXP__ : 0;
 /** The origins the token was signed for: the site origins in a production build, the dev server's in development. */
 export const APPLE_MUSIC_ORIGINS = typeof __APPLE_MUSIC_ORIGINS__ !== 'undefined' && Array.isArray(__APPLE_MUSIC_ORIGINS__) ? __APPLE_MUSIC_ORIGINS__ : [];
+
+/**
+ * Whether "Make an Apple Music playlist" is open to every visitor. While false it is offered only on a page opened with
+ * ?appleplaylist=1 (the review link), for that page load only; nothing is stored. Set to true once it has been tried on
+ * a real Apple Music account from fortcast.app. Written by hand: the build does not touch it.
+ */
+export const APPLE_PLAYLIST_PUBLIC = false;

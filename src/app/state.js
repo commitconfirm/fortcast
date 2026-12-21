@@ -409,7 +409,15 @@ export function playlistProgressText(p) {
   return 'Getting your picks ready…';
 }
 
-const LEFT_OUT_LABELS = [
+const APPLE_LEFT_OUT_LABELS = [
+  [LEFT_OUT.UNVERIFIED, 'We are not sure which Apple Music artist this is, so we did not guess:'],
+  [LEFT_OUT.NO_APPLE, 'No Apple Music artist page that we know of:'],
+  [LEFT_OUT.NO_TRACKS, 'No songs found on Apple Music:'],
+  [LEFT_OUT.QUOTA, 'Apple Music stopped answering lookups before we got to them:'],
+  [LEFT_OUT.LOOKUP_FAILED, 'The lookup failed for them:'],
+];
+
+const SPOTIFY_LEFT_OUT_LABELS = [
   [LEFT_OUT.UNVERIFIED, 'We are not sure which Spotify artist this is, so we did not guess:'],
   [LEFT_OUT.NO_SPOTIFY, 'No Spotify page that we know of:'],
   [LEFT_OUT.NO_TRACKS, 'No tracks of their own found on Spotify:'],
@@ -420,9 +428,11 @@ const LEFT_OUT_LABELS = [
 /**
  * Left-out artists grouped by reason, in a fixed order; empty groups are omitted, artists keep the order given.
  * @param {unknown} leftOut [{ n, name, reason }] from createPlaylist
+ * @param {'spotify'|'apple'} [service] which service's wording the labels use
  * @returns {{ reason: string, label: string, artists: { n: number, name: string }[] }[]}
  */
-export function leftOutGroups(leftOut) {
+export function leftOutGroups(leftOut, service = 'spotify') {
+  const LEFT_OUT_LABELS = service === 'apple' ? APPLE_LEFT_OUT_LABELS : SPOTIFY_LEFT_OUT_LABELS;
   const known = new Map(LEFT_OUT_LABELS.map(([reason]) => [reason, []]));
   const other = [];
   for (const a of Array.isArray(leftOut) ? leftOut : []) {
@@ -788,7 +798,7 @@ export function youtubeFailure(err) {
 
 // --- Apple Music import --------------------------------------------------------------------------
 // Wording for the Apple Music panel, its progress line, outcome and failures. The engine is src/sources/apple-music.js
-// and the sign-in src/apple-auth.js. The app only reads from Apple Music, so nothing here talks about changing anything
+// and the sign-in src/apple-auth.js. The import only reads from Apple Music, so nothing here talks about changing anything
 // there. Every sign-in is used for one import and then signed out, so "sign in again" is normal, not an error.
 
 export const APPLE_SOURCE = 'apple';
@@ -862,6 +872,173 @@ export function appleFailure(err) {
   const kind = typeof err?.kind === 'string' && hasOwn(APPLE_FAILURE_TEXT, err.kind) ? err.kind : null;
   const text = kind ? APPLE_FAILURE_TEXT[kind] : 'Reading your Apple Music library failed, so nothing was imported. Please try again.';
   return { text, reconnect: kind === 'auth' || kind === 'popup' };
+}
+
+// --- Apple Music playlist ------------------------------------------------------------------------
+// Wording for the "Make an Apple Music playlist" panel. The engine is src/sources/apple-playlist.js. The same rules hold
+// as for the Spotify playlist (tested): an outcome where a playlist may already exist never says to try again, and the
+// words never say whether the playlist is private or public (Apple documents no way to tell). No song titles, cover art
+// or Apple badge appear: only counts and the names of lineup artists.
+
+export const APPLE_PLAYLIST_BUTTON = 'Make an Apple Music playlist';
+export const APPLE_PLAYLIST_WHERE = 'Look for it under Playlists in your Apple Music library. It can take a moment to appear.';
+
+/**
+ * Whether "Make an Apple Music playlist" is offered. All of these must hold: an Apple Music library is connected
+ * (libraryCount of the Apple source, at least one artist); no Spotify library is in the pool (Spotify's rules forbid
+ * moving Spotify data to another service); the Apple Music import is available on this page; the feature is open (to
+ * everyone, or on the review link); and the page is not the read-only Shared picks view.
+ * @param {{ appleCount: number, spotifyCount: number, importAvailable: boolean, open: boolean, sharedView?: boolean }} p
+ * @returns {boolean}
+ */
+export function applePlaylistOffered({ appleCount, spotifyCount, importAvailable, open, sharedView = false }) {
+  return appleCount > 0 && !(spotifyCount > 0) && importAvailable === true && open === true && !sharedView;
+}
+
+/**
+ * The panel before anything is made.
+ * @param {{ artists: object[], leftOut: object[], beyondCap?: number }} plan from applePlaylistPlan
+ * @param {{ madeBefore?: boolean }} [options] madeBefore: a playlist was made (or may have been) in this visit
+ * @returns {{ status: 'none'|'ready', summary: string, notes: string[], buttonText: string }}
+ */
+export function applePlaylistIntro(plan, { madeBefore = false } = {}) {
+  const { artists, tracks } = planEstimate(plan);
+  const leftOut = Array.isArray(plan?.leftOut) ? plan.leftOut.length : 0;
+  const buttonText = 'Continue';
+  if (!artists) {
+    const summary = leftOut
+      ? 'None of your Treefort picks has an Apple Music artist page we are sure of, so there is nothing to put in a playlist.'
+      : 'Nothing to make a playlist from yet. Add artists until something appears in your lists.';
+    return { status: 'none', summary, notes: [], buttonText };
+  }
+  const beyond = picksBeyondCap(plan?.beyondCap);
+  const from = beyond
+    ? `the first ${formatCount(artists)} of your ${formatCount(artists + leftOut + beyond)} Treefort picks`
+    : `${formatCount(artists)} of your Treefort picks`;
+  const summary = `Fortcast will make one new playlist in your Apple Music library, with about ${formatCount(tracks)} songs: up to ${TRACKS_PER_ARTIST} each from ${from}, in the order they are listed. Nothing else in your library is changed.`;
+  const notes = [];
+  if (beyond) notes.push(`A playlist takes songs from ${formatCount(MAX_PLAYLIST_ARTISTS)} picks at most, so the ${formatCount(beyond)} further down your lists ${beyond === 1 ? 'is' : 'are'} not included.`);
+  if (leftOut) notes.push(`${formatCount(leftOut)} of your picks ${leftOut === 1 ? 'has' : 'have'} no Apple Music artist page we are sure of and will be left out. You will see which afterwards.`);
+  if (madeBefore) notes.push('You already made a playlist in this visit. This makes another one; it does not replace the first.');
+  return { status: 'ready', summary, notes, buttonText };
+}
+
+/**
+ * The visible progress line while an Apple Music playlist is made.
+ * @param {{ phase?: string, done?: number, total?: number }} p a progress event from createApplePlaylist
+ * @returns {string}
+ */
+export function applePlaylistProgressText(p) {
+  const done = formatCount(p?.done ?? 0);
+  const total = formatCount(p?.total ?? 0);
+  if (p?.phase === 'lookup') return `Looking up songs… ${done} of ${total} artists`;
+  if (p?.phase === 'create') return 'Creating the playlist…';
+  if (p?.phase === 'add') return `Adding songs… ${done} of ${total}`;
+  return 'Getting your picks ready…';
+}
+
+const APPLE_STOP_TEXT = {
+  rate: 'Apple Music started refusing lookups part-way through (too many requests), so the artists not yet looked up were left out.',
+};
+
+/**
+ * What the panel says after createApplePlaylist resolved. Reads `status` first and never `error`.
+ * @param {object} result from createApplePlaylist
+ * @param {{ beyondCap?: number }} [options] the plan's count of picks beyond the cap
+ * @returns {{ status: string, heading: string, lines: string[], link: null, visibility: boolean, notes: string[],
+ *   capNote: string|null, newest: null, leftOut: { reason: string, label: string, artists: { n: number, name: string }[] }[], announce: string }}
+ */
+export function applePlaylistOutcome(result, { beyondCap = 0 } = {}) {
+  const status = result?.status;
+  const name = typeof result?.name === 'string' && result.name ? result.name : '';
+  const quoted = name ? `“${name}”` : 'the playlist';
+  const base = { link: null, visibility: false, newest: null };
+  if (status !== 'created' && status !== 'incomplete' && status !== 'empty') {
+    return {
+      ...base,
+      status: 'unconfirmed',
+      heading: 'We cannot tell whether your playlist was made',
+      lines: [
+        `Apple Music did not confirm it. Look under Playlists in your Apple Music library for ${name ? quoted : 'it'} before you make another one.`,
+        'If it is there, it is empty: no songs were added, and you can delete it in Apple Music. If it is not there, nothing was created.',
+      ],
+      notes: [],
+      capNote: null,
+      leftOut: [],
+      announce: 'Apple Music did not confirm that the playlist was made. Look in your Apple Music library before making another.',
+    };
+  }
+  const notes = [own(APPLE_STOP_TEXT, result.stopReason)].filter(Boolean);
+  const leftOut = leftOutGroups(result.leftOut, 'apple');
+  const capNote = beyondCapText(beyondCap);
+  if (status === 'empty') {
+    return {
+      ...base,
+      status,
+      heading: 'No playlist was made',
+      lines: ['No songs were found on Apple Music for your picks, so nothing was created in your library.'],
+      notes,
+      capNote,
+      leftOut,
+      announce: 'No playlist was made: no songs were found.',
+    };
+  }
+  const songCount = nonNegative(result.songCount);
+  const artistCount = nonNegative(result.artistCount);
+  const plannedSongs = nonNegative(result.plannedSongs);
+  const songs = plural(songCount, 'song', 'songs');
+  const artists = plural(artistCount, 'artist', 'artists');
+  if (status === 'incomplete') {
+    return {
+      ...base,
+      status,
+      heading: 'Your playlist was made, but it is not complete',
+      lines: [
+        songCount > 0
+          ? `Apple Music stopped accepting songs part-way. At least ${formatCount(songCount)} of ${formatCount(plannedSongs)} songs are in ${quoted}.`
+          : `Apple Music stopped accepting songs before any were confirmed, so ${quoted} may be empty.`,
+        `${APPLE_PLAYLIST_WHERE} Making a playlist again would create a second one; it would not finish this one.`,
+      ],
+      notes,
+      capNote,
+      leftOut,
+      announce: 'Your playlist was made, but not every song was added.',
+    };
+  }
+  return {
+    ...base,
+    status,
+    heading: 'Your playlist is ready',
+    lines: [`${songs} from ${artists} ${songCount === 1 ? 'is' : 'are'} in ${quoted}.`, APPLE_PLAYLIST_WHERE],
+    notes,
+    capNote,
+    leftOut,
+    announce: `Your playlist is ready: ${songs} from ${artists}.`,
+  };
+}
+
+const APPLE_PLAYLIST_FAILURE_TEXT = {
+  load: 'Apple’s sign-in could not be loaded, so nothing was created. The network or a content blocker may have stopped it. Check, then try again.',
+  config: 'Apple’s sign-in could not be started, so nothing was created. Please try again later.',
+  popup: 'Apple’s sign-in window did not open, or it was closed before you finished, so nothing was created. If your browser blocked a pop-up, allow pop-ups for this site and sign in again.',
+  declined: 'Apple Music access was not allowed, so nothing was created.',
+  subscription: 'Apple Music did not let Fortcast make a playlist, so nothing was created. This needs an active Apple Music subscription on the Apple Account you sign in with.',
+  forbidden: 'Apple Music did not let Fortcast make a playlist, so nothing was created. This needs an active Apple Music subscription on the Apple Account you sign in with.',
+  auth: 'Apple Music asked you to sign in again, so nothing was created.',
+  rate: 'Apple Music is busy right now, so nothing was created. Try again later.',
+  network: 'Apple Music could not be reached, so nothing was created. Check your connection and try again.',
+  data: 'We could not load the artist data, so nothing was created. You can try again.',
+};
+
+/**
+ * What the panel says when the sign-in or createApplePlaylist failed with nothing created.
+ * @param {{ kind?: string }|null|undefined} err an AppleAuthError or AppleMusicError
+ * @returns {{ kind: string, heading: string, text: string, announce: string }}
+ */
+export function applePlaylistFailure(err) {
+  const kind = typeof err?.kind === 'string' && hasOwn(APPLE_PLAYLIST_FAILURE_TEXT, err.kind) ? err.kind : 'other';
+  const text = APPLE_PLAYLIST_FAILURE_TEXT[kind] ?? 'Something went wrong before the playlist was made, so nothing was created. You can try again.';
+  return { kind, heading: 'No playlist was made', text, announce: `No playlist was made. ${text}` };
 }
 
 /** The button after the no-data message; it opens the genre picker. */

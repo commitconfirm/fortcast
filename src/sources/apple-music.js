@@ -60,17 +60,28 @@ export function libraryArtistsPath(offset) {
 }
 
 /**
- * A GET client for the Apple Music API.
+ * A client for the Apple Music API: `get` (reads) and `post` (the two writes of the playlist feature).
+ * Both tokens go only to https://api.music.apple.com/v1/. A 429 is retried after a growing pause in both, because Apple
+ * refused the request and nothing happened. A GET is also tried once more after a network error or a 5xx; a POST never
+ * is (the write may have reached Apple, and a second one could add the songs twice). A POST answered 204 (no body) is
+ * a success and resolves null.
  * @param {{ developerToken: string, userToken: string, fetch?: typeof fetch, sleep?: (ms: number) => Promise<void> }} options
- * @returns {{ get: (path: string, options?: { signal?: AbortSignal }) => Promise<any> }} a signal that is aborted
+ * @returns {{ get: (path: string, options?: { signal?: AbortSignal }) => Promise<any>,
+ *   post: (path: string, body: object, options?: { signal?: AbortSignal }) => Promise<any> }} a signal that is aborted
  *   cancels the request and stops its retry
  */
 export function createAppleApi({ developerToken, userToken, fetch: fetchFn = (...a) => globalThis.fetch(...a), sleep = defaultSleep }) {
-  async function get(path, { signal } = {}) {
+  async function request(method, path, body, { signal } = {}) {
     const url = new URL(path, API_BASE).href;
     // Both tokens must only ever go to Apple's API host.
     if (!url.startsWith(API_BASE)) throw new Error('Refusing to send the tokens to an unexpected host');
+    const write = method !== 'GET';
     const init = { headers: { Authorization: `Bearer ${developerToken}`, 'Music-User-Token': userToken } };
+    if (write) {
+      init.method = method;
+      init.headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(body);
+    }
     if (signal) init.signal = signal;
     const stopped = () => new AppleMusicError('The import was stopped.', { kind: 'aborted' });
     let rateTries = 0;
@@ -81,14 +92,25 @@ export function createAppleApi({ developerToken, userToken, fetch: fetchFn = (..
         res = await fetchFn(url, init);
       } catch {
         if (signal?.aborted) throw stopped();
-        if (attempt < 2) {
+        if (!write && attempt < 2) {
           await sleep(1000);
           continue;
         }
         throw new AppleMusicError('Could not reach Apple Music. Check your connection and try again.', { kind: 'network' });
       }
-      if (res.ok) return res.json();
-      if (res.status >= 500 && attempt < 2 && !signal?.aborted) {
+      if (res.ok) {
+        if (!write) return res.json();
+        // A write answers 201 with a body or 204 without one: read only what is there, and never fail a success on it.
+        if (res.status === 204) return null;
+        const text = typeof res.text === 'function' ? await res.text().catch(() => '') : '';
+        if (!text) return null;
+        try {
+          return JSON.parse(text);
+        } catch {
+          return null;
+        }
+      }
+      if (res.status >= 500 && !write && attempt < 2 && !signal?.aborted) {
         await sleep(1000);
         continue;
       }
@@ -105,7 +127,10 @@ export function createAppleApi({ developerToken, userToken, fetch: fetchFn = (..
       throw new AppleMusicError(`Apple Music returned an error (${res.status}). Please try again.`, { kind: 'http', status: res.status });
     }
   }
-  return { get };
+  return {
+    get: (path, options) => request('GET', path, undefined, options),
+    post: (path, body, options) => request('POST', path, body, options),
+  };
 }
 
 /**

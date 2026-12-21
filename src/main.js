@@ -22,22 +22,24 @@ import { addBatch, clearSource, emptyPool, removeSources, MAX_POOL_ENTRIES } fro
 import { keepLineupIds } from './core/match.js';
 import { takeYouTubeCallback } from './youtube-auth.js';
 import { authorizeAppleMusic, clearMusicKitStorage, musicKitReady, prepareMusicKit, signOutAppleMusic } from './apple-auth.js';
-import { playlistPlan } from './core/playlist.js';
+import { applePlaylistPlan, playlistPlan } from './core/playlist.js';
 import { listTags } from './core/recommend.js';
 import { PLATFORM_LABELS } from './core/links.js';
 import {
   MANUAL_SOURCES, addByName, addSuggestion, computeResults, diagnostics, formatCount, importSummaryText, libraryCount, poolChips, resolveName,
   sharePicks, shareUrl, sharedFromHash, suggestions, useRelativeBands, validExamples,
   NO_DATA_ACTION_LABEL, noDataText, loginIsDead, playlistFailure, playlistIntro, playlistOutcome, playlistProgressText, spotifyImportFailureText,
-  serviceForImport, expireYouTube, expireSpotify, SPOTIFY_EXPIRED_NOTICE, SPOTIFY_PAUSED_NOTE, SPOTIFY_REMOVED_NOTE, playlistOffered, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_PAUSED_NOTE, YOUTUBE_RELOGIN_NOTE, YOUTUBE_REMOVED_NOTE, youtubeRevokeNote,
+  serviceForImport, expireYouTube, expireSpotify, SPOTIFY_EXPIRED_NOTICE, SPOTIFY_PAUSED_NOTE, SPOTIFY_REMOVED_NOTE, playlistOffered, applePlaylistOffered, applePlaylistFailure, applePlaylistIntro, applePlaylistOutcome, applePlaylistProgressText, youtubeChooserItems, youtubeFailure, youtubeImportSummary, youtubeProgressText, YOUTUBE_EXPIRED_NOTICE, YOUTUBE_PAUSED_NOTE, YOUTUBE_RELOGIN_NOTE, YOUTUBE_REMOVED_NOTE, youtubeRevokeNote,
   APPLE_LOADING_NOTE, APPLE_READY_NOTE, APPLE_REFRESH_NOTE, APPLE_UNAVAILABLE_NOTE, appleFailure, appleImportSummary, appleProgressText, appleStartBlock,
 } from './app/state.js';
 import { clearAuth, completeAuth, cryptoAvailable, getAccessToken, hasScopes, startAuth, CryptoNotSupportedError, PLAYLIST_SCOPE } from './auth.js';
 import { createApi, spotifySource, spotifyConnectionOffered, openSpotifyPreview, SOURCE_ID as SPOTIFY } from './sources/spotify.js';
 import { createPlaylist } from './sources/spotify-playlist.js';
+import { createApplePlaylist } from './sources/apple-playlist.js';
+import { APPLE_PLAYLIST_PUBLIC } from './apple.config.js';
 import { youtubeSource, openYouTubePreview, SOURCE_ID as YOUTUBE } from './sources/youtube.js';
-import { spotifyAnswered } from './core/site.js';
-import { appleMusicSource, ARTIST_CAP as APPLE_ARTIST_CAP, SOURCE_ID as APPLE } from './sources/apple-music.js';
+import { applePlaylistOpen, applePlaylistPreviewRequested, spotifyAnswered } from './core/site.js';
+import { appleMusicSource, createAppleApi, ARTIST_CAP as APPLE_ARTIST_CAP, SOURCE_ID as APPLE } from './sources/apple-music.js';
 import { showAppleStep } from './ui/apple.js';
 import { formatDate } from './utils.js';
 import { h, clear, announce } from './ui/dom.js';
@@ -125,6 +127,22 @@ const el = {
   shareOutput: $('share-output'),
   shareUrl: $('share-url'),
   shareConfirm: $('share-confirm'),
+  applePlaylistBtn: $('apple-playlist-btn'),
+  applePlaylistPanel: $('apple-playlist-panel'),
+  applePlaylistHeading: $('apple-playlist-heading'),
+  applePlaylistIntro: $('apple-playlist-intro'),
+  applePlaylistSummary: $('apple-playlist-summary'),
+  applePlaylistNotes: $('apple-playlist-notes'),
+  applePlaylistDetails: $('apple-playlist-details'),
+  applePlaylistNote: $('apple-playlist-note'),
+  applePlaylistContinue: $('apple-playlist-continue'),
+  applePlaylistSignIn: $('apple-playlist-sign-in'),
+  applePlaylistCancel: $('apple-playlist-cancel'),
+  applePlaylistError: $('apple-playlist-error'),
+  applePlaylistProgress: $('apple-playlist-progress'),
+  applePlaylistResult: $('apple-playlist-result'),
+  applePlaylistDone: $('apple-playlist-done'),
+  applePlaylistClose: $('apple-playlist-close'),
   playlistBtn: $('playlist-btn'),
   playlistPanel: $('playlist-panel'),
   playlistHeading: $('playlist-heading'),
@@ -190,6 +208,9 @@ const app = {
   playlistBusy: false, // a playlist is being made: two createPlaylist calls at once would make two playlists
   playlistMade: false, // a playlist was made (or may have been) in this visit; memory only, never stored
   playlistVm: null, // the outcome on show, so a service change can redraw its listen links
+  applePlaylistVm: null, // the same for the Apple Music playlist's outcome
+  applePlaylistMade: false, // an Apple Music playlist was made (or may have been) in this visit; memory only, never stored
+  appleSignInOpen: false, // Apple's sign-in window is open (for the import or the playlist): only one at a time
   youtubePlaylists: [], // the chooser's options; memory only, never stored
   youtubeListing: false, // the playlist list is being read
   importGen: 0, // bumped by "Forget my data" and by removing a library: an import that started earlier is then discarded
@@ -252,6 +273,7 @@ function setPool(next, { save = true, announceChange = true } = {}) {
   if (save) store.savePool(next);
   // The outcome (with the link to the playlist just made) stays until the visitor closes it, even if the picks go.
   if (!next.entries.length && !app.playlistBusy && el.playlistDone.hidden) closePlaylistPanel();
+  if (!next.entries.length && !app.playlistBusy && el.applePlaylistDone.hidden) setApplePlaylistPanel(false);
   renderPool();
   // Recommendations need the similarity index. It is lazy, so any path that fills the pool (typing, a chip,
   // a Spotify import arriving on a fresh /callback page load) must make sure it is on its way.
@@ -261,8 +283,11 @@ function setPool(next, { save = true, announceChange = true } = {}) {
 
 function renderPool() {
   const chips = poolChips(app.pool);
-  el.pool.hidden = !app.pool.entries.length && !app.importing && el.importStatus.hidden && el.playlistPanel.hidden;
+  el.pool.hidden = !app.pool.entries.length && !app.importing && el.importStatus.hidden && el.playlistPanel.hidden && el.applePlaylistPanel.hidden;
   el.playlistBtn.hidden = !playlistOffered({ spotifyCount: libraryCount(app.pool, SPOTIFY), connectionOpen: spotifyConnectionOffered() });
+  const appleOffered = applePlaylistIsOffered();
+  el.applePlaylistBtn.hidden = !appleOffered;
+  if (!appleOffered && !el.applePlaylistPanel.hidden && !app.playlistBusy) setApplePlaylistPanel(false); // e.g. a Spotify library was just added
   renderPoolChips(el.poolChips, chips, {
     busy: app.importing,
     onRemove: (key) => {
@@ -393,6 +418,7 @@ function rerenderLists() {
   if (!el.genrePanel.hidden) renderGenreResults(genreArgs());
   if (!el.sharedView.hidden) renderShared();
   if (app.playlistVm && !el.playlistResult.hidden) renderPlaylistOutcome(el.playlistResult, app.playlistVm, { lineup: app.lineup, service: app.service });
+  if (app.applePlaylistVm && !el.applePlaylistResult.hidden) renderPlaylistOutcome(el.applePlaylistResult, app.applePlaylistVm, { lineup: app.lineup, service: app.service });
 }
 
 const genreArgs = () => ({
@@ -515,7 +541,7 @@ function setImportStatus(text, progress, { action } = {}) {
 /** A library import and a playlist never run together: the playlist controls are off while one is reading. */
 function setImporting(importing) {
   app.importing = importing;
-  for (const b of [el.playlistBtn, el.playlistContinue]) b.disabled = importing || app.playlistBusy;
+  for (const b of [el.playlistBtn, el.playlistContinue, el.applePlaylistBtn, el.applePlaylistContinue, el.applePlaylistSignIn]) b.disabled = importing || app.playlistBusy;
 }
 
 async function runImport() {
@@ -776,12 +802,15 @@ async function onAppleContinue() {
 function onAppleSignIn() {
   const busy = appleBusyText();
   if (busy) return showAppleError(busy);
+  if (app.appleSignInOpen) return showAppleError(APPLE_SIGN_IN_OPEN);
   const pending = authorizeAppleMusic();
+  app.appleSignInOpen = true;
   const gen = app.importGen;
   el.appleStatus.textContent = '';
   showAppleStep(appleEls, 'waiting', 'Waiting for Apple’s sign-in window…');
   pending.then(
     (userToken) => {
+      app.appleSignInOpen = false;
       if (gen !== app.importGen || app.importing || app.playlistBusy) {
         signOutAppleMusic(); // forgotten or busy meanwhile: use nothing
         showAppleStep(appleEls, 'ready', APPLE_READY_NOTE);
@@ -791,6 +820,7 @@ function onAppleSignIn() {
       runAppleImport(userToken);
     },
     (err) => {
+      app.appleSignInOpen = false;
       signOutAppleMusic(); // MusicKit may have stored something before failing
       showAppleError(appleFailure(err).text);
       el.appleSignIn.focus();
@@ -1012,7 +1042,7 @@ const warnBeforeLeaving = (e) => {
  */
 function setPlaylistBusy(busy) {
   app.playlistBusy = busy;
-  for (const b of [el.playlistBtn, el.playlistContinue]) b.disabled = busy || app.importing;
+  for (const b of [el.playlistBtn, el.playlistContinue, el.applePlaylistBtn, el.applePlaylistContinue, el.applePlaylistSignIn]) b.disabled = busy || app.importing;
   for (const b of [el.forgetBtn, el.forgetFooter]) b.disabled = busy;
   if (busy) window.addEventListener('beforeunload', warnBeforeLeaving);
   else window.removeEventListener('beforeunload', warnBeforeLeaving);
@@ -1080,6 +1110,203 @@ async function runPlaylist() {
   app.playlistVm = vm;
   const heading = renderPlaylistOutcome(el.playlistResult, vm, { lineup: app.lineup, service: app.service });
   el.playlistDone.hidden = false;
+  announce(el.announcer, vm.announce);
+  heading.focus();
+}
+
+// --- Apple Music playlist ------------------------------------------------------------------------
+// "Make an Apple Music playlist" (in My artists), offered only with an Apple Music library connected and no Spotify
+// library in the pool, and, while APPLE_PLAYLIST_PUBLIC is false, only on a page opened with ?appleplaylist=1. Like the
+// import it needs its own two clicks (Continue loads MusicKit, "Sign in to Apple Music" opens the pop-up), keeps the Music
+// User Token in a local variable for the one run and signs out afterwards, failure or not. Nothing about the playlist
+// is stored; whether one was made in this visit is kept in memory only.
+
+const applePlaylistEls = { continueBtn: el.applePlaylistContinue, signInBtn: el.applePlaylistSignIn, note: el.applePlaylistNote };
+const APPLE_SIGN_IN_OPEN = 'Apple’s sign-in window is already open. Finish there first.';
+
+/** Whether the button is shown now (the one tested rule, applePlaylistOffered, with this page's facts). */
+function applePlaylistIsOffered() {
+  return applePlaylistOffered({
+    appleCount: libraryCount(app.pool, APPLE),
+    spotifyCount: libraryCount(app.pool, SPOTIFY),
+    importAvailable: appleMusicSource.isAvailable(),
+    open: applePlaylistOpen({ isPublic: APPLE_PLAYLIST_PUBLIC, requested: applePlaylistPreviewRequested(window.location.search) }),
+    sharedView: !el.sharedView.hidden,
+  });
+}
+
+const currentApplePlan = () => applePlaylistPlan(app.results ?? {}, app.lineup);
+
+function setApplePlaylistPanel(open) {
+  el.applePlaylistBtn.setAttribute('aria-expanded', String(open));
+  el.applePlaylistPanel.hidden = !open;
+  if (open) el.pool.hidden = false;
+}
+
+function closeApplePlaylistPanel() {
+  setApplePlaylistPanel(false);
+  renderPool();
+}
+
+/** Why nothing may start now, or ''. Checked on every click: the developer token can run out while the page is open. */
+const applePlaylistBlock = () =>
+  app.appleSignInOpen
+    ? APPLE_SIGN_IN_OPEN
+    : appleStartBlock({ available: appleMusicSource.isAvailable(), playlistBusy: app.playlistBusy, importing: app.importing });
+
+function renderAppleIntroNumbers(note = '') {
+  const intro = applePlaylistIntro(currentApplePlan(), { madeBefore: app.applePlaylistMade });
+  renderPlaylistIntro({ summary: el.applePlaylistSummary, notes: el.applePlaylistNotes, details: el.applePlaylistDetails, button: el.applePlaylistContinue }, intro);
+  const ready = musicKitReady();
+  showAppleStep(applePlaylistEls, ready ? 'ready' : 'intro', note || (ready ? APPLE_READY_NOTE : ''));
+}
+
+/** Open the panel on its intro (what will happen). */
+function openApplePlaylistIntro({ focus = true } = {}) {
+  setApplePlaylistPanel(true);
+  el.applePlaylistIntro.hidden = false;
+  el.applePlaylistProgress.hidden = true;
+  clear(el.applePlaylistProgress);
+  el.applePlaylistResult.hidden = true;
+  el.applePlaylistDone.hidden = true;
+  clear(el.applePlaylistResult);
+  app.applePlaylistVm = null;
+  el.applePlaylistError.textContent = '';
+  renderAppleIntroNumbers();
+  if (focus) el.applePlaylistHeading.focus();
+}
+
+function onApplePlaylistButton() {
+  if (app.playlistBusy || app.importing || !app.lineup) return;
+  const introShowing = !el.applePlaylistPanel.hidden && !el.applePlaylistIntro.hidden;
+  if (introShowing) closeApplePlaylistPanel();
+  else openApplePlaylistIntro({ focus: true });
+}
+
+function showApplePlaylistError(message) {
+  setApplePlaylistPanel(true);
+  renderAppleIntroNumbers();
+  el.applePlaylistError.textContent = message;
+  el.applePlaylistError.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+}
+
+/** Continue: load and configure MusicKit, then offer the sign-in button (the pop-up needs a click of its own). */
+async function onApplePlaylistContinue() {
+  el.applePlaylistError.textContent = '';
+  const busy = applePlaylistBlock();
+  if (busy) return showApplePlaylistError(busy);
+  if (!currentApplePlan().artists.length) return renderAppleIntroNumbers();
+  showAppleStep(applePlaylistEls, 'loading', APPLE_LOADING_NOTE);
+  try {
+    await prepareMusicKit(appleMusicSource.developerToken());
+  } catch (err) {
+    log.error('Could not load Apple’s sign-in:', err?.message);
+    showApplePlaylistError(applePlaylistFailure(err).text);
+    el.applePlaylistContinue.focus();
+    return;
+  }
+  showAppleStep(applePlaylistEls, 'ready', APPLE_READY_NOTE);
+  el.applePlaylistSignIn.focus();
+}
+
+/** "Sign in to Apple Music": authorize() runs first, straight from this click, so the browser lets its pop-up open. */
+function onApplePlaylistSignIn() {
+  const busy = applePlaylistBlock();
+  if (busy) return showApplePlaylistError(busy);
+  if (!currentApplePlan().artists.length) return renderAppleIntroNumbers();
+  const pending = authorizeAppleMusic();
+  app.appleSignInOpen = true;
+  const gen = app.importGen;
+  el.applePlaylistError.textContent = '';
+  showAppleStep(applePlaylistEls, 'waiting', 'Waiting for Apple’s sign-in window…');
+  pending.then(
+    (userToken) => {
+      app.appleSignInOpen = false;
+      if (gen !== app.importGen || app.importing || app.playlistBusy) {
+        signOutAppleMusic(); // forgotten or busy meanwhile: use nothing
+        renderAppleIntroNumbers();
+        return;
+      }
+      runApplePlaylist(userToken);
+    },
+    (err) => {
+      app.appleSignInOpen = false;
+      signOutAppleMusic(); // MusicKit may have stored something before failing
+      showApplePlaylistError(applePlaylistFailure(err).text);
+      el.applePlaylistSignIn.focus();
+    }
+  );
+}
+
+/** The work of one run. @returns {Promise<{ result: object, beyondCap: number }|{ failure: { kind: string } }|{ nothing: true }>} rejects as createApplePlaylist does */
+async function makeApplePlaylist(userToken, onProgress) {
+  const sim = await ensureSimilarity();
+  if (!sim) return { failure: { kind: 'data' } };
+  recompute({ announceChange: false });
+  const plan = currentApplePlan();
+  if (!plan.artists.length) return { nothing: true };
+  const api = createAppleApi({ developerToken: appleMusicSource.developerToken(), userToken });
+  const result = await createApplePlaylist({ api, plan, year: YEAR, now: new Date(), onProgress });
+  return { result, beyondCap: plan.beyondCap };
+}
+
+/** Make the playlist with the Music User Token from the sign-in. Never two at once: the busy flag is set before the first await. */
+async function runApplePlaylist(userToken) {
+  if (app.playlistBusy || app.importing) {
+    await signOutAppleMusic();
+    return;
+  }
+  setPlaylistBusy(true); // first, before any await
+  const starting = applePlaylistProgressText({});
+  setApplePlaylistPanel(true);
+  el.applePlaylistIntro.hidden = true;
+  el.applePlaylistResult.hidden = true;
+  el.applePlaylistDone.hidden = true;
+  clear(el.applePlaylistResult);
+  app.applePlaylistVm = null;
+  renderPlaylistProgress(el.applePlaylistProgress, starting);
+  el.applePlaylistPanel.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  announce(el.announcer, starting);
+  el.applePlaylistHeading.focus({ preventScroll: true });
+  let phase = null;
+  const onProgress = (p) => {
+    const text = applePlaylistProgressText(p);
+    renderPlaylistProgress(el.applePlaylistProgress, text, p);
+    if (p?.phase !== phase) { // speak phase changes only, not every artist
+      phase = p?.phase;
+      announce(el.announcer, text);
+    }
+  };
+  let outcome;
+  try {
+    outcome = await makeApplePlaylist(userToken, onProgress);
+  } catch (err) {
+    log.error('Apple Music playlist failed:', err?.message);
+    outcome = { failure: err };
+  } finally {
+    await signOutAppleMusic(); // the token was for this one run, whatever happened
+  }
+  setPlaylistBusy(false);
+  el.applePlaylistProgress.hidden = true;
+  clear(el.applePlaylistProgress);
+  // Rendering is outside the try: a display error must never be reported as "nothing was created".
+  if (outcome.nothing) {
+    openApplePlaylistIntro({ focus: true }); // it explains why there is nothing to make
+    return;
+  }
+  if (outcome.failure) {
+    const vm = applePlaylistFailure(outcome.failure);
+    const heading = renderPlaylistFailure(el.applePlaylistResult, vm);
+    el.applePlaylistDone.hidden = false;
+    announce(el.announcer, vm.announce);
+    heading.focus();
+    return;
+  }
+  const vm = applePlaylistOutcome(outcome.result, { beyondCap: outcome.beyondCap });
+  if (vm.status !== 'empty') app.applePlaylistMade = true; // made, or may have been
+  app.applePlaylistVm = vm;
+  const heading = renderPlaylistOutcome(el.applePlaylistResult, vm, { lineup: app.lineup, service: app.service });
+  el.applePlaylistDone.hidden = false;
   announce(el.announcer, vm.announce);
   heading.focus();
 }
@@ -1264,6 +1491,15 @@ function wireStaticControls() {
       setApplePanel(false);
       el.appleToggle.focus();
     });
+    el.applePlaylistBtn.addEventListener('click', onApplePlaylistButton);
+    el.applePlaylistContinue.addEventListener('click', onApplePlaylistContinue);
+    el.applePlaylistSignIn.addEventListener('click', onApplePlaylistSignIn);
+    for (const b of [el.applePlaylistCancel, el.applePlaylistClose]) {
+      b.addEventListener('click', () => {
+        closeApplePlaylistPanel();
+        el.applePlaylistBtn.focus();
+      });
+    }
   }
   el.poolAdd.addEventListener('click', () => {
     el.input.focus();
