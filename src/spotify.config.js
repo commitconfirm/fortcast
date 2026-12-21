@@ -10,4 +10,11 @@
 // VITE_SPOTIFY_CLIENT_ID in .env.local is a development convenience only: while this value is empty, the dev server
 // fills it into the Client ID field. When this value is set it wins everywhere, in development and in production, and
 // the env value is ignored. A production build never uses the env value.
+
+// Whether every visitor is offered the Spotify connection. Spotify is reviewing the app and, until it approves, only a
+// few allowlisted accounts can log in, so while this is false "Connect Spotify" shows only on a page opened with
+// ?spotify=1 (for Spotify's reviewer and the owner). Set it to true once Spotify approves, and then put "Spotify, " back
+// in the home-page intro in src/index.html (".intro" names only YouTube Music and Apple Music while this is false).
+export const SPOTIFY_PUBLIC = false;
+
 export const SPOTIFY_CLIENT_ID = '0a42bc4a6be24c03bc32e911a72ff620';

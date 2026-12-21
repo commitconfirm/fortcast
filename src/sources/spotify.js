@@ -12,6 +12,8 @@
 
 import { cryptoAvailable, getAccessToken, hasScopes, startAuth } from '../auth.js';
 import { followedWeight, likedSongsWeight, topArtistWeight } from '../core/pool.js';
+import { spotifyConnectionOpen, spotifyPreviewRequested } from '../core/site.js';
+import { SPOTIFY_PUBLIC } from '../spotify.config.js';
 import { log } from '../log.js';
 
 export const SOURCE_ID = 'spotify';
@@ -268,6 +270,22 @@ export async function importLibrary(api, onProgress = () => {}) {
   const items = combineLibrary({ liked: counts, top, followed });
   log.info(`Spotify import: ${songs} songs, ${counts.size} liked artists, ${top.length} top entries, ${followed.length} followed; ${items.length} artists`);
   return { items, songs, missing };
+}
+
+// Only when SPOTIFY_PUBLIC is false: the connection is offered just on a page opened with ?spotify=1, and on the page
+// Spotify returns to after a login (library or playlist). Remembered for this page load only; nothing is stored.
+let previewOpen = false;
+
+/** Offer the connection for the rest of this page load: called when the page is Spotify's answer to a login. */
+export function openSpotifyPreview() {
+  previewOpen = true;
+}
+
+/** @returns {boolean} whether the Spotify connection is offered on this page load (not whether the browser can log in) */
+export function spotifyConnectionOffered() {
+  if (typeof window === 'undefined') return false;
+  if (spotifyPreviewRequested(window.location.search)) previewOpen = true;
+  return spotifyConnectionOpen({ isPublic: SPOTIFY_PUBLIC, requested: previewOpen, answered: false });
 }
 
 /** The Spotify source, as the app uses it. */

@@ -38,7 +38,7 @@ Recommendations come from [Last.fm](https://www.last.fm/) similar-artist data co
 
 ### Optional: connect Spotify
 
-Choose "Connect Spotify" and authorize with Spotify. There is nothing to set up: Fortcast has one Spotify app of its own, whose Client ID ships with the site (`SPOTIFY_CLIENT_ID` in `src/spotify.config.js`; a Client ID is public in this login flow, and there is no client secret). Access is read-only (your Liked Songs, top artists and followed artists); making a playlist asks separately, and only then, for permission to create playlists.
+While Spotify reviews the app (`SPOTIFY_PUBLIC` in `src/spotify.config.js` is `false`), "Connect Spotify" is hidden from ordinary visitors and shows only on a page opened with `?spotify=1`; "Make a Spotify playlist" shows only while a Spotify library is connected. Choose "Connect Spotify" and authorize with Spotify. There is nothing to set up: Fortcast has one Spotify app of its own, whose Client ID ships with the site (`SPOTIFY_CLIENT_ID` in `src/spotify.config.js`; a Client ID is public in this login flow, and there is no client secret). Access is read-only (your Liked Songs, top artists and followed artists); making a playlist asks separately, and only then, for permission to create playlists.
 
 Spotify is still reviewing Fortcast. Until it approves, only a few Spotify accounts can connect; typing your artists always works.
 
