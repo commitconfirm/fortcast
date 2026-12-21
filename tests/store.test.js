@@ -113,6 +113,30 @@ describe('service', () => {
   });
 });
 
+describe('hasSavedService', () => {
+  it('is false until a service is saved, then true, and false again after forget', () => {
+    const local = memStorage();
+    const s = createStore({ local, session: memStorage() });
+    expect(s.hasSavedService()).toBe(false);
+    expect(s.loadService()).toBe('spotify');
+    expect(s.hasSavedService()).toBe(false);
+    s.saveService('spotify');
+    expect(s.hasSavedService()).toBe(true);
+    expect(createStore({ local, session: memStorage() }).hasSavedService()).toBe(true);
+    s.forgetAll();
+    expect(s.hasSavedService()).toBe(false);
+  });
+  it('ignores an invalid stored value', () => {
+    expect(createStore({ local: memStorage({ [SERVICE_KEY]: 'nope' }), session: memStorage() }).hasSavedService()).toBe(false);
+  });
+  it('counts a choice held in memory when storage throws', () => {
+    const s = createStore({ local: throwing(), session: throwing() });
+    expect(s.hasSavedService()).toBe(false);
+    s.saveService('tidal');
+    expect(s.hasSavedService()).toBe(true);
+  });
+});
+
 describe('YouTube import time', () => {
   const T = 1_800_000_000_000;
   it('remembers a valid time in localStorage and reads it back', () => {
@@ -267,7 +291,7 @@ describe('surface', () => {
     expect(Object.keys(storeModule).sort()).toEqual(['CLIENT_ID_KEY', 'DEFAULT_SERVICE', 'LEGACY_KEYS', 'POOL_KEY', 'SERVICES', 'SERVICE_KEY', 'SPOTIFY_IMPORTED_KEY', 'YOUTUBE_IMPORTED_KEY', 'createStore', 'isValidClientId', 'isValidService']);
     const s = createStore({ local: memStorage(), session: memStorage() });
     expect(Object.keys(s).sort()).toEqual([
-      'clearSpotifyImportedAt', 'clearYouTubeImportedAt', 'forgetAll', 'loadClientId', 'loadPool', 'loadService', 'loadSpotifyImportedAt', 'loadYouTubeImportedAt', 'saveClientId', 'savePool', 'saveService', 'saveSpotifyImportedAt', 'saveYouTubeImportedAt',
+      'clearSpotifyImportedAt', 'clearYouTubeImportedAt', 'forgetAll', 'hasSavedService', 'loadClientId', 'loadPool', 'loadService', 'loadSpotifyImportedAt', 'loadYouTubeImportedAt', 'saveClientId', 'savePool', 'saveService', 'saveSpotifyImportedAt', 'saveYouTubeImportedAt',
     ]);
   });
   it('falls back safely with no injected storages and no browser globals', () => {

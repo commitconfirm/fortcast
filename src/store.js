@@ -159,6 +159,13 @@ export function createStore(storages = {}) {
       return memService ?? DEFAULT_SERVICE;
     },
 
+    /** @returns {boolean} true when a valid service choice is stored (or held in memory), so loadService() is not just the default */
+    hasSavedService() {
+      const { ok, value } = read(local, SERVICE_KEY);
+      if (ok && value !== null) return isValidService(value);
+      return memService !== null;
+    },
+
     /**
      * Remember when the YouTube Music artists in the pool were imported (localStorage, milliseconds since the epoch).
      * @param {number} time
