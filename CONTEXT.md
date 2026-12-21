@@ -53,7 +53,7 @@ The visitor's own Spotify developer app identifier, which they bring and paste i
 _Avoid_: API key, Spotify app
 
 **Developer token**:
-The Apple Music API's credential for the site itself (not the visitor), signed at build time with a private key the site never ships, valid for a limited time and only on the site's origin. The visitor's own sign-in gives a separate **Music User Token**, used for one import and then signed out.
+The Apple Music API's credential for the site itself (not the visitor), signed at build time with a private key the site never ships, valid for a limited time and only on the site's origin. The visitor's own sign-in gives a separate **Music User Token**, held only in the page's memory until the tab is closed or reloaded, and reused by the import, Refresh and the playlist; Remove, Forget my data or a refusal from Apple ends it.
 _Avoid_: API key, Client ID (that is Spotify's, and the visitor's)
 
 **Catalogue id**:

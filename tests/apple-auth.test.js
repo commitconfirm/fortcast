@@ -1,7 +1,7 @@
 import { afterEach, describe, it, expect } from 'vitest';
 import {
   APP, AppleAuthError, MUSICKIT_URL, authFailureKind, authorizeAppleMusic, clearMusicKitStorage, loadMusicKit, musicKitReady, musicKitStorageKeys,
-  prepareMusicKit, resetAppleAuthForTests, signOutAppleMusic,
+  prepareMusicKit, resetAppleAuthForTests, signOutAppleMusic, appleUserToken, hasAppleSignIn,
 } from '../src/apple-auth.js';
 
 /** A minimal Storage. */
@@ -169,5 +169,51 @@ describe('prepareMusicKit, authorizeAppleMusic and signOutAppleMusic', () => {
     local.setItem('music.T.itua', '1');
     expect(await signOutAppleMusic({ storages: [local] })).toEqual({ removed: 1, left: 0 });
     expect(unauth).toBe(1);
+  });
+
+  it('keeps the token in memory after sign-in and clears MusicKit storage at once, without unauthorize', async () => {
+    const local = fakeStorage({});
+    let unauth = 0;
+    const inst = {
+      authorize: async () => { local.setItem('music.T.media-user-token', 'x'); return 'USER-TOKEN'; },
+      unauthorize: async () => { unauth++; },
+    };
+    const page = setup(inst);
+    await prepareMusicKit('DEV', { doc: page.doc, win: page.win });
+    expect(hasAppleSignIn()).toBe(false);
+    expect(await authorizeAppleMusic({ storages: [local] })).toBe('USER-TOKEN');
+    expect(local.getItem('music.T.media-user-token')).toBeNull();
+    expect(hasAppleSignIn()).toBe(true);
+    expect(appleUserToken()).toBe('USER-TOKEN');
+    expect(unauth).toBe(0);
+  });
+
+  it('keeps no token after a failed sign-in', async () => {
+    const inst = { authorize: async () => { throw { errorCode: 'ACCESS_DENIED' }; } };
+    const page = setup(inst);
+    await prepareMusicKit('DEV', { doc: page.doc, win: page.win });
+    await expect(authorizeAppleMusic()).rejects.toMatchObject({ kind: 'declined' });
+    expect(hasAppleSignIn()).toBe(false);
+  });
+
+  it('drops the token on sign-out and calls unauthorize there', async () => {
+    let unauth = 0;
+    const inst = { authorize: async () => 'T', unauthorize: async () => { unauth++; } };
+    const page = setup(inst);
+    await prepareMusicKit('DEV', { doc: page.doc, win: page.win });
+    await authorizeAppleMusic({ storages: [fakeStorage({})] });
+    await signOutAppleMusic({ storages: [fakeStorage({})] });
+    expect(hasAppleSignIn()).toBe(false);
+    expect(appleUserToken()).toBe(null);
+    expect(unauth).toBe(1);
+  });
+
+  it('forgets the token on a reset (a reload starts with none)', async () => {
+    const inst = { authorize: async () => 'T' };
+    const page = setup(inst);
+    await prepareMusicKit('DEV', { doc: page.doc, win: page.win });
+    await authorizeAppleMusic({ storages: [fakeStorage({})] });
+    resetAppleAuthForTests();
+    expect(hasAppleSignIn()).toBe(false);
   });
 });

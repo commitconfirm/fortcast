@@ -799,13 +799,14 @@ export function youtubeFailure(err) {
 // --- Apple Music import --------------------------------------------------------------------------
 // Wording for the Apple Music panel, its progress line, outcome and failures. The engine is src/sources/apple-music.js
 // and the sign-in src/apple-auth.js. The import only reads from Apple Music, so nothing here talks about changing anything
-// there. Every sign-in is used for one import and then signed out, so "sign in again" is normal, not an error.
+// there. The sign-in is kept in the page's memory until the page is closed or reloaded (never saved on the device), so
+// import, Refresh and the playlist reuse it; Remove, "Forget my data" or a refusal from Apple ends it.
 
 export const APPLE_SOURCE = 'apple';
 
 export const APPLE_LOADING_NOTE = 'Loading Apple’s sign-in…';
 export const APPLE_READY_NOTE = 'Apple’s sign-in is ready. Press “Sign in to Apple Music” to open it in a pop-up window.';
-export const APPLE_REFRESH_NOTE = 'Fortcast signs out of Apple Music after each import, so sign in again to refresh your artists.';
+export const APPLE_REFRESH_NOTE = 'Sign in to Apple Music to refresh your artists. Fortcast keeps the sign-in only until you close or reload this page.';
 export const APPLE_NOT_AVAILABLE = 'The Apple Music import is not available right now.';
 export const APPLE_UNAVAILABLE_NOTE = `${APPLE_NOT_AVAILABLE} Your Apple Music artists cannot be refreshed, and they stay in your artists until you remove them.`;
 
@@ -847,7 +848,7 @@ export function appleImportSummary({ count, read, byId = 0, capped = false, pool
   if (byId) text += ` ${plural(byId, 'of them was', 'of them were')} matched to the lineup by Apple Music id.`;
   if (capped) text += ` Fortcast reads at most ${formatCount(cap)} artists in one import, so only the first ${formatCount(read)} were read.`;
   if (poolFull) text += ` Fortcast keeps at most ${formatCount(MAX_POOL_ENTRIES)} artists in all, so some were left out.`;
-  text += ' Fortcast has signed out of Apple Music again.';
+  text += ' Your Apple Music sign-in stays in this page until you close or reload it.';
   return text;
 }
 

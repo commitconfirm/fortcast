@@ -7,12 +7,14 @@
 // authorizeAppleMusic(), which calls MusicKit's authorize() before anything else (no await in between).
 //
 // Tokens and storage. MusicKit keeps the Music User Token in localStorage by itself (keys music.<team id>.media-user-token,
-// .itua and .itre, seen live). This site never keeps an access token in storage, so the user token is used for one
-// import only: as soon as the import finishes or fails, signOutAppleMusic() calls MusicKit's unauthorize() and then
-// removes every remaining "music." key from localStorage and sessionStorage (this site has no keys of its own with that
-// prefix). Remove on the Apple Music chip and "Forget my data" do the same, and so does every page load (a tab closed
-// mid-import could leave keys behind); when MusicKit is not loaded they remove the keys directly and never load it just
-// for that. So Refresh always signs in again. The user token itself is held only in the caller's memory during the import.
+// .itua and .itre, seen live). This site keeps nothing on the device: as soon as authorize() gives the token, it is held
+// in a module variable (memory only, gone when the tab is closed or reloaded) and every "music." key is removed from
+// localStorage and sessionStorage (this site has no keys of its own with that prefix). Our own requests send the token
+// themselves (createAppleApi), so MusicKit's stored state is not needed; MusicKit's unauthorize() is NOT called here,
+// because it would end the sign-in the visitor is meant to keep for this visit. The import, Refresh and the playlist
+// reuse the token without Apple's pop-up. signOutAppleMusic() (Remove on the Apple Music chip, "Forget my data", and an
+// answer from Apple that the token is no longer good) drops the token, calls unauthorize() and removes the keys again.
+// Every page load removes any leftover keys too, without loading MusicKit.
 
 import { log } from './log.js';
 
@@ -34,6 +36,7 @@ export class AppleAuthError extends Error {
 
 let instance = null; // the configured MusicKit instance, once Continue has loaded it
 let loading = null;
+let userToken = null; // the Music User Token of this page visit; memory only, never written anywhere
 let preparing = null; // the in-flight prepareMusicKit, so two quick Continue clicks configure MusicKit once
 
 /**
@@ -163,12 +166,24 @@ export function musicKitReady() {
   return Boolean(instance);
 }
 
+/** @returns {boolean} whether a Music User Token is held in memory (an import, Refresh or playlist needs no pop-up) */
+export function hasAppleSignIn() {
+  return userToken !== null;
+}
+
+/** @returns {string|null} the Music User Token of this visit, or null */
+export function appleUserToken() {
+  return userToken;
+}
+
 /**
  * Open Apple's sign-in. Call it straight from a click handler: authorize() runs before any await, so the browser lets
- * its popup open. Resolves with the Music User Token, which the caller keeps in memory for one import only.
+ * its popup open. Resolves with the Music User Token, which is kept in memory for this page visit; MusicKit's own
+ * storage keys are removed at once.
+ * @param {{ storages?: Storage[] }} [options] injectable for tests
  * @returns {Promise<string>}
  */
-export function authorizeAppleMusic() {
+export function authorizeAppleMusic({ storages } = {}) {
   if (!instance) return Promise.reject(new AppleAuthError('MusicKit is not ready', { kind: 'other' }));
   let pending;
   try {
@@ -179,7 +194,12 @@ export function authorizeAppleMusic() {
   return Promise.resolve(pending).then(
     (token) => {
       const t = typeof token === 'string' && token ? token : instance.musicUserToken;
-      if (typeof t !== 'string' || !t) throw new AppleAuthError('no user token', { kind: 'popup' });
+      if (typeof t !== 'string' || !t) {
+        clearMusicKitStorage(storages);
+        throw new AppleAuthError('no user token', { kind: 'popup' });
+      }
+      userToken = t;
+      clearMusicKitStorage(storages);
       return t;
     },
     (err) => {
@@ -190,12 +210,13 @@ export function authorizeAppleMusic() {
 }
 
 /**
- * End the Apple Music session: MusicKit's unauthorize() when it is loaded, then remove every MusicKit key from storage
- * whatever happened. Never rejects and never loads MusicKit.
+ * End the Apple Music session: drop the token held in memory, MusicKit's unauthorize() when it is loaded, then remove
+ * every MusicKit key from storage whatever happened. Never rejects and never loads MusicKit.
  * @param {{ storages?: Storage[] }} [options]
  * @returns {Promise<{ removed: number, left: number }>}
  */
 export async function signOutAppleMusic({ storages } = {}) {
+  userToken = null;
   if (instance) {
     try {
       await instance.unauthorize();
@@ -209,6 +230,7 @@ export async function signOutAppleMusic({ storages } = {}) {
 /** Tests only: forget the configured instance. */
 export function resetAppleAuthForTests() {
   instance = null;
+  userToken = null;
   loading = null;
   preparing = null;
 }
