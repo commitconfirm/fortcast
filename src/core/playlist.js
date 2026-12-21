@@ -25,16 +25,21 @@ export function isSpotifyId(value) {
   return typeof value === 'string' && /^[A-Za-z0-9]+$/.test(value);
 }
 
+const spotifyIdsOf = (a) => (Array.isArray(a.spotifyIds) ? a.spotifyIds : []).filter(isSpotifyId);
+
 /**
  * Decides which picks get tracks. Order: matches, then recommendations, as given. At most `limit` picks get tracks:
  * the cap is counted after the left-out rules, so an unverified or no-Spotify pick does not use up a place. Once the
  * cap is full, every later pick (of any kind) is only counted in `beyondCap`: it is not left out for a fault of its own.
  * @param {{ matches?: { n: number }[], recommendations?: { n: number }[] }} results
  * @param {{ byN: (n: number) => any }} lineup
- * @param {{ limit?: number }} [options]
- * @returns {{ artists: { n: number, name: string, spotifyIds: string[] }[], leftOut: { n: number, name: string, reason: string }[], beyondCap: number }}
+ * @param {{ limit?: number, idsOf?: (artist: any) => unknown, idsKey?: string, noIdReason?: string }} [options]
+ *   The defaults plan a Spotify playlist. Another service passes `idsOf` (the artist's ids on that service; junk is
+ *   filtered by the caller), `idsKey` (the field the ids are kept under in each planned artist) and `noIdReason`.
+ * @returns {{ artists: { n: number, name: string }[], leftOut: { n: number, name: string, reason: string }[], beyondCap: number }}
+ *   each planned artist also holds its ids under `idsKey` (`spotifyIds` by default)
  */
-export function playlistPlan(results, lineup, { limit = MAX_PLAYLIST_ARTISTS } = {}) {
+export function playlistPlan(results, lineup, { limit = MAX_PLAYLIST_ARTISTS, idsOf = spotifyIdsOf, idsKey = 'spotifyIds', noIdReason = LEFT_OUT.NO_SPOTIFY } = {}) {
   const max = Number.isInteger(limit) && limit > 0 ? limit : MAX_PLAYLIST_ARTISTS;
   const artists = [];
   const leftOut = [];
@@ -59,9 +64,9 @@ export function playlistPlan(results, lineup, { limit = MAX_PLAYLIST_ARTISTS } =
       leftOut.push({ n, name, reason: LEFT_OUT.UNVERIFIED });
       continue;
     }
-    const ids = [...new Set((Array.isArray(a.spotifyIds) ? a.spotifyIds : []).filter(isSpotifyId))];
-    if (ids.length === 0) leftOut.push({ n, name, reason: LEFT_OUT.NO_SPOTIFY });
-    else artists.push({ n, name, spotifyIds: ids });
+    const ids = [...new Set(idsOf(a))];
+    if (ids.length === 0) leftOut.push({ n, name, reason: noIdReason });
+    else artists.push({ n, name, [idsKey]: ids });
   }
   return { artists, leftOut, beyondCap };
 }
