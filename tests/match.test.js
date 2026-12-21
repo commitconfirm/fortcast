@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { prepareLineup } from '../src/core/lineup-index.js';
-import { emptyPool, addTyped, addPicked, addBatch } from '../src/core/pool.js';
+import { emptyPool, addTyped, addPicked, addBatch, clearSource } from '../src/core/pool.js';
 import { keepLineupIds, matchPool } from '../src/core/match.js';
 import { deserialise, serialise } from '../src/core/pool.js';
 
@@ -103,5 +103,58 @@ describe('matchPool', () => {
     let pool = addTyped(addTyped(emptyPool(), 'No Spotify'), 'Bully');
     expect(matchPool(pool, lineup).map((m) => m.name)).toEqual(['Bully', 'No Spotify']);
     expect(matchPool(addTyped(emptyPool(), 'Metallica'), lineup)).toEqual([]);
+  });
+});
+
+describe('YouTube Music items (keepLineupIds with dropNameTwins, then matchPool)', () => {
+  const CH = 'UCFRUfTbCE21j9xdiDHyNjAQ';
+  const NOT = 'UCbbbbbbbbbbbbbbbbbbbbbb';
+  const yt = prepareLineup({
+    year: 2030,
+    artists: [
+      { n: 1, name: 'Lip Critic', spotifyIds: ['sp1'], ids: { youtubeMusic: CH } },
+      { n: 2, name: 'Bully', spotifyIds: ['sp2'] },
+    ],
+  });
+  const opts = { dropNameTwins: true };
+
+  it('matches by id (confirmed) when the channel is the lineup artist\'s, otherwise by name', () => {
+    const items = [
+      { name: 'Lip Critic', ids: { youtubeMusic: CH }, weight: 0.6 },
+      { name: 'Bully', ids: { youtubeMusic: NOT }, weight: 0.6 }, // a channel the lineup does not have: by name, id not kept
+      { name: 'Stranger', ids: { youtubeMusic: NOT }, weight: 0.6 },
+      { name: 'Anon', weight: 0.6 },
+    ];
+    const r = keepLineupIds(items, yt, 'youtubeMusic', opts);
+    expect(r.byId).toBe(1);
+    expect(r.items.map((i) => [i.name, i.ids])).toEqual([['Lip Critic', { youtubeMusic: CH }], ['Bully', {}], ['Stranger', {}], ['Anon', {}]]);
+    const pool = deserialise(serialise(addBatch(emptyPool(), 'youtube', r.items)));
+    const byName = Object.fromEntries(matchPool(pool, yt).map((m) => [m.name, m]));
+    expect(byName['Lip Critic']).toMatchObject({ confirmed: true, entries: [{ via: 'id' }] });
+    expect(byName.Bully).toMatchObject({ confirmed: false, entries: [{ via: 'name' }] });
+    expect(pool.entries.find((e) => e.name === 'Stranger').ids).toEqual({});
+  });
+
+  it('a same-name artist on another channel is dropped, not counted as the lineup artist', () => {
+    const items = [
+      { name: 'Lip Critic', ids: { youtubeMusic: NOT }, weight: 1 },
+      { name: 'Lip Critic', ids: { youtubeMusic: CH }, weight: 0.6 },
+    ];
+    const r = keepLineupIds(items, yt, 'youtubeMusic', opts);
+    expect(r.items).toEqual([{ name: 'Lip Critic', ids: { youtubeMusic: CH }, weight: 0.6 }]);
+    const pool = addBatch(emptyPool(), 'youtube', r.items);
+    expect(pool.entries).toHaveLength(1);
+    expect(pool.entries[0].weight).toBe(0.6);
+    // without the option (Apple Music) nothing is dropped
+    expect(keepLineupIds(items, yt, 'youtubeMusic').items).toHaveLength(2);
+  });
+
+  it('removing the YouTube source removes its id, even from an entry another source keeps', () => {
+    let pool = addTyped(emptyPool(), 'Lip Critic');
+    pool = addBatch(pool, 'youtube', keepLineupIds([{ name: 'Lip Critic', ids: { youtubeMusic: CH }, weight: 0.6 }], yt, 'youtubeMusic', opts).items);
+    expect(pool.entries[0].ids).toEqual({ youtubeMusic: CH });
+    const left = clearSource(pool, 'youtube');
+    expect(left.entries[0].ids).toEqual({});
+    expect(matchPool(left, yt)[0]).toMatchObject({ confirmed: false, entries: [{ via: 'name' }] });
   });
 });

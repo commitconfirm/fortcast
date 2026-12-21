@@ -75,6 +75,37 @@ describe('createTally', () => {
   });
 });
 
+describe('createTally: channel ids', () => {
+  it('gives each item the Topic channel id, and a name on two channels gives one item per channel', () => {
+    const t = createTally();
+    t.add('Alpha - Topic', 'a1', 'UCaaaaaaaaaaaaaaaaaaaaaa');
+    t.add('Alpha - Topic', 'a2', 'UCaaaaaaaaaaaaaaaaaaaaaa');
+    t.add('ALPHA - Topic', 'a3', 'UCbbbbbbbbbbbbbbbbbbbbbb'); // another artist with the same name
+    t.add('Beta - Topic', 'b1'); // no channel id
+    expect(t.items()).toEqual([
+      { name: 'Alpha', ids: { youtubeMusic: 'UCaaaaaaaaaaaaaaaaaaaaaa' }, weight: likedSongsWeight(2) },
+      { name: 'Alpha', ids: { youtubeMusic: 'UCbbbbbbbbbbbbbbbbbbbbbb' }, weight: likedSongsWeight(1) },
+      { name: 'Beta', weight: likedSongsWeight(1) },
+    ]);
+  });
+  it('merge keeps channels apart and deduplicates songs per channel', () => {
+    const a = createTally();
+    a.add('Alpha - Topic', 's1', 'UCaaaaaaaaaaaaaaaaaaaaaa');
+    const b = createTally();
+    b.add('Alpha - Topic', 's1', 'UCaaaaaaaaaaaaaaaaaaaaaa');
+    b.add('Alpha - Topic', 's2', 'UCbbbbbbbbbbbbbbbbbbbbbb');
+    a.merge(b);
+    expect(a.items().map((i) => [i.ids.youtubeMusic, i.weight])).toEqual([['UCaaaaaaaaaaaaaaaaaaaaaa', likedSongsWeight(1)], ['UCbbbbbbbbbbbbbbbbbbbbbb', likedSongsWeight(1)]]);
+  });
+  it('the import reads videoOwnerChannelId from playlist items and channelId from liked videos', async () => {
+    const owned = (title, ch) => ({ snippet: { videoOwnerChannelTitle: title, videoOwnerChannelId: ch, resourceId: { videoId: `v${++vid}` } } });
+    const { api } = fakeYouTube({ LM: pages([owned('Alpha - Topic', 'UCaaaaaaaaaaaaaaaaaaaaaa')]) });
+    expect((await importYouTube(api, { sleep: noSleep })).items).toEqual([{ name: 'Alpha', ids: { youtubeMusic: 'UCaaaaaaaaaaaaaaaaaaaaaa' }, weight: likedSongsWeight(1) }]);
+    const likes = fakeYouTube({ LM: () => json({ error: { code: 404, errors: [{ reason: 'playlistNotFound' }] } }, 404), likes: pages([{ id: 'x1', snippet: { channelTitle: 'Beta - Topic', channelId: 'UCbbbbbbbbbbbbbbbbbbbbbb' } }]) });
+    expect((await importYouTube(likes.api, { sleep: noSleep })).items).toEqual([{ name: 'Beta', ids: { youtubeMusic: 'UCbbbbbbbbbbbbbbbbbbbbbb' }, weight: likedSongsWeight(1) }]);
+  });
+});
+
 describe('createTally: generic Topic channels and merging', () => {
   it('skips generic Topic channels after normalising, counting them as skipped', () => {
     const t = createTally();

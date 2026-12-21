@@ -167,7 +167,8 @@ describe('what each stage still has to do', () => {
   it('musicbrainz links: fetched once per mbid; an override mbid is used', () => {
     expect(needsMbLinks(rec({ mbid: 'm' }), {})).toBe(true);
     expect(needsMbLinks(rec({ mbid: 'm', mbFetched: 'm' }), {})).toBe(true); // name not stored yet
-    expect(needsMbLinks(rec({ mbid: 'm', mbFetched: 'm', mbName: 'A' }), {})).toBe(false);
+    expect(needsMbLinks(rec({ mbid: 'm', mbFetched: 'm', mbName: 'A' }), {})).toBe(true); // YouTube Music id not read yet
+    expect(needsMbLinks(rec({ mbid: 'm', mbFetched: 'm', mbName: 'A', ytmFetched: 'm' }), {})).toBe(false);
     expect(needsMbLinks(rec({ mbid: null }), {})).toBe(false);
     expect(effectiveMbid(rec({ mbid: 'm' }), { mbid: 'o' })).toBe('o');
     expect(needsMbLinks(rec({ mbid: 'm', mbFetched: 'm' }), { mbid: 'o' })).toBe(true);

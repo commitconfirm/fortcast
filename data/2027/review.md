@@ -1,6 +1,6 @@
 # Lineup review, 2027
 
-State last updated 2026-12-14. 413 artists on the lineup.
+State last updated 2026-12-21. 413 artists on the lineup.
 Fix anything below by adding an entry to `data/2027/overrides.json`, then run `npm run lineup:build`.
 
 similarity.json: reverse-index cutoff 0.1 (lowest that fits the size budget), 18138 names, 574.4 KB raw.

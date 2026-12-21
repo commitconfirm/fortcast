@@ -3,13 +3,15 @@
 // provided one (a pool entry matches on any Spotify ID the lineup artist has); otherwise by normalised name,
 // marked unconfirmed. Pure, no DOM.
 
+import { normalizeName } from './normalize.js';
+
 /**
  * @typedef {'pick'|'id'|'name'} MatchVia
  * @typedef {{ n: number, name: string, confirmed: boolean, unverified: boolean, entries: { key: string, name: string, via: MatchVia }[] }} Match
  */
 
 // Platforms that are looked up by id in the lineup's `ids` (Spotify has its own list).
-const OTHER_ID_PLATFORMS = ['tidal', 'appleMusic', 'deezer'];
+const OTHER_ID_PLATFORMS = ['tidal', 'appleMusic', 'deezer', 'youtubeMusic'];
 
 /**
  * Which lineup artist (if any) one pool entry matches, and how.
@@ -45,15 +47,23 @@ export function matchEntry(entry, lineup) {
  * @param {{ name: string, ids?: Record<string, string>, weight: number }[]} items
  * @param {ReturnType<import('./lineup-index.js').prepareLineup>} lineup
  * @param {string} platform e.g. 'appleMusic'
+ * @param {{ dropNameTwins?: boolean }} [options] dropNameTwins: an item left without an id is dropped when another item
+ *   with the same name kept its id. For a source where one name can sit on several artists (YouTube Music Topic
+ *   channels): the id'd one is the lineup artist, the others are different artists with the same name, and must not
+ *   be counted as that artist by name.
  * @returns {{ items: { name: string, ids: Record<string, string>, weight: number }[], byId: number }} byId: items kept with an id
  */
-export function keepLineupIds(items, lineup, platform) {
+export function keepLineupIds(items, lineup, platform, { dropNameTwins = false } = {}) {
   const withId = [];
   const rest = [];
   for (const item of Array.isArray(items) ? items : []) {
     const id = item?.ids?.[platform];
     if (typeof id === 'string' && lineup.byPlatformId(platform, id)) withId.push({ ...item, ids: { [platform]: id } });
     else rest.push({ ...item, ids: {} });
+  }
+  if (dropNameTwins) {
+    const held = new Set(withId.map((i) => normalizeName(i.name)));
+    return { items: [...withId, ...rest.filter((i) => !held.has(normalizeName(i.name)))], byId: withId.length };
   }
   return { items: [...withId, ...rest], byId: withId.length };
 }

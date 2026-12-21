@@ -46,6 +46,7 @@ async function main() {
         if (found.kind === 'none') {
           delete record.mbFetched;
           delete record.mbName;
+          delete record.ytmFetched;
           delete record.links;
           delete record.ids;
         }
@@ -59,6 +60,7 @@ async function main() {
         record.links = links;
         record.ids = ids;
         record.mbFetched = mbid;
+        record.ytmFetched = mbid;
         if (typeof body.name === 'string') record.mbName = body.name;
         else delete record.mbName;
         changed = true;

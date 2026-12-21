@@ -6,7 +6,7 @@
  *   mbid         string|null         MusicBrainz id
  *   lastfmName   string|null         name to ask Last.fm for; null = use no Last.fm data
  *   links        {platform: url|null}  per-platform replacement; null clears that platform
- *   ids          {tidal|appleMusic|deezer: string|null}
+ *   ids          {tidal|appleMusic|deezer|youtubeMusic: string|null}
  *   tags         string[]            replaces the Last.fm tags
  *   unverified   true                flag the match `unverified` in lineup.json (always wins; only removing the field clears it)
  *   note         string              why (free text, never used by the pipeline)
@@ -15,7 +15,7 @@ import { normalizeName } from '../../src/core/normalize.js';
 import { PLATFORMS, cleanPlatformUrl } from '../../src/core/links.js';
 
 export const OVERRIDE_FIELDS = ['spotifyIds', 'mbid', 'lastfmName', 'links', 'ids', 'tags', 'unverified', 'note'];
-const ID_PLATFORMS = ['tidal', 'appleMusic', 'deezer'];
+const ID_PLATFORMS = ['tidal', 'appleMusic', 'deezer', 'youtubeMusic'];
 const SPOTIFY_ID = /^[A-Za-z0-9]{22}$/;
 const MBID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
