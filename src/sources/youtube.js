@@ -318,7 +318,7 @@ export async function importYouTube(api, { playlists = [], sleep = defaultSleep,
   return { items, liked: liked.read, likedTotal: liked.total, via: liked.via, likedCapped: liked.capped, playlistsRead, failed, cutShort, songs, skipped: tally.skipped };
 }
 
-// While the import is not public (YOUTUBE_PUBLIC is false) it is offered only on a page opened with ?youtube=1, and on
+// Only when YOUTUBE_PUBLIC is false: the import is offered just on a page opened with ?youtube=1, and on
 // the page Google returns to after a login started there. Remembered for this page load only (the app later cleans the
 // address bar); nothing is stored.
 let previewOpen = false;

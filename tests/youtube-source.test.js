@@ -305,12 +305,7 @@ describe('youtubeSource', () => {
     expect(youtubeSource.label).toBe('YouTube Music');
     vi.stubGlobal('window', { location: { origin: 'https://spotifort.com' } });
     expect(youtubeSource.isAvailable()).toBe(false);
-    // Not public while Google reviews the scope: offered only on a page opened with ?youtube=1.
-    vi.stubGlobal('window', { location: { origin: 'https://fortcast.app', search: '' } });
-    expect(youtubeSource.isAvailable()).toBe(false);
-    vi.stubGlobal('window', { location: { origin: 'https://fortcast.app', search: '?youtube=1' } });
-    expect(youtubeSource.isAvailable()).toBe(true);
-    // Remembered for the page load, after the address bar is cleaned.
+    // Public: offered to every visitor on a registered origin, with no flag needed.
     vi.stubGlobal('window', { location: { origin: 'https://fortcast.app', search: '' } });
     expect(youtubeSource.isAvailable()).toBe(true);
     vi.stubGlobal('window', { location: { origin: 'https://example.pages.dev' } });

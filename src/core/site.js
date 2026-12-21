@@ -34,8 +34,8 @@ export function youtubeOfferedAt({ clientId, origin, registeredOrigins }) {
 }
 
 /**
- * Whether the page was opened with the review flag (?youtube=1), which shows the YouTube Music import while it is not
- * open to every visitor.
+ * Whether the page was opened with the review flag (?youtube=1), which shows the YouTube Music import when it is not
+ * open to every visitor (only when YOUTUBE_PUBLIC is false).
  * @param {string} search location.search
  * @returns {boolean}
  */
