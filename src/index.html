@@ -176,14 +176,15 @@
                 <p>
                   Fortcast can read the artists in your <strong>Apple Music library</strong> and add them to
                   <strong>My artists</strong>. It reads nothing else. What it reads stays in your browser, and it changes
-                  nothing in your Apple Music account unless you ask it to make a playlist (a separate step, with its own sign-in).
+                  nothing in your Apple Music account unless you ask it to make a playlist (a separate step).
                 </p>
                 <p>
                   Apple shows its own sign-in window, in a pop-up. You need an <strong>Apple Music subscription</strong>.
                 </p>
                 <p class="field-help">
-                  Fortcast signs out of Apple Music as soon as the import ends, so it keeps no access, and Refresh asks you to
-                  sign in again. Artists that Apple Music links to its catalogue are matched to the lineup by their Apple Music
+                  Fortcast keeps your Apple sign-in only in this page's memory, never on your device, until you close or
+                  reload the page. Until then Refresh and the playlist need no new sign-in. Remove and Forget my data end it
+                  at once. Artists that Apple Music links to its catalogue are matched to the lineup by their Apple Music
                   id; the others are matched by name and marked “unconfirmed”. The artists are kept on this device until you
                   remove them or choose Forget my data.
                 </p>
@@ -261,9 +262,9 @@
                 <p id="apple-playlist-summary"></p>
                 <ul id="apple-playlist-notes" class="playlist-notes" hidden></ul>
                 <div id="apple-playlist-details">
-                  <p><strong>What happens.</strong> Apple shows its own sign-in window, in a pop-up; you need an <strong>Apple Music subscription</strong>. After you sign in, Fortcast looks up each artist’s most popular songs on Apple Music, creates one new playlist in your Apple Music library and adds those songs to it. It reads nothing from your library for this, it changes nothing else in your account, and it cannot rename or delete the playlist afterwards.</p>
+                  <p><strong>What happens.</strong> Unless you already signed in on this page, Apple shows its own sign-in window, in a pop-up; you need an <strong>Apple Music subscription</strong>. After you sign in, Fortcast looks up each artist’s most popular songs on Apple Music, creates one new playlist in your Apple Music library and adds those songs to it. It reads nothing from your library for this, it changes nothing else in your account, and it cannot rename or delete the playlist afterwards.</p>
                   <p><strong>Where it goes.</strong> The playlist is added to your Apple Music library, under Playlists, and can take a moment to appear. To rename or delete it, use Apple Music.</p>
-                  <p class="field-help">Importing your library is separate and asks for its own sign-in. Fortcast signs out of Apple Music as soon as the playlist is made, so it keeps no access, and it stores nothing about the playlist.</p>
+                  <p class="field-help">Fortcast keeps your Apple sign-in only in this page's memory, never on your device, until you close or reload the page; Remove and Forget my data end it at once. It stores nothing about the playlist.</p>
                   <p class="field-help">By continuing you agree to Fortcast’s <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy policy</a>.</p>
                   <p id="apple-playlist-note" class="spotify-status" role="status"></p>
                   <p class="playlist-buttons">
