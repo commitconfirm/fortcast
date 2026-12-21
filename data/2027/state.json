@@ -1466,6 +1466,10 @@
       "ytTopicSearch": {
         "searched": "2026-12-21",
         "result": "no-candidate"
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "one-video"
       }
     },
     {
@@ -1838,6 +1842,10 @@
       "ytTopicSearch": {
         "searched": "2026-12-21",
         "result": "no-candidate"
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -2453,6 +2461,10 @@
         "matchedName": null,
         "confidence": "festival",
         "via": "artist"
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -2746,6 +2758,10 @@
           "instagram": "https://www.instagram.com/b.a.r.d.o__/?hl=en",
           "youtube": "https://www.youtube.com/@_b.a.r.d.o"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -3348,6 +3364,10 @@
           "website": "https://beautifulfreaks.neocities.org/",
           "youtube": "https://www.youtube.com/@beautifulfreaks2159"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -5565,6 +5585,11 @@
       "ytTopicSearch": {
         "searched": "2026-12-21",
         "result": "no-candidate"
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic",
+        "partial": true
       }
     },
     {
@@ -7760,6 +7785,10 @@
           "instagram": "https://www.instagram.com/carcrashbirdfuneral?stkn=dTZ6eGdpcDY0N2Zh",
           "youtube": "https://youtube.com/@carcrashbirdfuneral643?si=gsSglTsVpn1hdndR"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -9340,6 +9369,10 @@
           "x": "https://x.com/danspencermetal?lang=en",
           "youtube": "https://www.youtube.com/channel/UCkUaaMSXyFnzcRzrYHhFyQw"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -9652,6 +9685,10 @@
       "ytTopicSearch": {
         "searched": "2026-12-21",
         "result": "no-candidate"
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -9829,6 +9866,10 @@
           "website": "https://deepheavenband.com/",
           "youtube": "https://www.youtube.com/channel/UCEmODduSDlHf6IJ_7R610Zg"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -10710,6 +10751,10 @@
           "instagram": "https://www.instagram.com/delivery_lyf/",
           "youtube": "https://www.youtube.com/@delivery_lyf"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -11340,6 +11385,10 @@
       "ytTopicSearch": {
         "searched": "2026-12-21",
         "result": "no-evidence"
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -12300,7 +12349,11 @@
           "youtube": "https://www.youtube.com/channel/UCYGh9hPIvguY0L4enHZEB7w"
         }
       },
-      "ytmFetched": "dca1887b-b7ca-4737-ac56-152b5f714088"
+      "ytmFetched": "dca1887b-b7ca-4737-ac56-152b5f714088",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 41,
@@ -13582,6 +13635,10 @@
           "website": "https://www.fatalfemmes.com/",
           "youtube": "https://www.youtube.com/@fatalfemmesmusic"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -14264,6 +14321,10 @@
           "website": "https://linktr.ee/fingerfoodsband",
           "youtube": "https://www.youtube.com/@FingerFoodsBand1"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -14578,6 +14639,10 @@
       "ytTopicSearch": {
         "searched": "2026-12-21",
         "result": "no-candidate"
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -16759,6 +16824,10 @@
           "website": "https://grocerybagband.com/",
           "youtube": "https://www.youtube.com/@grocerybagband"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -18028,6 +18097,10 @@
           "website": "https://heavydiamondring.com/",
           "youtube": "https://youtube.com/@heavydiamondring"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-evidence"
       }
     },
     {
@@ -20566,6 +20639,10 @@
       "ytTopicSearch": {
         "searched": "2026-12-21",
         "result": "no-evidence"
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -20876,7 +20953,11 @@
           "youtube": "https://www.youtube.com/@islandmanmusic"
         }
       },
-      "ytmFetched": "dfa9708f-d04e-4570-bd88-efff20b0da29"
+      "ytmFetched": "dfa9708f-d04e-4570-bd88-efff20b0da29",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "one-video"
+      }
     },
     {
       "n": 70,
@@ -22777,6 +22858,10 @@
       "ytTopicSearch": {
         "searched": "2026-12-21",
         "result": "no-evidence"
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -24369,6 +24454,10 @@
           "x": "https://twitter.com/kikikramer",
           "youtube": "https://youtube.com/@kikikramer"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -24676,6 +24765,11 @@
       "ytTopicSearch": {
         "searched": "2026-12-21",
         "result": "no-evidence"
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic",
+        "partial": true
       }
     },
     {
@@ -25314,6 +25408,10 @@
       "ytTopicSearch": {
         "searched": "2026-12-21",
         "result": "no-candidate"
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -27380,6 +27478,10 @@
           "website": "https://www.lobolara.com/",
           "youtube": "https://www.youtube.com/@lobolara208/featured"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -27674,6 +27776,10 @@
           "website": "https://www.losblenders.mx/",
           "youtube": "https://www.youtube.com/channel/UCtxCje8oGKq3J8CUJNGBNhw"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -28894,6 +29000,10 @@
           "website": "https://luchaluna.com/",
           "youtube": "https://www.youtube.com/@LaLuchaLuna"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -30904,6 +31014,10 @@
       "ytTopicSearch": {
         "searched": "2026-12-21",
         "result": "no-candidate"
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -32151,6 +32265,10 @@
           "soundcloud": "https://soundcloud.com/moldesbanda",
           "youtube": "https://youtube.com/@moldesbandape"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -33100,6 +33218,10 @@
       "ytTopicSearch": {
         "searched": "2026-12-21",
         "result": "no-candidate"
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -33704,6 +33826,10 @@
           "website": "https://mylobybee.com/",
           "youtube": "https://www.youtube.com/@mylobybee/videos"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -35893,7 +36019,11 @@
           "youtube": "https://youtube.com/channel/UCi3DjKw4R7Pz8pfPLH-L4wQ"
         }
       },
-      "ytmFetched": "437b356d-88f1-4dde-af5e-dec1c9d7dde4"
+      "ytmFetched": "437b356d-88f1-4dde-af5e-dec1c9d7dde4",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 120,
@@ -36183,6 +36313,10 @@
           "website": "https://oscarlindsey.com/",
           "youtube": "https://youtube.com/@oscarlindsey11?si=Qw-FMZkn0R-Cd1xC"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -37417,7 +37551,11 @@
           "youtube": "https://youtube.com/@purehex8863?si=43uN8wAxwAbBTq2v"
         }
       },
-      "ytmFetched": "046f36ab-3c37-4ca6-a0ec-d8648ca10186"
+      "ytmFetched": "046f36ab-3c37-4ca6-a0ec-d8648ca10186",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 126,
@@ -37728,7 +37866,11 @@
           "youtube": "https://www.youtube.com/@radiofreealice"
         }
       },
-      "ytmFetched": "8af999e2-b2f7-4095-af72-ba91b2683a16"
+      "ytmFetched": "8af999e2-b2f7-4095-af72-ba91b2683a16",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 127,
@@ -38040,7 +38182,11 @@
           "youtube": "https://youtube.com/@ratboys"
         }
       },
-      "ytmFetched": "423a85de-66ba-4113-abdc-ba2678ee89ba"
+      "ytmFetched": "423a85de-66ba-4113-abdc-ba2678ee89ba",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 128,
@@ -38466,7 +38612,19 @@
           "youtube": "https://www.youtube.com/channel/UCHUTNiTM1w97yVrV9b1ChdA"
         }
       },
-      "ytmFetched": "59c85e04-a68a-4784-a7a0-d362085704ed"
+      "ytmFetched": "59c85e04-a68a-4784-a7a0-d362085704ed",
+      "ytTopic": {
+        "id": "UC7nLwPYsttoWWJHy5vp8TBQ",
+        "source": "playlist",
+        "found": "2026-12-21",
+        "verified": "2026-12-21",
+        "videos": 2,
+        "titleHits": 2
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "accepted"
+      }
     },
     {
       "n": 130,
@@ -39386,7 +39544,11 @@
           "youtube": "https://www.youtube.com/@sadurn444"
         }
       },
-      "ytmFetched": "88d7a5bf-f589-4b1a-a451-6028edcbda5b"
+      "ytmFetched": "88d7a5bf-f589-4b1a-a451-6028edcbda5b",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "one-video"
+      }
     },
     {
       "n": 133,
@@ -39743,7 +39905,11 @@
           "youtube": "https://www.youtube.com/user/sarahjulianauta"
         }
       },
-      "ytmFetched": "2f82270c-a4a1-4376-802c-d24aabe1ee88"
+      "ytmFetched": "2f82270c-a4a1-4376-802c-d24aabe1ee88",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 135,
@@ -40384,7 +40550,11 @@
           "youtube": "https://www.youtube.com/channel/UCEnRSi1MUg2PhYQji0k1GtQ"
         }
       },
-      "ytmFetched": "3d2c2a08-e4aa-4357-9293-def89c31f7c0"
+      "ytmFetched": "3d2c2a08-e4aa-4357-9293-def89c31f7c0",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 138,
@@ -41312,7 +41482,11 @@
           "youtube": "https://youtube.com/@slowpulp"
         }
       },
-      "ytmFetched": "00505f51-68a8-45fc-b6d6-51be64751378"
+      "ytmFetched": "00505f51-68a8-45fc-b6d6-51be64751378",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 141,
@@ -41605,6 +41779,10 @@
           "website": "https://snorkelerband.com/",
           "youtube": "https://www.youtube.com/@Snorkelerband"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -41933,6 +42111,10 @@
           "x": "https://x.com/streetplayy",
           "youtube": "https://www.youtube.com/channel/UCj6_xxB5to-ylH5QrSyX9TQ"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -42558,6 +42740,10 @@
           "website": "https://sundogak.com/",
           "youtube": "https://youtube.com/@sundogak?si=kcYXmkcxfz6s6Vw2"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -43234,7 +43420,11 @@
           "youtube": "https://www.youtube.com/@surprise-chef"
         }
       },
-      "ytmFetched": "be809d9a-5841-4733-ad12-979ad6047a22"
+      "ytmFetched": "be809d9a-5841-4733-ad12-979ad6047a22",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 150,
@@ -43836,6 +44026,10 @@
           "instagram": "https://www.instagram.com/telehealth_org/?hl=en",
           "youtube": "https://youtube.com/@telehealth.sounds"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -44451,7 +44645,11 @@
           "youtube": "https://www.youtube.com/@thealtons"
         }
       },
-      "ytmFetched": "32775e1d-30f3-415a-9062-94fb98599708"
+      "ytmFetched": "32775e1d-30f3-415a-9062-94fb98599708",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 154,
@@ -45057,7 +45255,19 @@
           "youtube": "https://www.youtube.com/channel/UCM4ijebMDH8hflLN9qxh0ig"
         }
       },
-      "ytmFetched": "ddcfd686-79f0-4eda-9eb9-4c28591bf87e"
+      "ytmFetched": "ddcfd686-79f0-4eda-9eb9-4c28591bf87e",
+      "ytTopic": {
+        "id": "UCgr7p7zl8-z0GwValTOT7Zg",
+        "source": "playlist",
+        "found": "2026-12-21",
+        "verified": "2026-12-21",
+        "videos": 3,
+        "titleHits": 3
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "accepted"
+      }
     },
     {
       "n": 156,
@@ -45125,6 +45335,10 @@
           "website": "https://www.instagram.com/thebombpulse/",
           "youtube": "https://www.youtube.com/channel/UCPe5ygfmUyMvAOauy-sPQpA"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -45412,6 +45626,10 @@
           "instagram": "https://www.instagram.com/braymores/",
           "youtube": "https://www.youtube.com/@TheBraymores/videos"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -45715,7 +45933,11 @@
           "youtube": "https://www.youtube.com/@thecrookedrugs"
         }
       },
-      "ytmFetched": "aeefe8ea-6f15-4b6a-a876-2ac1d201fab1"
+      "ytmFetched": "aeefe8ea-6f15-4b6a-a876-2ac1d201fab1",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 159,
@@ -46010,6 +46232,10 @@
           "website": "https://www.thefourthwallband.com/",
           "youtube": "https://www.youtube.com/@thefourthwallpdx"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -46594,6 +46820,10 @@
           "x": "https://x.com/HELIGOATS",
           "youtube": "https://www.youtube.com/user/TheHELIGOATS"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -46889,6 +47119,10 @@
           "website": "https://www.thelastrevel.com/",
           "youtube": "https://www.youtube.com/@LastRevel"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -47197,7 +47431,11 @@
           "youtube": "https://youtube.com/@themanthemyththemeatslab"
         }
       },
-      "ytmFetched": "35e74b84-50a8-441d-82ac-9d4458db4e60"
+      "ytmFetched": "35e74b84-50a8-441d-82ac-9d4458db4e60",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 164,
@@ -47511,7 +47749,11 @@
           "youtube": "https://youtube.com/@thenotwist4886"
         }
       },
-      "ytmFetched": "f180cec2-9421-4417-a841-c7372090d13d"
+      "ytmFetched": "f180cec2-9421-4417-a841-c7372090d13d",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 165,
@@ -48176,7 +48418,11 @@
           "youtube": "https://www.youtube.com/@theesinseersofficial"
         }
       },
-      "ytmFetched": "f57fae16-a63e-4ac0-ad66-1c4a38491db2"
+      "ytmFetched": "f57fae16-a63e-4ac0-ad66-1c4a38491db2",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 168,
@@ -48477,7 +48723,11 @@
           "youtube": "https://youtube.com/@ThomasDollbaum"
         }
       },
-      "ytmFetched": "6d3c2104-18a0-4d32-938a-57e6e965173d"
+      "ytmFetched": "6d3c2104-18a0-4d32-938a-57e6e965173d",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 169,
@@ -48789,7 +49039,11 @@
           "youtube": "https://www.youtube.com/channel/UCBcVrluvrb3TicrZUAWFZGA"
         }
       },
-      "ytmFetched": "e4b3a8b3-a476-4f61-a59e-2d8a9c71a4d7"
+      "ytmFetched": "e4b3a8b3-a476-4f61-a59e-2d8a9c71a4d7",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 170,
@@ -48911,6 +49165,10 @@
           "website": "https://timewormband.com/",
           "youtube": "https://www.youtube.com/@timeworm_band"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -49201,6 +49459,10 @@
           "website": "https://www.tounds.com/",
           "youtube": "https://youtube.com/@itsspelledtounds?si=wrjkHzfN6aoflGNi"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -49491,6 +49753,10 @@
           "soundcloud": "https://soundcloud.com/trinity-ace/sets/learning-to-be-a-cowboy-on-2?utm_medium=api&utm_campaign=social_sharing&utm_source=id_314547",
           "youtube": "https://www.youtube.com/channel/UCeUXLv4rUM3ijB2364VcFmA"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -49800,7 +50066,11 @@
           "youtube": "https://youtube.com/@truckviolence"
         }
       },
-      "ytmFetched": "16dabc02-90ab-4edf-a6aa-23c3bed096ba"
+      "ytmFetched": "16dabc02-90ab-4edf-a6aa-23c3bed096ba",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 174,
@@ -50108,7 +50378,11 @@
           "youtube": "https://www.youtube.com/channel/UCWQgLzG53k7vBOzn156OvEw"
         }
       },
-      "ytmFetched": "dad54108-729f-450e-848b-42b4c5126484"
+      "ytmFetched": "dad54108-729f-450e-848b-42b4c5126484",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 175,
@@ -50403,6 +50677,10 @@
           "website": "https://linktr.ee/truthclub",
           "youtube": "https://www.youtube.com/channel/UCATTV5-_ug6NDz4V39JiXKQ"
         }
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -51620,7 +51898,11 @@
           "youtube": "https://www.youtube.com/@violet-grohl"
         }
       },
-      "ytmFetched": "c17f32b5-66fc-4d73-99c9-2085201ff9a6"
+      "ytmFetched": "c17f32b5-66fc-4d73-99c9-2085201ff9a6",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 180,
@@ -52233,7 +52515,11 @@
           "youtube": "https://www.youtube.com/@wildpinknyc"
         }
       },
-      "ytmFetched": "94fdf751-0644-4b78-9e72-dbdce539b5b7"
+      "ytmFetched": "94fdf751-0644-4b78-9e72-dbdce539b5b7",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 182,
@@ -52543,7 +52829,11 @@
           "youtube": "https://www.youtube.com/channel/UCkmuc-WMlDdoF-qYshmhuBg"
         }
       },
-      "ytmFetched": "07941ed1-4db3-48c5-8ab6-290166bf87e0"
+      "ytmFetched": "07941ed1-4db3-48c5-8ab6-290166bf87e0",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 183,
@@ -52852,7 +53142,11 @@
           "youtube": "https://www.youtube.com/@wishymusic777"
         }
       },
-      "ytmFetched": "30f10b3a-cd98-414d-b7e5-336931335f42"
+      "ytmFetched": "30f10b3a-cd98-414d-b7e5-336931335f42",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 184,
@@ -53164,7 +53458,11 @@
           "youtube": "https://www.youtube.com/@worldnewsvevo6005"
         }
       },
-      "ytmFetched": "49211211-44e2-41e2-8ea2-2dd3a5fd0a3c"
+      "ytmFetched": "49211211-44e2-41e2-8ea2-2dd3a5fd0a3c",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 185,
@@ -53471,7 +53769,11 @@
           "youtube": "https://youtube.com/@worldpeacedmt"
         }
       },
-      "ytmFetched": "ccf34cee-ac88-482c-a651-cb5170a8c5f4"
+      "ytmFetched": "ccf34cee-ac88-482c-a651-cb5170a8c5f4",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 186,
@@ -53776,7 +54078,11 @@
           "youtube": "https://www.youtube.com/channel/UCLIDC42-Y-Bb7zVn5jzE3OQ"
         }
       },
-      "ytmFetched": "d7e9f6da-1829-4069-8bef-78652da1cb74"
+      "ytmFetched": "d7e9f6da-1829-4069-8bef-78652da1cb74",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 187,
@@ -54926,6 +55232,10 @@
           ["JaneLane", 0.021]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -55218,6 +55528,10 @@
           ["world fusion", 100],
           ["afro soul", 66]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-evidence"
       }
     },
     {
@@ -55269,6 +55583,10 @@
           ["Babe the Blue Ox", 0.136]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -55563,7 +55881,11 @@
           ["epic doom metal", 100]
         ]
       },
-      "ytmFetched": "6ccebe7c-aa9b-405c-be5d-2d5f8c889a41"
+      "ytmFetched": "6ccebe7c-aa9b-405c-be5d-2d5f8c889a41",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 194,
@@ -55601,6 +55923,10 @@
         "url": "https://www.last.fm/music/Alyssa+Joy+Claffey",
         "similar": [],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -55914,7 +56240,12 @@
           ["trap soul", 10]
         ]
       },
-      "ytmFetched": "5350b9d6-a29e-46cd-a906-e6dee4aa3649"
+      "ytmFetched": "5350b9d6-a29e-46cd-a906-e6dee4aa3649",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "ambiguous",
+        "candidates": 2
+      }
     },
     {
       "n": 196,
@@ -56498,6 +56829,10 @@
         "tags": [
           ["midwest emo", 100]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -56553,7 +56888,11 @@
         "similar": [],
         "tags": []
       },
-      "ytmFetched": "1353ce5b-e3aa-4ecb-800b-f6a2fc920017"
+      "ytmFetched": "1353ce5b-e3aa-4ecb-800b-f6a2fc920017",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 199,
@@ -56868,6 +57207,10 @@
         "tags": [
           ["noise rock", 100]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -57158,6 +57501,10 @@
         "tags": [
           ["indie rock", 100]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -57460,7 +57807,11 @@
           ["psychedelic rock", 10]
         ]
       },
-      "ytmFetched": "3ac29e99-21a0-45da-9c65-073c1866a041"
+      "ytmFetched": "3ac29e99-21a0-45da-9c65-073c1866a041",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 203,
@@ -57575,6 +57926,17 @@
           ["Motel Breakfast", 0.05]
         ],
         "tags": []
+      },
+      "ytTopic": {
+        "id": "UCmXZ7a_ACuv6wY7WMfamqsA",
+        "source": "playlist",
+        "found": "2026-12-21",
+        "verified": "2026-12-21",
+        "videos": 11
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "accepted"
       }
     },
     {
@@ -57600,6 +57962,10 @@
         "url": null,
         "similar": [],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -57771,7 +58137,11 @@
           ["indigenous", 66]
         ]
       },
-      "ytmFetched": "eb99716e-6ce8-487d-b3a1-8f40127b55b2"
+      "ytmFetched": "eb99716e-6ce8-487d-b3a1-8f40127b55b2",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 207,
@@ -58064,6 +58434,10 @@
           ["death doom metal", 32],
           ["melancholic", 16]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -58679,6 +59053,10 @@
           ["folk", 100],
           ["indie", 100]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -58973,6 +59351,10 @@
           ["alternative rock", 100],
           ["garage", 66]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -59282,7 +59664,11 @@
           ["dance", 66]
         ]
       },
-      "ytmFetched": "e0bebecd-c6bb-49b2-a21f-538b481ffd74"
+      "ytmFetched": "e0bebecd-c6bb-49b2-a21f-538b481ffd74",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 213,
@@ -59582,7 +59968,11 @@
           ["psychedelic", 16]
         ]
       },
-      "ytmFetched": "ee6f9fad-5700-40e5-b9e9-fedeb8268a54"
+      "ytmFetched": "ee6f9fad-5700-40e5-b9e9-fedeb8268a54",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 214,
@@ -59985,6 +60375,10 @@
           ["gunk pop", 33],
           ["slench", 10]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -60282,6 +60676,10 @@
           ["finland", 33],
           ["drum and bass", 33]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -60572,6 +60970,10 @@
           ["Jitness", 0.061]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -61169,7 +61571,11 @@
           ["indie-alternative", 10]
         ]
       },
-      "ytmFetched": "72796bbb-e64c-4fe6-8a58-dfbe5842187f"
+      "ytmFetched": "72796bbb-e64c-4fe6-8a58-dfbe5842187f",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "one-video"
+      }
     },
     {
       "n": 220,
@@ -61460,6 +61866,10 @@
           ["Tomar and the Fcs", 0.053]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -62288,6 +62698,17 @@
           ["Pink Fuzz", 1]
         ],
         "tags": []
+      },
+      "ytTopic": {
+        "id": "UCkaVw4fJ9X4lpCl1XJEsstg",
+        "source": "playlist",
+        "found": "2026-12-21",
+        "verified": "2026-12-21",
+        "videos": 3
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "accepted"
       }
     },
     {
@@ -62538,7 +62959,11 @@
           ["rock", 100]
         ]
       },
-      "ytmFetched": "f45c207d-0e8f-4a93-b7fb-395a5f364c32"
+      "ytmFetched": "f45c207d-0e8f-4a93-b7fb-395a5f364c32",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 227,
@@ -62830,6 +63255,10 @@
           ["melodic death metal", 100],
           ["death metal", 42]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -63139,7 +63568,11 @@
           ["indie rock", 10]
         ]
       },
-      "ytmFetched": "77f4b530-5657-4c75-ad4f-92a75f72deb1"
+      "ytmFetched": "77f4b530-5657-4c75-ad4f-92a75f72deb1",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 229,
@@ -63740,7 +64173,11 @@
           ["rock", 100]
         ]
       },
-      "ytmFetched": "5eb5be6c-c071-4f5d-b487-1e55dac5d194"
+      "ytmFetched": "5eb5be6c-c071-4f5d-b487-1e55dac5d194",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 231,
@@ -64103,7 +64540,19 @@
           ["indie pop", 24]
         ]
       },
-      "ytmFetched": "00a8bd6b-4cb2-491c-8fe5-3fca06909973"
+      "ytmFetched": "00a8bd6b-4cb2-491c-8fe5-3fca06909973",
+      "ytTopic": {
+        "id": "UCwnvd3ARvBo8Jnvyb4g7bQg",
+        "source": "playlist",
+        "found": "2026-12-21",
+        "verified": "2026-12-21",
+        "videos": 8,
+        "titleHits": 7
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "accepted"
+      }
     },
     {
       "n": 233,
@@ -64410,7 +64859,11 @@
           ["americana", 25]
         ]
       },
-      "ytmFetched": "6619d534-0e17-4241-a1d0-2f8ec84968c4"
+      "ytmFetched": "6619d534-0e17-4241-a1d0-2f8ec84968c4",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 234,
@@ -64701,6 +65154,10 @@
           ["plas teg", 0.086]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -64995,7 +65452,11 @@
         ],
         "tags": []
       },
-      "ytmFetched": "16da25f0-b8b9-4f12-93ef-4658445efa4c"
+      "ytmFetched": "16da25f0-b8b9-4f12-93ef-4658445efa4c",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 236,
@@ -65646,7 +66107,19 @@
           ["pop-punk", 10]
         ]
       },
-      "ytmFetched": "3a78c901-741c-44cc-9d35-ab9d195bf4ae"
+      "ytmFetched": "3a78c901-741c-44cc-9d35-ab9d195bf4ae",
+      "ytTopic": {
+        "id": "UCnmcnxNWvPrJ0e87oc8_ctw",
+        "source": "playlist",
+        "found": "2026-12-21",
+        "verified": "2026-12-21",
+        "videos": 12,
+        "titleHits": 8
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "accepted"
+      }
     },
     {
       "n": 239,
@@ -66394,6 +66867,10 @@
         "tags": [
           ["alt-rock", 100]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -66476,6 +66953,10 @@
           ["Olivia Rodrigo, Chappell Roan", 0.164]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -66778,7 +67259,11 @@
         ],
         "tags": []
       },
-      "ytmFetched": "a95a498d-afe8-474c-8569-59a8c268795f"
+      "ytmFetched": "a95a498d-afe8-474c-8569-59a8c268795f",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 246,
@@ -67070,6 +67555,10 @@
           ["soundtrack", 100],
           ["symphonic", 66]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -67363,6 +67852,11 @@
           ["soundtrack", 100],
           ["video game music", 66]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic",
+        "partial": true
       }
     },
     {
@@ -67667,7 +68161,11 @@
           ["post-punk", 66]
         ]
       },
-      "ytmFetched": "2692f23d-1155-4acb-bbee-06a11dcce009"
+      "ytmFetched": "2692f23d-1155-4acb-bbee-06a11dcce009",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 249,
@@ -67716,7 +68214,11 @@
         "similar": [],
         "tags": []
       },
-      "ytmFetched": "05d9f423-11dc-498c-bbb2-b6ef512d9d98"
+      "ytmFetched": "05d9f423-11dc-498c-bbb2-b6ef512d9d98",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 250,
@@ -68013,7 +68515,11 @@
         ],
         "tags": []
       },
-      "ytmFetched": "8aedacbc-8cce-4031-b504-223aed25d2b4"
+      "ytmFetched": "8aedacbc-8cce-4031-b504-223aed25d2b4",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 251,
@@ -68324,7 +68830,11 @@
           ["blues rock", 33]
         ]
       },
-      "ytmFetched": "e783eb9f-44f8-4b0c-a04c-abeaa3bde362"
+      "ytmFetched": "e783eb9f-44f8-4b0c-a04c-abeaa3bde362",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 252,
@@ -68366,6 +68876,10 @@
           ["The Sorcerers", 0.383]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -68491,6 +69005,10 @@
           ["BLOODY DEATH", 0.362]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -68784,6 +69302,10 @@
           ["psychedelic rock", 100],
           ["progressive rock", 44]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -69448,6 +69970,10 @@
         "url": null,
         "similar": [],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -70342,6 +70868,10 @@
           ["midwest emo", 100],
           ["emo", 100]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -70643,6 +71173,10 @@
           ["fuzz", 10],
           ["fuzz rock", 10]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -70699,6 +71233,10 @@
         "url": null,
         "similar": [],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -71004,7 +71542,11 @@
           ["punk rock", 100]
         ]
       },
-      "ytmFetched": "29d71354-c804-4a43-96f5-ced6b26b7912"
+      "ytmFetched": "29d71354-c804-4a43-96f5-ced6b26b7912",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 268,
@@ -71305,7 +71847,11 @@
           ["colorado indie", 66]
         ]
       },
-      "ytmFetched": "d3e082b1-433a-4287-9f06-f305d6ea322a"
+      "ytmFetched": "d3e082b1-433a-4287-9f06-f305d6ea322a",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 269,
@@ -71612,7 +72158,11 @@
           ["indie rock", 29]
         ]
       },
-      "ytmFetched": "047159d7-1923-4d98-93ba-a5eb615827ad"
+      "ytmFetched": "047159d7-1923-4d98-93ba-a5eb615827ad",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 270,
@@ -71918,7 +72468,11 @@
           ["maidavalelover was here", 10]
         ]
       },
-      "ytmFetched": "98a175cd-860f-4d34-a0ee-8e6de97107b6"
+      "ytmFetched": "98a175cd-860f-4d34-a0ee-8e6de97107b6",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 271,
@@ -72517,7 +73071,12 @@
           ["rap", 24]
         ]
       },
-      "ytmFetched": "632258cb-4ab5-4f2d-be29-bcc641a275eb"
+      "ytmFetched": "632258cb-4ab5-4f2d-be29-bcc641a275eb",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic",
+        "partial": true
+      }
     },
     {
       "n": 273,
@@ -72819,7 +73378,11 @@
           ["doom metal", 29]
         ]
       },
-      "ytmFetched": "d0c4ce76-274c-4010-a9c2-8b21b9d1aaf8"
+      "ytmFetched": "d0c4ce76-274c-4010-a9c2-8b21b9d1aaf8",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 274,
@@ -73122,7 +73685,12 @@
           ["alternative rnb", 45]
         ]
       },
-      "ytmFetched": "722c286b-39aa-4757-ad40-d2e5550bd254"
+      "ytmFetched": "722c286b-39aa-4757-ad40-d2e5550bd254",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "one-video",
+        "partial": true
+      }
     },
     {
       "n": 275,
@@ -74310,7 +74878,11 @@
         ],
         "tags": []
       },
-      "ytmFetched": "05f2b1f7-4abc-481f-994e-9ee0782420f5"
+      "ytmFetched": "05f2b1f7-4abc-481f-994e-9ee0782420f5",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 280,
@@ -75212,6 +75784,10 @@
           ["alternative", 17],
           ["indie", 17]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-evidence"
       }
     },
     {
@@ -75501,6 +76077,10 @@
           ["Rh2", 0.045]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -75545,6 +76125,10 @@
           ["Pink Fuzz", 0.191]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -75859,6 +76443,10 @@
           ["I Feel Fine", 0.032]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -76457,6 +77045,10 @@
           ["indie", 100],
           ["slowcore", 66]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -76555,6 +77147,10 @@
           ["Bone Haus", 0.038]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -77345,7 +77941,11 @@
           ["alt-country", 100]
         ]
       },
-      "ytmFetched": "19d3eef5-3983-4b92-a1c9-8e1039a2340d"
+      "ytmFetched": "19d3eef5-3983-4b92-a1c9-8e1039a2340d",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 296,
@@ -77635,6 +78235,10 @@
           ["Blasty’s Backroad", 0.008]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -77676,6 +78280,10 @@
           ["Kiss the Tiger", 0.141]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -78286,7 +78894,11 @@
           ["indie", 29]
         ]
       },
-      "ytmFetched": "7ed712bf-df94-4764-9221-6c8b8ec5dcad"
+      "ytmFetched": "7ed712bf-df94-4764-9221-6c8b8ec5dcad",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "one-video"
+      }
     },
     {
       "n": 300,
@@ -78586,6 +79198,10 @@
           ["rock and roll", 10],
           ["punk rock", 10]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -78642,6 +79258,10 @@
         "url": "https://www.last.fm/music/Jilly.Fm",
         "similar": [],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -78953,7 +79573,19 @@
           ["alternative rock", 15]
         ]
       },
-      "ytmFetched": "dc010eb5-ebdc-4b88-85cf-6db44c3a9ba3"
+      "ytmFetched": "dc010eb5-ebdc-4b88-85cf-6db44c3a9ba3",
+      "ytTopic": {
+        "id": "UCFC9cxnHMZzTP_94kTIUE7A",
+        "source": "playlist",
+        "found": "2026-12-21",
+        "verified": "2026-12-21",
+        "videos": 5,
+        "titleHits": 4
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "accepted"
+      }
     },
     {
       "n": 304,
@@ -79323,7 +79955,11 @@
         ],
         "tags": []
       },
-      "ytmFetched": "3a324f8b-4fbc-48ea-87a9-b3e7dd2ed069"
+      "ytmFetched": "3a324f8b-4fbc-48ea-87a9-b3e7dd2ed069",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 306,
@@ -79364,6 +80000,10 @@
           ["Ayesha Auciello", 0.066]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -79402,6 +80042,10 @@
         "url": "https://www.last.fm/music/Jughandle+Parade",
         "similar": [],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-channel"
       }
     },
     {
@@ -79713,7 +80357,19 @@
           ["indie rock", 44]
         ]
       },
-      "ytmFetched": "0f37d5a9-77aa-41b0-99be-a140bc8c65d1"
+      "ytmFetched": "0f37d5a9-77aa-41b0-99be-a140bc8c65d1",
+      "ytTopic": {
+        "id": "UCTEo7JHScdVCKqN2DLWoFVg",
+        "source": "playlist",
+        "found": "2026-12-21",
+        "verified": "2026-12-21",
+        "videos": 13,
+        "titleHits": 13
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "accepted"
+      }
     },
     {
       "n": 309,
@@ -80099,7 +80755,19 @@
           ["folk rock", 15]
         ]
       },
-      "ytmFetched": "eac962e1-0295-4e69-a266-4dab2adb4f11"
+      "ytmFetched": "eac962e1-0295-4e69-a266-4dab2adb4f11",
+      "ytTopic": {
+        "id": "UC5f6zyIPpGOWL0_ZAcwSBqA",
+        "source": "playlist",
+        "found": "2026-12-21",
+        "verified": "2026-12-21",
+        "videos": 66,
+        "titleHits": 58
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "accepted"
+      }
     },
     {
       "n": 312,
@@ -80186,6 +80854,10 @@
           ["mahlow", 0.151]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -80774,7 +81446,11 @@
           ["bluegrass", 100]
         ]
       },
-      "ytmFetched": "d320681d-4dfe-4918-923a-17a75e00b250"
+      "ytmFetched": "d320681d-4dfe-4918-923a-17a75e00b250",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 316,
@@ -81229,6 +81905,10 @@
         "url": "https://www.last.fm/music/Look+Busy",
         "similar": [],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -81522,6 +82202,10 @@
           ["post-punk", 66],
           ["garage punk", 17]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -81577,6 +82261,10 @@
           ["King and Queen of the Losers", 0.053]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -82158,6 +82846,10 @@
           ["Valentina Cy", 0.113]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -82459,7 +83151,11 @@
           ["bass", 66]
         ]
       },
-      "ytmFetched": "0bd663a1-8870-4ca6-bee2-dd97bb1c0ee5"
+      "ytmFetched": "0bd663a1-8870-4ca6-bee2-dd97bb1c0ee5",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 325,
@@ -82569,6 +83265,10 @@
           ["Unjust", 0.017]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -83165,6 +83865,10 @@
         "tags": [
           ["drum and bass", 100]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -83546,6 +84250,11 @@
         "url": "https://www.last.fm/music/Mondo+Pondo",
         "similar": [],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic",
+        "partial": true
       }
     },
     {
@@ -83598,7 +84307,11 @@
         ],
         "tags": []
       },
-      "ytmFetched": "7a5bd3ea-baa3-48d9-a60e-32089613d52d"
+      "ytmFetched": "7a5bd3ea-baa3-48d9-a60e-32089613d52d",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 332,
@@ -83901,7 +84614,11 @@
           ["rock", 17]
         ]
       },
-      "ytmFetched": "60e915b1-a7e0-4d07-b90d-e334e9a05b7b"
+      "ytmFetched": "60e915b1-a7e0-4d07-b90d-e334e9a05b7b",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 333,
@@ -84360,6 +85077,10 @@
         "url": "https://www.last.fm/music/moth+party",
         "similar": [],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -84424,6 +85145,10 @@
         "tags": [
           ["malawian", 100]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -85165,7 +85890,11 @@
           ["indie pop", 16]
         ]
       },
-      "ytmFetched": "37a47b81-dc0f-4eda-a651-deec5c11925f"
+      "ytmFetched": "37a47b81-dc0f-4eda-a651-deec5c11925f",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 342,
@@ -85548,6 +86277,10 @@
         "url": null,
         "similar": [],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -87059,7 +87792,11 @@
           ["deathrock", 15]
         ]
       },
-      "ytmFetched": "99e1a3c4-3f44-4c6d-9098-5380e3056fae"
+      "ytmFetched": "99e1a3c4-3f44-4c6d-9098-5380e3056fae",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 352,
@@ -87351,6 +88088,10 @@
           ["indie rock", 25],
           ["post-punk", 16]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -88001,6 +88742,10 @@
         "url": "https://www.last.fm/music/Red+Light+Challenge",
         "similar": [],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -88617,7 +89362,11 @@
           ["experimental", 17]
         ]
       },
-      "ytmFetched": "66a4e277-c051-47a6-b77e-04e24f64ee52"
+      "ytmFetched": "66a4e277-c051-47a6-b77e-04e24f64ee52",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 359,
@@ -89033,6 +89782,10 @@
           ["Nuvens Invisíveis", 0.033]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -89326,7 +90079,11 @@
         ],
         "tags": []
       },
-      "ytmFetched": "15995850-fb52-435d-9691-3b2872212d56"
+      "ytmFetched": "15995850-fb52-435d-9691-3b2872212d56",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 362,
@@ -89636,7 +90393,19 @@
           ["indie rock", 66]
         ]
       },
-      "ytmFetched": "41a318d7-294a-4aa0-8b8c-5007d10628c3"
+      "ytmFetched": "41a318d7-294a-4aa0-8b8c-5007d10628c3",
+      "ytTopic": {
+        "id": "UCGlLUGs29KgR8-q9BSjj1tQ",
+        "source": "playlist",
+        "found": "2026-12-21",
+        "verified": "2026-12-21",
+        "videos": 2,
+        "titleHits": 1
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "accepted"
+      }
     },
     {
       "n": 363,
@@ -90434,6 +91203,10 @@
           ["Bazar Pamplona", 0.015]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -90483,6 +91256,10 @@
           ["Fly Over States", 0.066]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -90811,7 +91588,11 @@
         ],
         "tags": []
       },
-      "ytmFetched": "48d8dec2-4f16-4e6a-94fd-b703334e45d9"
+      "ytmFetched": "48d8dec2-4f16-4e6a-94fd-b703334e45d9",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 372,
@@ -91145,7 +91926,11 @@
           ["streamer", 10]
         ]
       },
-      "ytmFetched": "83bfab6e-2baf-4cce-9712-e9845ee35130"
+      "ytmFetched": "83bfab6e-2baf-4cce-9712-e9845ee35130",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 374,
@@ -92323,6 +93108,10 @@
           ["pop", 11],
           ["electronic", 11]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -92633,7 +93422,19 @@
           ["punk", 10]
         ]
       },
-      "ytmFetched": "d10d6441-dcc1-4202-93bf-0c0acf72913a"
+      "ytmFetched": "d10d6441-dcc1-4202-93bf-0c0acf72913a",
+      "ytTopic": {
+        "id": "UCUsSkkaJrSyq0S651cC7-pw",
+        "source": "playlist",
+        "found": "2026-12-21",
+        "verified": "2026-12-21",
+        "videos": 3,
+        "titleHits": 2
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "accepted"
+      }
     },
     {
       "n": 381,
@@ -92675,6 +93476,10 @@
           ["Sweet Joey Vermouth", 0.721]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -93115,6 +93920,10 @@
         "tags": [
           ["indie", 100]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -93643,6 +94452,10 @@
           ["Spoon Benders", 0.14]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -94527,6 +95340,10 @@
           ["indie rock", 66],
           ["darkwave", 66]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -94982,7 +95799,12 @@
           ["indie", 16]
         ]
       },
-      "ytmFetched": "1db01c33-55e5-4088-a807-8973649771b9"
+      "ytmFetched": "1db01c33-55e5-4088-a807-8973649771b9",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "ambiguous",
+        "candidates": 2
+      }
     },
     {
       "n": 393,
@@ -95019,6 +95841,10 @@
         "url": "https://www.last.fm/music/TENNVNT",
         "similar": [],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -95097,6 +95923,10 @@
           ["Chloe Gallardo", 0.166]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "one-video"
       }
     },
     {
@@ -95698,6 +96528,10 @@
           ["murdermart", 0.118]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -95742,6 +96576,10 @@
           ["Idaho Green", 0.239]
         ],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -96051,7 +96889,11 @@
           ["electronic", 17]
         ]
       },
-      "ytmFetched": "55a9e5da-989a-4bb2-8612-4d5d20945aa0"
+      "ytmFetched": "55a9e5da-989a-4bb2-8612-4d5d20945aa0",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 399,
@@ -96644,7 +97486,11 @@
           ["space", 100]
         ]
       },
-      "ytmFetched": "43fe6eee-38cc-4b75-86c9-91fc5f4065ec"
+      "ytmFetched": "43fe6eee-38cc-4b75-86c9-91fc5f4065ec",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 401,
@@ -96938,6 +97784,17 @@
           ["emo", 100],
           ["post-rock", 66]
         ]
+      },
+      "ytTopic": {
+        "id": "UCb5u6n0JeyeTQi1a4SF1mGA",
+        "source": "playlist",
+        "found": "2026-12-21",
+        "verified": "2026-12-21",
+        "videos": 8
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "accepted"
       }
     },
     {
@@ -96977,6 +97834,10 @@
         "url": "https://www.last.fm/music/Turtle+Poppers",
         "similar": [],
         "tags": []
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
       }
     },
     {
@@ -97285,7 +98146,11 @@
           ["garage punk", 16]
         ]
       },
-      "ytmFetched": "c97b7cfb-3637-4cc7-a7c5-470f79a20a9d"
+      "ytmFetched": "c97b7cfb-3637-4cc7-a7c5-470f79a20a9d",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 404,
@@ -97590,7 +98455,19 @@
         ],
         "tags": []
       },
-      "ytmFetched": "ca03d4d3-de77-4b50-9008-681a6e043142"
+      "ytmFetched": "ca03d4d3-de77-4b50-9008-681a6e043142",
+      "ytTopic": {
+        "id": "UC-JdLNGT3DrrerDQQw-R17w",
+        "source": "playlist",
+        "found": "2026-12-21",
+        "verified": "2026-12-21",
+        "videos": 3,
+        "titleHits": 2
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "accepted"
+      }
     },
     {
       "n": 405,
@@ -97917,6 +98794,10 @@
         "tags": [
           ["pop", 100]
         ]
+      },
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-channel"
       }
     },
     {
@@ -98224,7 +99105,11 @@
           ["folk pop", 33]
         ]
       },
-      "ytmFetched": "5034284a-7109-4bb6-b4e0-9624a4918979"
+      "ytmFetched": "5034284a-7109-4bb6-b4e0-9624a4918979",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     },
     {
       "n": 408,
@@ -98536,7 +99421,11 @@
           ["singer-songwriter", 22]
         ]
       },
-      "ytmFetched": "2edad2c2-cff9-4a69-96f6-8a53616051b5"
+      "ytmFetched": "2edad2c2-cff9-4a69-96f6-8a53616051b5",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "one-video"
+      }
     },
     {
       "n": 409,
@@ -98927,7 +99816,12 @@
           ["lyrical", 100]
         ]
       },
-      "ytmFetched": "bfc9548c-1be9-476b-b9f4-5ba795b5ec8d"
+      "ytmFetched": "bfc9548c-1be9-476b-b9f4-5ba795b5ec8d",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic",
+        "partial": true
+      }
     },
     {
       "n": 412,
@@ -99534,7 +100428,11 @@
           ["dance-punk", 100]
         ]
       },
-      "ytmFetched": "86e8aa37-7a04-4ea4-b8a8-86f9ca814076"
+      "ytmFetched": "86e8aa37-7a04-4ea4-b8a8-86f9ca814076",
+      "ytPlaylistPass": {
+        "examined": "2026-12-21",
+        "result": "no-topic"
+      }
     }
   ]
 }
