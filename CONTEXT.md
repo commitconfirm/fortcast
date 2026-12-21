@@ -141,7 +141,7 @@ _Avoid_: Fallback link
 ### Playlist
 
 **Playlist**:
-The Spotify playlist Fortcast makes for a visitor from the Treefort picks, holding a few tracks for each lineup artist that has a Spotify page, up to the **Cap**. Fortcast can also make an Apple Music playlist the same way (a few songs for each pick that has an Apple Music artist id, up to the same **Cap**), only when an Apple Music library is connected and no Spotify library is, and only behind a review link for now. Nothing about either is stored.
+The Spotify playlist Fortcast makes for a visitor from the Treefort picks, holding a few tracks for each lineup artist that has a Spotify page, up to the **Cap**. Fortcast can also make an Apple Music playlist the same way (a few songs for each pick that has an Apple Music artist id, up to the same **Cap**), only when an Apple Music library is connected and no Spotify library is,, and open to every visitor. Nothing about either is stored.
 _Avoid_: Mix, set list, private playlist
 
 **Cap**:

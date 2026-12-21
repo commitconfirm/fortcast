@@ -1119,7 +1119,7 @@ async function runPlaylist() {
 
 // --- Apple Music playlist ------------------------------------------------------------------------
 // "Make an Apple Music playlist" (in My artists), offered only with an Apple Music library connected and no Spotify
-// library in the pool, and, while APPLE_PLAYLIST_PUBLIC is false, only on a page opened with ?appleplaylist=1. Like the
+// library in the pool, and, unless APPLE_PLAYLIST_PUBLIC is turned off (then only on a page opened with ?appleplaylist=1). Like the
 // import it needs its own two clicks (Continue loads MusicKit, "Sign in to Apple Music" opens the pop-up), keeps the Music
 // User Token in a local variable for the one run and signs out afterwards, failure or not. Nothing about the playlist
 // is stored; whether one was made in this visit is kept in memory only.
