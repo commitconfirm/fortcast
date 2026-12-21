@@ -170,3 +170,9 @@ LP Giobbi, Landon Wordswell
 68 venues, 0 events.
 Events with performers not on the lineup: 0 (0 distinct performer ids). Events with a venue not in the venue list: 0. Events with no venue: 0.
 The festival has not published set times yet.
+
+## YouTube Music ids found by search
+Searched 76; accepted 55 (evidence: MusicBrainz titles 32, official channel titles 1, both 22); ambiguous 1; no candidate 16; no evidence 4.
+24 ids come from MusicBrainz. 334 artists have no YouTube Music id.
+### Ambiguous, several channels with this title and similar evidence (1)
+- Kate Stephenson (3 channels)
