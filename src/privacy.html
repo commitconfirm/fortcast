@@ -252,7 +252,8 @@
               you like and which of them are playing Treefort. This happens in your browser.
             </p>
             <p>
-              Fortcast changes nothing in your Apple Music account.
+              Importing changes nothing in your Apple Music account. Fortcast changes something there only if you ask it to make a
+              playlist (see the next section), and then it adds one new playlist and nothing else.
             </p>
             <p>
               After your sign-in, Apple's MusicKit JS writes a Music User Token into this site's localStorage by itself.
@@ -264,6 +265,32 @@
               Fortcast keeps the artist names, and the Apple Music catalogue ids of artists on the Treefort lineup, with your
               other artists (see below), until you remove them or use "Forget my data". It shows no Apple artwork and stores no
               other Apple Music data.
+            </p>
+          </div>
+
+          <div class="why-section" id="apple-music-playlist">
+            <h2>If you make an Apple Music playlist</h2>
+            <p>
+              Only when you press "Make an Apple Music playlist", and only if an Apple Music library is connected, Fortcast
+              asks you to sign in to Apple Music again (the same Apple sign-in window as for the import) and makes one playlist
+              of the Treefort artists in your lists. This is not open to everyone yet.
+            </p>
+            <p>
+              <strong>What it reads:</strong> your Apple Music storefront (the country version of Apple Music your account
+              uses), and, for each Treefort artist in your lists, that artist's most popular songs in the Apple Music catalogue.
+              It reads nothing from your library for this.
+            </p>
+            <p>
+              <strong>What it writes:</strong> one new playlist in your Apple Music library, with the playlist's name and
+              description (made by Fortcast) and those songs. Fortcast sends Apple the artist ids and song ids it needs for
+              this. It changes nothing else in your account, and it cannot rename or delete the playlist afterwards; you do
+              that in Apple Music.
+            </p>
+            <p>
+              <strong>What it stores:</strong> nothing. The Music User Token is held in memory for that one run, and Fortcast
+              signs out of Apple Music and removes everything MusicKit JS left in this site's storage as soon as the run ends,
+              whether it worked or not. The storefront, the songs and the playlist are not kept. If a Spotify library is
+              connected, Fortcast does not offer an Apple Music playlist at all.
             </p>
           </div>
 
@@ -305,8 +332,9 @@
             <h2>What leaves your browser</h2>
             <p>
               Requests go straight from your browser to Spotify and to Google and YouTube, using your own login, to Apple
-              when you connect Apple Music. They do not pass through a server of ours. The Apple Music
-              import also sends Fortcast's own Apple developer token, which identifies Fortcast to Apple, not you.
+              when you connect Apple Music or make an Apple Music playlist. They do not pass through a server of ours. The
+              Apple Music import and playlist also send Fortcast's own Apple developer token, which identifies Fortcast to
+              Apple, not you.
             </p>
             <p>
               "Share my picks" makes a link that holds only the Treefort picks you choose to share, written in the link itself.

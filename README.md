@@ -22,7 +22,7 @@ Fortcast (https://fortcast.app) helps you find your acts at [Treefort Music Fest
 
 ## Privacy First
 
-All processing happens **client-side in your browser**. Fortcast has no backend, no database, no cookies, and no advertising or cross-site tracking. Anonymous, cookieless page-visit counts are collected with Cloudflare Web Analytics. What Fortcast reads from Spotify, YouTube and Apple Music never leaves your device; it changes nothing in any of these accounts, except to make a Spotify playlist when you ask for one. The Spotify and Google access tokens are held in memory only, and Fortcast signs out of Apple Music as soon as each Apple Music import ends.
+All processing happens **client-side in your browser**. Fortcast has no backend, no database, no cookies, and no advertising or cross-site tracking. Anonymous, cookieless page-visit counts are collected with Cloudflare Web Analytics. What Fortcast reads from Spotify, YouTube and Apple Music never leaves your device; it changes nothing in any of these accounts, except to make one new playlist (in Spotify or in Apple Music) when you ask for one. The Spotify and Google access tokens are held in memory only, and Fortcast signs out of Apple Music as soon as each Apple Music import ends.
 
 What is remembered, on your device only (`localStorage`): the artists you added and which listening service you chose. Artists from YouTube Music are kept with the time of the import and removed after 30 days, as YouTube's rules require; artists from your Spotify library are removed after 30 days too; your YouTube playlists themselves are never stored. Artists from Apple Music are kept like the others (names, and Apple Music ids only for lineup artists). "Forget my data" clears all of it.
 
@@ -52,7 +52,7 @@ The YouTube Music import uses the YouTube API Services: by using it you agree to
 
 ### Optional: connect Apple Music
 
-Choose "Connect Apple Music", press Continue, then "Sign in to Apple Music": Apple shows its own sign-in window in a pop-up (allow pop-ups for the site if your browser asks). You need an Apple Music subscription, and there is no setup. Fortcast reads only the list of artists in your Apple Music library and changes nothing in your Apple Music account. Artists that Apple Music links to its catalogue match the lineup by their Apple Music id; the others match by name and are marked "unconfirmed". MusicKit JS, Apple's sign-in script, is loaded from Apple only when you press Continue. It keeps its sign-in in the site's storage, so Fortcast signs out and removes it as soon as the import ends; Refresh signs in again.
+Choose "Connect Apple Music", press Continue, then "Sign in to Apple Music": Apple shows its own sign-in window in a pop-up (allow pop-ups for the site if your browser asks). You need an Apple Music subscription, and there is no setup. Fortcast reads only the list of artists in your Apple Music library and changes nothing in your Apple Music account unless you ask it to make a playlist, which adds one new playlist and nothing else. Artists that Apple Music links to its catalogue match the lineup by their Apple Music id; the others match by name and are marked "unconfirmed". MusicKit JS, Apple's sign-in script, is loaded from Apple only when you press Continue. It keeps its sign-in in the site's storage, so Fortcast signs out and removes it as soon as the import ends; Refresh signs in again.
 
 ## Lineup Data
 

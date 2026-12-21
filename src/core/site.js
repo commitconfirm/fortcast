@@ -75,6 +75,25 @@ export function spotifyConnectionOpen({ isPublic, requested, answered }) {
   return Boolean(isPublic || requested || answered);
 }
 
+/**
+ * Whether the page was opened with the review flag (?appleplaylist=1), which offers "Make an Apple Music playlist"
+ * while APPLE_PLAYLIST_PUBLIC is false.
+ * @param {string} search location.search
+ * @returns {boolean}
+ */
+export function applePlaylistPreviewRequested(search) {
+  return new URLSearchParams(search || '').get('appleplaylist') === '1';
+}
+
+/**
+ * Whether the Apple Music playlist feature is open: to every visitor, or on a page opened with the review flag.
+ * @param {{ isPublic: boolean, requested: boolean }} p
+ * @returns {boolean}
+ */
+export function applePlaylistOpen({ isPublic, requested }) {
+  return Boolean(isPublic || requested);
+}
+
 /** How long before its expiry the Apple Music developer token is treated as expired (an import must not outlive it). */
 export const APPLE_TOKEN_MARGIN_MS = 10 * 60 * 1000;
 

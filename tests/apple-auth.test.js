@@ -123,6 +123,19 @@ describe('prepareMusicKit, authorizeAppleMusic and signOutAppleMusic', () => {
     expect(APP.name).toBe('Fortcast');
   });
 
+  it('configures MusicKit once when Continue is pressed twice quickly', async () => {
+    let configured = 0;
+    const inst = {};
+    const page = fakePage(({ win, fire }) => {
+      win.MusicKit = { configure: async () => { configured++; await new Promise((r) => setTimeout(r, 5)); return inst; } };
+      fire('musickitloaded');
+    });
+    const env = { doc: page.doc, win: page.win };
+    const [a, b] = await Promise.all([prepareMusicKit('DEV', env), prepareMusicKit('DEV', env)]);
+    expect(a).toBe(b);
+    expect(configured).toBe(1);
+  });
+
   it('calls authorize synchronously and resolves with the user token', async () => {
     let called = false;
     const inst = { authorize: () => ((called = true), Promise.resolve('USER-TOKEN')) };
