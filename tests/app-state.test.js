@@ -726,6 +726,10 @@ describe('serviceForImport', () => {
   it('changes nothing when the visitor already has a saved service', () => {
     for (const id of ['spotify', 'youtube', 'apple']) expect(serviceForImport(id, true)).toBeNull();
   });
+  it('changes nothing when another library is already connected', () => {
+    for (const id of ['spotify', 'youtube', 'apple']) expect(serviceForImport(id, false, true)).toBeNull();
+    expect(serviceForImport('youtube', false, false)).toBe('youtubeMusic');
+  });
   it('ignores sources that are not a library', () => {
     for (const id of ['typed', 'picked', '', undefined, '__proto__']) expect(serviceForImport(id, false)).toBeNull();
   });

@@ -20,13 +20,14 @@ const LIBRARY_SERVICES = { spotify: 'spotify', youtube: 'youtubeMusic', apple: '
 
 /**
  * The listen service a finished library import switches to: that library's own service, but only while the visitor has
- * no saved service. The switch saves the service, so it happens at most once.
+ * no saved service and no other library is connected (so it was the first). The switch saves the service, so it happens at most once.
  * @param {string} sourceId pool source id of the import: 'spotify', 'youtube' or 'apple'
  * @param {boolean} hasSavedService whether a service choice is already stored
+ * @param {boolean} [otherLibraryConnected] whether another library's artists are already in the pool
  * @returns {string|null} a service id, or null to leave the service alone
  */
-export function serviceForImport(sourceId, hasSavedService) {
-  if (hasSavedService || !Object.hasOwn(LIBRARY_SERVICES, sourceId)) return null;
+export function serviceForImport(sourceId, hasSavedService, otherLibraryConnected = false) {
+  if (hasSavedService || otherLibraryConnected || !Object.hasOwn(LIBRARY_SERVICES, sourceId)) return null;
   return LIBRARY_SERVICES[sourceId];
 }
 

@@ -77,7 +77,7 @@ YouTube Music artists are removed from the saved pool 30 days after their import
 _Avoid_: Timeout, session
 
 **Listen service**:
-The streaming service the visitor says they listen on, which decides which listen link is shown first. The first library a visitor connects sets it, unless they have already chosen one.
+The streaming service the visitor says they listen on, which decides which listen link is shown first. The first library a visitor connects sets it, unless they have already chosen one or another library is already connected.
 _Avoid_: Platform, provider
 
 ### Results

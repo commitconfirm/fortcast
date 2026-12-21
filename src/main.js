@@ -366,11 +366,12 @@ function renderServices() {
 
 /**
  * After a library import that added artists: the first library a visitor connects sets "I listen on", unless they
- * already have a saved service. Saving it is what makes this happen once.
+ * already have a saved service and no other library is connected. Saving it is what makes this happen once.
  * @returns {string} the sentence to add to the import's message ('' when nothing changed or the service was already it)
  */
 function followImport(sourceId) {
-  const service = serviceForImport(sourceId, store.hasSavedService());
+  const other = [SPOTIFY, YOUTUBE, APPLE].some((id) => id !== sourceId && libraryCount(app.pool, id) > 0);
+  const service = serviceForImport(sourceId, store.hasSavedService(), other);
   if (!service) return '';
   const changed = service !== app.service;
   store.saveService(service);
