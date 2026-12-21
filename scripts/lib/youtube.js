@@ -29,6 +29,7 @@ import {
   YT_MAX_PLAYLISTS,
   YT_MIN_INTERVAL_MS,
   YT_MIN_OWNED_VIDEOS,
+  YT_PARTIAL_RECHECK_DAYS,
   YT_MIN_TITLE_CHARS,
   YT_REFRESH_AFTER_DAYS,
   YT_RESEARCH_AFTER_DAYS,
@@ -252,6 +253,7 @@ export function applyRefresh(records, body, date) {
       r.ytTopic.verified = date;
       kept++;
     } else {
+      if (r.ytTopic.source === 'playlist') delete r.ytPlaylistPass; // examine the artist again
       delete r.ytTopic;
       delete r.ytTopicSearch;
       removed++;
@@ -263,7 +265,7 @@ export function applyRefresh(records, body, date) {
 /**
  * Search for one artist and record the outcome on the record. Throws (record unchanged) when anything fails.
  * @param {object} record
- * @param {object} deps {known(record): Promise<known>, search(name): Promise<object>, sharedFor(record): set-like, or shared}
+ * @param {object} deps {known(record): Promise<known>, search(name): Promise<object>, sharedFor(record): set-like, or shared, claim?(record, id)}
  * @param {string} date
  * @returns {Promise<{searched: boolean, decision?: object}>} searched false: no known titles, nothing spent, nothing recorded
  */
@@ -277,8 +279,10 @@ export async function findTopicChannel(record, deps, date) {
     return { channelId: c.channelId, hits: h.ids, sources: h.sources };
   });
   const decision = decide(candidates, known.total);
-  record.ytTopicSearch = { searched: date, result: decision.status, ...(decision.status === 'ambiguous' && { candidates: decision.candidates }) };
-  if (decision.status === 'accepted') {
+  // An id another artist holds is not accepted (deps.claim); both artists lose an id they would share.
+  const claim = decision.status === 'accepted' && deps.claim ? deps.claim(record, decision.channelId) : 'ok';
+  record.ytTopicSearch = { searched: date, result: claim === 'ok' ? decision.status : claim, ...(decision.status === 'ambiguous' && { candidates: decision.candidates }) };
+  if (decision.status === 'accepted' && claim === 'ok') {
     record.ytTopic = { id: decision.channelId, source: 'search', found: date, verified: date, hits: decision.hits, evidence: decision.evidence };
   }
   return { searched: true, decision };
@@ -287,20 +291,28 @@ export async function findTopicChannel(record, deps, date) {
 // ---------------------------------------------------------------- playlist pass
 
 const RELEASE_TITLE = /\b(albums?|eps?|singles?|discography|releases?|lps?|(?:19|20)\d{2})\b/i;
+// A playlist of other people's songs or a personal list, not the artist's own releases.
+const NOT_RELEASE_TITLE = /\b(favou?rites?|covers?|likes?|liked|mix(?:es)?|radio|inspiration|playlists?)\b/i;
+const nameInTitle = (title, name) => {
+  const key = normalizeName(name);
+  return key !== '' && ` ${normalizeName(title)} `.includes(` ${key} `);
+};
+
+/** True when a playlist title suggests the artist's own releases (album, EP, single, discography, release, a year or the artist's name) and not a personal list (favourites, covers, likes, mix, radio, inspiration, "playlist"). */
+export const isReleasePlaylist = (title, name) => !NOT_RELEASE_TITLE.test(title) && (RELEASE_TITLE.test(title) || nameInTitle(title, name));
 
 /**
- * The playlists of an artist's own channel worth scanning: at most YT_MAX_PLAYLISTS, those whose title suggests
- * releases (album, EP, single, discography, release, a year, the artist's name) first, the rest in the API's order.
+ * The playlists of an artist's own channel worth scanning: at most YT_MAX_PLAYLISTS, release-like ones first, the rest
+ * in the API's order. The artist's name must match as whole words.
  * @param {object} body playlists.list answer
  * @param {string} name the artist
  * @returns {{id: string, title: string}[]}
  */
 export function orderPlaylists(body, name) {
-  const key = normalizeName(name);
   const all = (Array.isArray(body?.items) ? body.items : [])
     .filter((p) => typeof p?.id === 'string' && p.id)
     .map((p) => ({ id: p.id, title: decodeEntities(p.snippet?.title) }));
-  const preferred = (p) => RELEASE_TITLE.test(p.title) || (key !== '' && normalizeName(p.title).includes(key));
+  const preferred = (p) => isReleasePlaylist(p.title, name);
   return [...all.filter(preferred), ...all.filter((p) => !preferred(p))].slice(0, YT_MAX_PLAYLISTS);
 }
 
@@ -325,17 +337,15 @@ export function topicVideosIn(items, name, owned) {
 /**
  * Accept a channel from the playlist pass or say why not. Pure. `owned` holds only channels titled exactly
  * "<Artist> - Topic". Accepted only when exactly one such channel exists (a second, even with one video, makes it
- * ambiguous), it owns at least YT_MIN_OWNED_VIDEOS distinct videos and no other lineup artist holds its id.
+ * ambiguous) and it owns at least YT_MIN_OWNED_VIDEOS distinct videos. Corroboration and id uniqueness are separate steps.
  * @param {Map<string, Map<string, string>>} owned
- * @param {(channelId: string) => boolean} taken true when a different lineup artist already has this id
- * @returns {{status: 'accepted', channelId: string, videos: number} | {status: 'ambiguous', candidates: number} | {status: 'no-topic'|'one-video'|'taken'}}
+ * @returns {{status: 'accepted', channelId: string, videos: number} | {status: 'ambiguous', candidates: number} | {status: 'no-topic'|'one-video'}}
  */
-export function decidePlaylistPass(owned, taken) {
+export function decidePlaylistPass(owned) {
   if (owned.size === 0) return { status: 'no-topic' };
   if (owned.size > 1) return { status: 'ambiguous', candidates: owned.size };
   const [[channelId, videos]] = [...owned];
   if (videos.size < YT_MIN_OWNED_VIDEOS) return { status: 'one-video' };
-  if (taken(channelId)) return { status: 'taken' };
   return { status: 'accepted', channelId, videos: videos.size };
 }
 
@@ -349,82 +359,151 @@ export function usedYoutubeIds(records, ov) {
   return used;
 }
 
+const CONFLICT = -1; // marks an id two artists both wanted: nobody gets it
+
+/**
+ * One id for one artist, whatever the pass or the order. The returned function says whether an artist may take an id:
+ * 'ok' (and the claim is recorded), 'taken' (an override, MusicBrainz or festival id of another artist holds it: the
+ * newcomer loses), or 'conflict' (another artist holds it from this stage's own passes: that artist loses it too, its
+ * id is removed and both get a conflict marker; nobody else can take it this run). The caller marks the newcomer.
+ * @param {{records: object[], ov: (r: object) => object, used: Map<string, Set<number>>, date: string}} args
+ * @returns {(record: object, id: string) => 'ok'|'taken'|'conflict'}
+ */
+export function makeClaimer({ records, ov, used, date }) {
+  const byN = new Map(records.map((r) => [r.n, r]));
+  return (record, id) => {
+    const holders = [...(used.get(id) ?? [])].filter((n) => n !== record.n);
+    if (!holders.length) {
+      (used.get(id) ?? used.set(id, new Set()).get(id)).add(record.n);
+      return 'ok';
+    }
+    const real = holders.filter((n) => n !== CONFLICT).map((n) => byN.get(n));
+    if (real.some((h) => !h || hasOtherYoutubeMusicId(h, ov(h)) || h.ytTopic?.id !== id)) return 'taken';
+    for (const h of real) {
+      if (h.ytTopic.source === 'playlist') h.ytPlaylistPass = { examined: date, result: 'conflict' };
+      else h.ytTopicSearch = { searched: date, result: 'conflict' };
+      delete h.ytTopic;
+    }
+    used.set(id, new Set([CONFLICT]));
+    return 'conflict';
+  };
+}
+
 const festivalYoutubeLink = (record) => (typeof record.festival?.links?.youtube === 'string' ? record.festival.links.youtube : null);
 
-/** True when the playlist pass should look at this artist: a festival YouTube link it can follow, no id from anywhere, not looked at within YT_REFRESH_AFTER_DAYS. */
+/** True when the playlist pass should look at this artist: a festival YouTube link it can follow, no id from anywhere, not looked at within YT_REFRESH_AFTER_DAYS (YT_PARTIAL_RECHECK_DAYS after a partial view). */
 export function needsYoutubePlaylistPass(record, override, date) {
   if (record.removed || hasOtherYoutubeMusicId(record, override) || record.ytTopic) return false;
   const link = festivalYoutubeLink(record);
   if (!link || !parseChannelUrl(link)) return false;
   const p = record.ytPlaylistPass;
-  return !p || daysBetween(p.examined, date) >= YT_REFRESH_AFTER_DAYS;
+  return !p || daysBetween(p.examined, date) >= (p.partial ? YT_PARTIAL_RECHECK_DAYS : YT_REFRESH_AFTER_DAYS);
 }
+
+// A 4xx from YouTube about the artist's own channel is an answer (it is gone or not readable), not a failed call.
+const isClientAnswer = (err) => !err?.abort && err?.status >= 400 && err?.status < 500 && err.status !== 429;
 
 /**
  * The first-pass lookup for one artist: read the artist's own playlists and accept the Topic channel that owns their
- * tracks (see decidePlaylistPass). Throws, record unchanged, when any call fails. Costs 1 unit for a handle or user
- * link, 1 for the playlists and 1 per playlist scanned (at most YT_MAX_PLAYLISTS, first page of 50 items each).
+ * tracks (see decidePlaylistPass). Throws, record unchanged, on a network error or 5xx. A dead channel, an unresolvable
+ * handle or any other 4xx about the channel is recorded as `no-channel`. Costs 1 unit for a handle or user link, 1 for
+ * the playlists and 1 per playlist scanned (at most YT_MAX_PLAYLISTS, first page of 50 items each); every selected
+ * playlist is scanned (a rival channel in a later one makes the artist ambiguous).
+ * Acceptance also needs corroboration: with known titles at least one title hit among the channel's tracks; without
+ * any, at least 2 of its videos in release-like playlists. `result` says why not (no-evidence).
  * @param {object} record
- * @param {object} deps {api, taken(channelId), knownPeek?(record)}; knownPeek (cache only) adds a title-hit count, never required
- * @returns {Promise<{examined: boolean, decision?: object}>} examined false: the link could not be resolved, nothing recorded
+ * @param {object} deps {api, known?(record), shared?(record), claim?(record, id)}
+ * @returns {Promise<{examined: boolean, decision?: object}>} examined false: not a link this pass can follow, nothing recorded
  */
 export async function findTopicFromPlaylists(record, deps, date) {
   const target = parseChannelUrl(festivalYoutubeLink(record) ?? '');
   if (!target) return { examined: false };
+  const mark = (status, extra = {}) => {
+    record.ytPlaylistPass = { examined: date, result: status, ...extra };
+    return { examined: true, decision: { status, ...extra } };
+  };
   let channelId = target.value;
-  if (target.kind !== 'id') {
-    const body = target.kind === 'handle' ? await deps.api.channelByHandle(target.value) : await deps.api.channelByUsername(target.value);
-    channelId = body?.items?.[0]?.id;
-    if (typeof channelId !== 'string' || !channelId) return { examined: false };
+  let list;
+  try {
+    if (target.kind !== 'id') {
+      const body = target.kind === 'handle' ? await deps.api.channelByHandle(target.value) : await deps.api.channelByUsername(target.value);
+      channelId = body?.items?.[0]?.id;
+      if (typeof channelId !== 'string' || !channelId) return mark('no-channel');
+    }
+    list = await deps.api.playlistsOf(channelId);
+  } catch (err) {
+    if (isClientAnswer(err)) return mark('no-channel');
+    throw err;
   }
-  const playlists = orderPlaylists(await deps.api.playlistsOf(channelId), record.name);
+  if (!Array.isArray(list?.items)) return mark('no-channel');
+  const playlists = orderPlaylists(list, record.name);
+  // The view is partial when playlists were left unscanned or the first page was full.
+  let partial = list.items.length > playlists.length || list.items.length >= 50 || Boolean(list.nextPageToken);
   const owned = new Map();
-  let decision = { status: 'no-topic' };
+  const releaseOwned = new Map();
   for (const p of playlists) {
-    topicVideosIn((await deps.api.playlistItems(p.id))?.items, record.name, owned);
-    decision = decidePlaylistPass(owned, deps.taken);
-    if (!['no-topic', 'one-video'].includes(decision.status)) break;
+    const body = await deps.api.playlistItems(p.id);
+    if (!Array.isArray(body?.items)) {
+      partial = true; // a missing or hidden playlist is skipped, not evidence of absence
+      continue;
+    }
+    const here = new Map();
+    topicVideosIn(body.items, record.name, here);
+    for (const [ch, vids] of here) {
+      for (const [v, t] of vids) {
+        (owned.get(ch) ?? owned.set(ch, new Map()).get(ch)).set(v, t);
+        if (isReleasePlaylist(p.title, record.name)) (releaseOwned.get(ch) ?? releaseOwned.set(ch, new Set()).get(ch)).add(v);
+      }
+    }
+    if (decidePlaylistPass(owned).status === 'ambiguous') break;
   }
-  record.ytPlaylistPass = { examined: date, result: decision.status, ...(decision.status === 'ambiguous' && { candidates: decision.candidates }) };
-  if (decision.status === 'accepted') {
-    record.ytTopic = { id: decision.channelId, source: 'playlist', found: date, verified: date, videos: decision.videos };
-    const known = deps.knownPeek ? await deps.knownPeek(record) : null;
-    if (known && known.total > 0) record.ytTopic.titleHits = candidateHits([...owned.get(decision.channelId).values()], known, new Set(), record.name).ids.length;
+  const decision = decidePlaylistPass(owned);
+  if (decision.status === 'ambiguous') return mark('ambiguous', { candidates: decision.candidates });
+  if (decision.status !== 'accepted') return mark(decision.status, partial ? { partial: true } : {});
+  const known = deps.known ? await deps.known(record) : null;
+  let titleHits;
+  if (known && known.total > 0) {
+    titleHits = candidateHits([...owned.get(decision.channelId).values()], known, deps.shared ? deps.shared(record) : new Set(), record.name).ids.length;
+    if (titleHits < 1) return mark('no-evidence', partial ? { partial: true } : {});
+  } else if ((releaseOwned.get(decision.channelId)?.size ?? 0) < YT_MIN_OWNED_VIDEOS) {
+    return mark('no-evidence', partial ? { partial: true } : {});
   }
-  return { examined: true, decision };
+  const claim = deps.claim ? deps.claim(record, decision.channelId) : 'ok';
+  if (claim !== 'ok') return mark(claim);
+  record.ytTopic = { id: decision.channelId, source: 'playlist', found: date, verified: date, videos: decision.videos, ...(titleHits !== undefined && { titleHits }) };
+  return mark('accepted');
 }
 
 /**
  * Run the playlist pass over the artists that need it, one after another, stopping when the "other units" budget or
- * the daily quota is spent. `save` is called while running and at the end, so progress is never lost.
- * @param {object} args {records, api, ov, used, date, save?, log?, key?, knownPeek?}; `used` is usedYoutubeIds(...), updated as ids are accepted
+ * the daily quota is spent (`stopped.clean`) or after 3 network or 5xx failures in a row (`stopped`, not clean). `save`
+ * is called while running and at the end, so progress is never lost. A dead channel is an answer, never a failure.
+ * @param {object} args {records, api, ov, used, date, save?, log?, key?, known?, shared?, claim?}; `used` is usedYoutubeIds(...)
  */
-export async function runPlaylistPass({ records, api, ov, used, date, save = () => {}, log = () => {}, key = '', knownPeek }) {
+export async function runPlaylistPass({ records, api, ov, used, date, save = () => {}, log = () => {}, key = '', known, shared, claim }) {
   const todo = records.filter((r) => needsYoutubePlaylistPass(r, ov(r), date));
-  const tally = { eligible: todo.length, examined: 0, accepted: 0, ambiguous: 0, failed: 0, notReached: 0, stopped: null };
+  const tally = { eligible: todo.length, examined: 0, accepted: 0, ambiguous: 0, noChannel: 0, failed: 0, notReached: 0, stopped: null };
   if (!todo.length) return tally;
+  const claimer = claim ?? makeClaimer({ records, ov, used, date });
   const result = await processItems(
     todo,
     async (record) => {
-      const taken = (id) => [...(used.get(id) ?? [])].some((n) => n !== record.n);
-      const res = await findTopicFromPlaylists(record, { api, taken, knownPeek }, date);
+      const res = await findTopicFromPlaylists(record, { api, known, shared, claim: claimer }, date);
       if (!res.examined) return;
       tally.examined++;
-      if (res.decision.status === 'accepted') {
-        tally.accepted++;
-        (used.get(record.ytTopic.id) ?? used.set(record.ytTopic.id, new Set()).get(record.ytTopic.id)).add(record.n);
-      }
+      if (res.decision.status === 'accepted') tally.accepted++;
       if (res.decision.status === 'ambiguous') tally.ambiguous++;
+      if (res.decision.status === 'no-channel') tally.noChannel++;
     },
     {
       save,
       onError: (r, err) => {
         log(`  playlist pass, ${r.name}: ${redactKey(err.message, key)}`);
         if (err.abort) tally.stopped = err;
+        else tally.failed++;
       },
     }
   );
-  tally.failed = result.failed.length - (tally.stopped ? 1 : 0);
   tally.notReached = result.notReached.length;
   if (result.aborted && !tally.stopped) tally.stopped = new ApiError(result.aborted, { abort: true });
   return tally;
@@ -467,14 +546,14 @@ export function createBudget({ searches, otherUnits }) {
 
 /**
  * Judge a YouTube answer for one endpoint. A spent quota or a bad key stops the stage (thrown, never cached).
- * 200 is an answer; 404 is an answer only for playlistItems (a hidden or missing playlist), for no other endpoint.
+ * 200 is an answer; 404 is an answer only for playlistItems and playlists (a hidden or missing playlist, a dead channel), for no other endpoint.
  * @param {string} endpoint
  * @param {{requireItems?: boolean}} [opts] requireItems: a 200 must carry an `items` array
  */
 export const youtubeClassifier = (endpoint, { requireItems = false } = {}) => (status, body) => {
   if (body === null) return 'retry';
   if (status === 200) return requireItems && !Array.isArray(body?.items) ? 'fail' : 'ok';
-  if (status === 404 && endpoint === 'playlistItems') return 'ok';
+  if (status === 404 && (endpoint === 'playlistItems' || endpoint === 'playlists')) return 'ok';
   const reason = body?.error?.errors?.[0]?.reason ?? body?.error?.status ?? '';
   if (QUOTA_REASONS.has(reason) || status === 429) throw new StageStop(`YouTube quota reached (${reason || `HTTP ${status}`}); progress is saved, run again after midnight Pacific`);
   if (FATAL_REASONS.has(reason)) throw new ApiError(`YouTube refused the request (HTTP ${status}, ${reason})`, { status, abort: true });
@@ -551,9 +630,9 @@ export function createYouTubeApi({ apiKey, budget, cacheDir = null, date = '', f
     channels: async (ids, { fresh = false } = {}) => (await call('channels', { part: 'snippet', id: ids.join(',') }, { fresh, requireItems: true })).body,
     channelByHandle: async (handle) => (await call('channels', { part: 'contentDetails', forHandle: handle })).body,
     channelByUsername: async (user) => (await call('channels', { part: 'contentDetails', forUsername: user })).body,
-    /** playlistItems.list: 1 unit; a missing playlist answers 404 and gives an empty body */
-    /** playlists.list for one channel, first page of 50: 1 unit. The answer must carry an items list. */
+    /** playlists.list for one channel, first page of 50: 1 unit. A 200 must carry an items list; a dead channel (404) gives a body without one. */
     playlistsOf: async (channelId) => (await call('playlists', { part: 'snippet', channelId, maxResults: '50' }, { requireItems: true })).body,
+    /** playlistItems.list: 1 unit; a missing playlist answers 404 and gives an empty body */
     playlistItems: async (playlistId, pageToken) =>
       (await call('playlistItems', { part: 'snippet', maxResults: '50', playlistId, ...(pageToken && { pageToken }) })).body,
   };

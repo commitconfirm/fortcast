@@ -28,6 +28,7 @@ import {
   createBudget,
   createYouTubeApi,
   findTopicChannel,
+  makeClaimer,
   runPlaylistPass,
   usedYoutubeIds,
   hasOtherYoutubeMusicId,
@@ -80,6 +81,7 @@ async function main() {
   // An id MusicBrainz or an override now supplies replaces one this stage found.
   for (const r of active) {
     if (r.ytTopic && hasOtherYoutubeMusicId(r, ov(r))) {
+      if (r.ytTopic.source === 'playlist') delete r.ytPlaylistPass;
       delete r.ytTopic;
       changed = true;
     }
@@ -118,44 +120,6 @@ async function main() {
     return buildKnown(mbTitles, videos, record.name);
   };
 
-  // 2. First pass, no search: the artist's own playlists. Draws on the other-units budget.
-  let passStop = null;
-  if (!stopped) {
-    const pass = await runPlaylistPass({
-      records: active,
-      api,
-      ov,
-      used: usedYoutubeIds(active, ov),
-      date,
-      key,
-      log: console.log,
-      save: () => {
-        state.lastUpdated = today();
-        saveState(state);
-      },
-      knownPeek: async (r) => titlesOf(r, mbPeek, cacheApi),
-    });
-    if (pass.eligible) {
-      console.log(`YouTube playlist pass: ${pass.eligible} artist(s) with a festival YouTube link and no id; looked at ${pass.examined}, accepted ${pass.accepted}, ambiguous ${pass.ambiguous}, failed ${pass.failed}, not reached ${pass.notReached}`);
-      changed = true;
-    }
-    passStop = pass.stopped;
-  }
-  if (passStop) {
-    console.log(`  stopped: ${redactKey(passStop.message, key)}`);
-    console.log(`  used: ${budget.used.searches} of ${budget.limits.searches} searches, ${budget.used.other} of ${budget.limits.otherUnits} other units, ${budget.units()} units in all; from cache ${api.stats.cached}`);
-    if (!passStop.clean) process.exit(1);
-    return;
-  }
-  if (playlistsOnly) {
-    console.log(`  used: ${budget.used.searches} of ${budget.limits.searches} searches, ${budget.used.other} of ${budget.limits.otherUnits} other units, ${budget.units()} units in all; from cache ${api.stats.cached}`);
-    return;
-  }
-
-  // 3. Search.
-  const todo = active.filter((r) => needsYoutubeSearch(r, ov(r), date));
-  console.log(`YouTube: ${todo.length} artist(s) without an id to look at; search budget ${budget.limits.searches}, other units ${budget.limits.otherUnits}`);
-
   const owners = titleOwners(
     await Promise.all(active.map(async (r) => ({ n: r.n, keys: (await titlesOf(r, mbPeek, cacheApi)).keys })))
   );
@@ -164,6 +128,8 @@ async function main() {
   console.log(`YouTube: shared-title check built from cached titles of ${active.length - uncached} artist(s) (${uncached} with a MusicBrainz id or official channel have no cached titles yet and add nothing)`);
 
   const knownCache = new Map();
+  const used = usedYoutubeIds(active, ov);
+  const claim = makeClaimer({ records: active, ov, used, date });
   const deps = {
     known: async (record) => {
       if (!knownCache.has(record.n)) knownCache.set(record.n, await titlesOf(record, mbGet, api));
@@ -171,7 +137,53 @@ async function main() {
     },
     search: (name) => api.searchVideos(`${name} - Topic`),
     sharedFor: (record) => sharedWith(owners, record.n),
+    claim,
   };
+
+
+  // 2. First pass, no search: the artist's own playlists. Draws on the other-units budget.
+  let passStop = null;
+  if (!stopped) {
+    const pass = await runPlaylistPass({
+      records: active,
+      api,
+      ov,
+      used,
+      claim,
+      date,
+      key,
+      log: console.log,
+      save: () => {
+        state.lastUpdated = today();
+        saveState(state);
+      },
+      known: deps.known,
+      shared: deps.sharedFor,
+    });
+    if (pass.eligible) {
+      console.log(`YouTube playlist pass: ${pass.eligible} artist(s) with a festival YouTube link and no id; looked at ${pass.examined}, accepted ${pass.accepted}, ambiguous ${pass.ambiguous}, dead or unreadable channels ${pass.noChannel}, failed ${pass.failed}, not reached ${pass.notReached}`);
+      changed = true;
+    }
+    passStop = pass.stopped;
+  }
+  const usedLine = () => console.log(`  used: ${budget.used.searches} of ${budget.limits.searches} searches, ${budget.used.other} of ${budget.limits.otherUnits} other units, ${budget.units()} units in all; from cache ${api.stats.cached}`);
+  if (passStop?.clean) {
+    // The budget or the daily quota is spent: the search needs the same allowance for its known titles, so it is skipped.
+    console.log(`  stopped: ${redactKey(passStop.message, key)}`);
+    console.log('  the search pass was skipped because the playlist pass used the budget (or the quota); progress is saved, run again later');
+    usedLine();
+    return;
+  }
+  if (passStop) console.log(`  playlist pass stopped early (${redactKey(passStop.message, key)}); progress is saved and the search pass still runs`);
+  if (playlistsOnly) {
+    usedLine();
+    if (passStop) process.exit(1);
+    return;
+  }
+
+  // 3. Search.
+  const todo = active.filter((r) => needsYoutubeSearch(r, ov(r), date));
+  console.log(`YouTube: ${todo.length} artist(s) without an id to look at; search budget ${budget.limits.searches}, other units ${budget.limits.otherUnits}`);
 
   let notSearched = 0;
   let clean = null;
@@ -205,7 +217,7 @@ async function main() {
     console.log(`  stopped: ${redactKey((clean ?? stopped).message, key)}`);
     return;
   }
-  if (stopped || result.aborted || result.failed.length) {
+  if (stopped || passStop || result.aborted || result.failed.length) {
     console.error(`\n${result.failed.length} failed${result.aborted ? `; stopped: ${redactKey(result.aborted, key)}` : ''}. Run again to continue.`);
     process.exit(1);
   }
