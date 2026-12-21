@@ -6,7 +6,7 @@
  * Nothing here ever writes, logs or throws a URL without `redact()` having removed credentials.
  */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseRetryAfter } from './lineup-pipeline.js';
 
@@ -14,6 +14,13 @@ const SECRET_PARAM = /\b(api_key|access_token|client_secret|client_id|token)=[^&
 
 /** @param {unknown} text @returns {string} text with credential query parameters blanked */
 export const redact = (text) => String(text).replace(SECRET_PARAM, '$1=REDACTED');
+
+/** Readable, credential-free text for an API's `error` field (a string, or an object such as Google's or Spotify's). */
+export function errorText(error) {
+  if (typeof error === 'string' || typeof error === 'number') return String(error);
+  if (error && typeof error === 'object') return String(error.errors?.[0]?.reason ?? error.status ?? error.code ?? 'error');
+  return '';
+}
 
 export class ApiError extends Error {
   /**
@@ -50,6 +57,7 @@ const sleepReal = (ms) => new Promise((r) => setTimeout(r, ms));
  * @param {(ms:number)=>Promise<void>} [opts.sleep]
  * @param {()=>number} [opts.now]
  * @param {boolean} [opts.useCache] false = ignore existing cache entries (still writes)
+ * @param {number} [opts.maxAgeMs] cache entries older than this (by their `at` time, else the file's age) are ignored; 0 = no limit
  * @param {(msg:string)=>void} [opts.log]
  */
 export function createClient(opts) {
@@ -64,6 +72,7 @@ export function createClient(opts) {
     sleep = sleepReal,
     now = Date.now,
     useCache = true,
+    maxAgeMs = 0,
     log = () => {},
   } = opts;
   let lastStart = -Infinity;
@@ -71,12 +80,13 @@ export function createClient(opts) {
 
   const fileFor = (key) => join(cacheDir, createHash('sha1').update(key).digest('hex') + '.json');
 
-  function readCache(key, classify) {
-    if (!cacheDir || !key || !useCache) return null;
+  function readCache(key, classify, fresh = false) {
+    if (!cacheDir || !key || !useCache || fresh) return null;
     const f = fileFor(key);
     if (!existsSync(f)) return null;
     try {
       const entry = JSON.parse(readFileSync(f, 'utf8'));
+      if (maxAgeMs > 0 && now() - (typeof entry.at === 'number' ? entry.at : statSync(f).mtimeMs) > maxAgeMs) return null;
       if (classify(entry.status, entry.body) === 'ok') return entry;
     } catch {
       // unreadable entry: treat as a miss
@@ -89,18 +99,18 @@ export function createClient(opts) {
     mkdirSync(cacheDir, { recursive: true });
     const f = fileFor(key);
     const tmp = f + '.tmp';
-    writeFileSync(tmp, JSON.stringify({ key, status, body }));
+    writeFileSync(tmp, JSON.stringify({ key, status, body, at: now() }));
     renameSync(tmp, f);
   }
 
   /**
    * @param {string} url full URL (may contain credentials)
-   * @param {{cacheKey?: string, classify?: (status:number, body:any)=>'ok'|'retry'|'fail'}} [o]
+   * @param {{cacheKey?: string, classify?: (status:number, body:any)=>'ok'|'retry'|'fail', fresh?: boolean}} [o] fresh: skip the cache read
    * @returns {Promise<{status:number, body:any, cached:boolean}>}
    * @throws {ApiError}
    */
-  async function getJson(url, { cacheKey, classify = defaultClassify } = {}) {
-    const hit = readCache(cacheKey, classify);
+  async function getJson(url, { cacheKey, classify = defaultClassify, fresh = false } = {}) {
+    const hit = readCache(cacheKey, classify, fresh);
     if (hit) {
       stats.cached++;
       return { status: hit.status, body: hit.body, cached: true };
@@ -146,14 +156,20 @@ export function createClient(opts) {
         writeCache(cacheKey, res.status, body);
         return { status: res.status, body, cached: false };
       }
-      if (verdict === 'fail') throw new ApiError(`HTTP ${res.status}${body?.error ? ` (API error ${body.error})` : ''}`, { status: res.status });
-      last = body === null ? `HTTP ${res.status} with a non-JSON body` : `HTTP ${res.status}${body?.error ? ` (API error ${body.error})` : ''}`;
+      if (verdict === 'fail') throw new ApiError(`HTTP ${res.status}${body?.error ? ` (API error ${errorText(body.error)})` : ''}`, { status: res.status });
+      last = body === null ? `HTTP ${res.status} with a non-JSON body` : `HTTP ${res.status}${body?.error ? ` (API error ${errorText(body.error)})` : ''}`;
       await sleep(Math.min(30000, 1000 * 2 ** attempt));
     }
     throw new ApiError(`gave up after ${maxAttempts} attempts (last: ${last})`);
   }
 
-  return { getJson, stats };
+  /** The cached answer for a key, or null. Never touches the network. */
+  function peek(cacheKey, classify = defaultClassify) {
+    const hit = readCache(cacheKey, classify);
+    return hit ? { status: hit.status, body: hit.body, cached: true } : null;
+  }
+
+  return { getJson, peek, stats };
 }
 
 /** Last.fm: error 6 is a real "not found"; 8/11/16/29 and non-JSON are transient; other errors are fatal. */

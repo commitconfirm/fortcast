@@ -19,12 +19,17 @@ import {
   parseCandidates,
   parseChannelUrl,
   redactKey,
-  sharedTitleKeys,
+  sharedWith,
+  titleOwners,
+  searchedIdIsFresh,
+  strippedTitle,
+  videoSongKeys,
+  youtubeClassifier,
   StageStop,
-  titleKeys,
   uploadsPlaylistId,
 } from '../scripts/lib/youtube.js';
 import { buildOutputs, resolveRecord } from '../scripts/lib/build.js';
+import { errorText } from '../scripts/lib/http.js';
 
 const KEY = 'AIzaSECRETKEY1234567890';
 const UC = (c) => `UC${String(c).padEnd(22, 'x')}`;
@@ -45,10 +50,18 @@ describe('titles', () => {
     expect(isTopicTitleOf('Fat Dog (Official) - Topic', 'Fat Dog')).toBe(false);
   });
 
-  it('keeps the whole title and the title without a bracket or dash suffix, and drops short ones', () => {
-    expect(titleKeys('Idaho - Live at Palisade Studios')).toEqual(['idaho live at palisade studios', 'idaho']);
-    expect(titleKeys('Running (Remix)')).toEqual(['running remix', 'running']);
-    expect(titleKeys('Go')).toEqual([]);
+  it('strips bracketed parts and a dash suffix', () => {
+    expect(strippedTitle('Idaho - Live at Palisade Studios')).toBe('idaho');
+    expect(strippedTitle('Running (Remix)')).toBe('running');
+    expect(strippedTitle('Dream [Visualizer]')).toBe('dream');
+  });
+
+  it('reads song names from official video titles without the artist name or upload words', () => {
+    expect(videoSongKeys('Fat Dog - Running (Official Video)', 'fat dog')).toEqual(['running']);
+    expect(videoSongKeys('Lip Critic - Foo - Official Audio', 'lip critic')).toEqual(['foo']);
+    expect(videoSongKeys('Foo | Lip Critic', 'lip critic')).toEqual(['foo']);
+    expect(videoSongKeys('Lip Critic: Foo [Visualizer]', 'lip critic')).toEqual(['foo']);
+    expect(videoSongKeys('Lip Critic - Live', 'lip critic')).toEqual([]);
   });
 });
 
@@ -77,31 +90,59 @@ describe('parseCandidates', () => {
 });
 
 describe('evidence', () => {
-  it('counts MusicBrainz titles by equality of a comparable form, each song once', () => {
-    const known = buildKnown(['Bad Dog', 'Snakes', 'Vigilante', 'Running', 'King of the Slugs', 'Wither'], []);
-    const h = candidateHits(['Bad Dog', 'Snakes (Live)', 'Snakes', 'Unrelated Song', 'Go'], known);
+  const MB = ['Bad Dog', 'Snakes', 'Vigilante', 'Running', 'King of the Slugs', 'Wither', 'Dream (Remix)', 'Intro', 'Fat Dog'];
+  it('counts MusicBrainz titles by equality of stripped titles, each song once', () => {
+    const known = buildKnown(MB, [], 'Fat Dog');
+    const h = candidateHits(['Bad Dog', 'Snakes (Live)', 'Snakes', 'Unrelated Song', 'Go'], known, new Set(), 'Fat Dog');
     expect(h.ids.sort()).toEqual(['bad dog', 'snakes']);
     expect(h.sources).toEqual(['musicbrainz']);
   });
 
-  it('counts a song title found as whole words in an official-channel video title, at least 4 characters', () => {
-    const known = buildKnown([], ['Fat Dog - Running (Official Video)', 'Fat Dog - All The Same | Later with Jools', 'Fat Dog - Ra (Live)']);
-    const h = candidateHits(['Running', 'All The Same', 'Run', 'Ra', 'Runni'], known);
-    expect(h.ids.sort()).toEqual(['all the same', 'running']);
-    expect(h.sources).toEqual(['channel']);
+  it('never counts the artist name or a title of under 6 characters unless the full titles are equal', () => {
+    const known = buildKnown(['Fat Dog', 'Home', 'Home (Live)', 'Dream (Remix)', 'Dream'], [], 'Fat Dog');
+    expect(candidateHits(['Fat Dog'], known, new Set(), 'Fat Dog').ids).toEqual([]);
+    expect(candidateHits(['Fat Dog (Single)'], known, new Set(), 'Fat Dog').ids).toEqual([]);
+    expect(candidateHits(['Home'], known, new Set(), 'Fat Dog').ids).toEqual(['home']); // full titles equal
+    expect(candidateHits(['Home (Acoustic)'], known, new Set(), 'Fat Dog').ids).toEqual([]); // stripped only, under 6
+    expect(candidateHits(['Dream'], buildKnown(['Dream (Remix)'], [], 'X'), new Set(), 'X').ids).toEqual([]);
+  });
+
+  it('a namesake channel with a self-titled song and generic titles gets no hits from official videos', () => {
+    const known = buildKnown([], ['Lip Critic - Foo Bar (Official Video)', 'Lip Critic - Live', 'Lip Critic - Love (Official Audio)', 'Lip Critic - Home'], 'Lip Critic');
+    const h = candidateHits(['Lip Critic', 'Live', 'Love', 'Home', 'Audio', 'Foo Bar Baz'], known, new Set(), 'Lip Critic');
+    expect(h.ids).toEqual([]);
+    expect(candidateHits(['Foo Bar'], known, new Set(), 'Lip Critic')).toEqual({ ids: ['foo bar'], sources: ['channel'] });
+  });
+
+  it('matches official video titles by equality, not substring, and needs 6 characters', () => {
+    const known = buildKnown([], ['Fat Dog - Running Away (Official Video)', 'Fat Dog - Ra Ra Ra', 'Fat Dog - Snakes (Live at KEXP)'], 'Fat Dog');
+    expect(candidateHits(['Running'], known, new Set(), 'Fat Dog').ids).toEqual([]);
+    expect(candidateHits(['Running Away'], known, new Set(), 'Fat Dog').ids).toEqual(['running away']);
+    expect(candidateHits(['Snakes'], known, new Set(), 'Fat Dog').ids).toEqual(['snakes']);
+    expect(candidateHits(['Ra Ra Ra'], known, new Set(), 'Fat Dog').ids).toEqual(['ra ra ra']);
+    const short = buildKnown([], ['Fat Dog - Wolf', 'Fat Dog - Snake'], 'Fat Dog');
+    expect(candidateHits(['Wolf', 'Snake'], short, new Set(), 'Fat Dog').ids).toEqual([]);
   });
 
   it('reports both sources when both agree, and counts the known titles', () => {
-    const known = buildKnown(['Snakes', 'Bad Dog'], ['Fat Dog - Snakes (Official Video)']);
-    expect(known.total).toBe(3);
-    expect(candidateHits(['Snakes', 'Bad Dog'], known).sources.sort()).toEqual(['channel', 'musicbrainz']);
+    const known = buildKnown(['Snakes', 'Bad Dog'], ['Fat Dog - Snakes (Official Video)'], 'Fat Dog');
+    expect(known.total).toBe(2);
+    expect(candidateHits(['Snakes', 'Bad Dog'], known, new Set(), 'Fat Dog').sources.sort()).toEqual(['channel', 'musicbrainz']);
   });
 
-  it('does not count titles that another lineup artist also has', () => {
-    const shared = sharedTitleKeys([new Set(['intro', 'bad dog']), new Set(['intro', 'other song'])]);
-    expect([...shared]).toEqual(['intro']);
-    const known = buildKnown(['Intro', 'Bad Dog'], []);
-    expect(candidateHits(['Intro', 'Bad Dog'], known, shared).ids).toEqual(['bad dog']);
+  it('does not count titles that another lineup artist also holds, whatever the order', () => {
+    const owners = titleOwners([
+      { n: 1, keys: ['intro', 'bad dog'] },
+      { n: 2, keys: ['intro', 'other song'] },
+    ]);
+    const known = buildKnown(['Intro Song', 'Bad Dog'], [], 'Fat Dog');
+    expect(sharedWith(owners, 1).has('intro')).toBe(true);
+    expect(sharedWith(owners, 1).has('bad dog')).toBe(false); // only artist 1 holds it
+    expect(candidateHits(['Intro Song', 'Bad Dog'], known, sharedWith(owners, 1), 'Fat Dog').ids).toEqual(['intro song', 'bad dog']);
+    const owners2 = titleOwners([{ n: 1, keys: ['bad dog'] }, { n: 2, keys: ['bad dog'] }]);
+    expect(candidateHits(['Bad Dog'], known, sharedWith(owners2, 1), 'Fat Dog').ids).toEqual([]);
+    // titles of an official channel are in the owners too
+    expect(sharedWith(titleOwners([{ n: 1, keys: ['running away'] }, { n: 3, keys: ['running away'] }]), 3).has('running away')).toBe(true);
   });
 });
 
@@ -328,7 +369,7 @@ describe('the API wrapper', () => {
     expect(err).toBeInstanceOf(Error);
     expect(err.clean).toBe(true);
     expect(err.abort).toBe(true);
-    expect(budget.used.searches).toBe(0);
+    expect(budget.used.searches).toBe(1); // the attempt was sent, so it is charged
   });
 
   it('stops hard on a bad key, with the key redacted from the message', async () => {
@@ -384,5 +425,109 @@ describe('build', () => {
     expect(out.review).toContain('- Artist 1 (5 channels)');
     expect(out.lineup.artists[0].ids.youtubeMusic).toBe(UC('a'));
     expect(out.stats.youtubeStage.withoutId).toBe(2);
+  });
+});
+
+describe('review fixes', () => {
+  const D = '2027-01-10';
+  const make = (fetchImpl, budget, extra = {}) => createYouTubeApi({ apiKey: KEY, budget, fetchImpl, sleep: noSleep, date: D, ...extra });
+
+  it('counts every search attempt, a failed or retried one included, and never exceeds the budget', async () => {
+    const budget = createBudget({ searches: 2, otherUnits: 5 });
+    let n = 0;
+    const api = make(async () => (++n === 1 ? answer(500, { error: {} }) : answer(200, { items: [] })), budget);
+    await api.searchVideos('a'); // attempt 1 fails with a 500, attempt 2 answers: two charged
+    expect(budget.used.searches).toBe(2);
+    await expect(api.searchVideos('b')).rejects.toBeInstanceOf(StageStop);
+    expect(n).toBe(2);
+    const b2 = createBudget({ searches: 1, otherUnits: 5 });
+    let sent = 0;
+    const flaky = make(async () => (sent++, answer(500, { error: {} })), b2);
+    const err = await flaky.searchVideos('a').catch((e) => e);
+    expect(err).toBeInstanceOf(StageStop); // the retry would exceed the budget, so it is not sent
+    expect(sent).toBe(1);
+    expect(b2.used.searches).toBe(1);
+  });
+
+  it('answers from the cache with a budget of zero and charges nothing', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'yt-'));
+    const seed = createBudget({ searches: 1, otherUnits: 0 });
+    await make(async () => answer(200, { items: [{ snippet: {} }] }), seed, { cacheDir: dir }).searchVideos('a');
+    const zero = createBudget({ searches: 0, otherUnits: 0 });
+    const body = await make(async () => { throw new Error('no network'); }, zero, { cacheDir: dir }).searchVideos('a');
+    expect(body.items).toHaveLength(1);
+    expect(zero.used).toEqual({ searches: 0, other: 0 });
+    await expect(make(async () => answer(200, { items: [] }), zero, { cacheDir: dir }).searchVideos('other')).rejects.toBeInstanceOf(StageStop);
+  });
+
+  it('cacheOnly never sends anything and gives a null body on a miss', async () => {
+    const budget = createBudget({ searches: 0, otherUnits: 0 });
+    const api = make(async () => { throw new Error('no network'); }, budget, { cacheOnly: true, cacheDir: mkdtempSync(join(tmpdir(), 'yt-')) });
+    expect(await api.playlistItems('UUx')).toBeNull();
+    expect(budget.used).toEqual({ searches: 0, other: 0 });
+  });
+
+  it('does not reuse a cached answer older than 25 days, and a fresh call skips the cache', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'yt-'));
+    let t = Date.parse('2027-01-01T00:00:00Z');
+    let calls = 0;
+    const fetchImpl = async () => (calls++, answer(200, { items: [{ id: 'a', snippet: { title: `v${calls}` } }] }));
+    const api = () => make(fetchImpl, createBudget({ searches: 5, otherUnits: 50 }), { cacheDir: dir, now: () => t });
+    await api().channels(['a']);
+    await api().channels(['a']);
+    expect(calls).toBe(1);
+    await api().channels(['a'], { fresh: true });
+    expect(calls).toBe(2);
+    t += 26 * 86400000;
+    await api().channels(['a']);
+    expect(calls).toBe(3);
+  });
+
+  it('accepts 404 only for playlistItems and a channels answer only with an items list', () => {
+    expect(youtubeClassifier('playlistItems')(404, { error: {} })).toBe('ok');
+    expect(youtubeClassifier('channels')(404, { error: {} })).toBe('fail');
+    expect(youtubeClassifier('search')(404, { error: {} })).toBe('fail');
+    expect(youtubeClassifier('channels', { requireItems: true })(200, { kind: 'x' })).toBe('fail');
+    expect(youtubeClassifier('channels', { requireItems: true })(200, { items: [] })).toBe('ok');
+    expect(youtubeClassifier('channels')(200, { kind: 'x' })).toBe('ok'); // forHandle with no match omits items
+  });
+
+  it('a refresh that gets an error, a malformed or a mostly empty answer changes nothing', () => {
+    const mk = () => Array.from({ length: 4 }, (_, i) => ({ name: `A${i}`, ytTopic: { id: UC(`id${i}`), verified: '2026-12-01' } }));
+    const recs = mk();
+    expect(() => applyRefresh(recs, { error: { code: 404 } }, D)).toThrow();
+    expect(() => applyRefresh(recs, { items: [] }, D)).toThrow();
+    expect(() => applyRefresh(recs, { items: [{ id: UC('id0'), snippet: { title: 'A0 - Topic' } }] }, D)).toThrow();
+    expect(recs.every((r) => r.ytTopic && r.ytTopic.verified === '2026-12-01')).toBe(true);
+    const one = [{ name: 'A0', ytTopic: { id: UC('id0'), verified: '2026-12-01' } }];
+    expect(applyRefresh(one, { items: [] }, D)).toEqual({ kept: 0, removed: 1 }); // one id and an empty list: really gone
+  });
+
+  it('writes a readable error for an object error field', () => {
+    expect(errorText({ code: 403, errors: [{ reason: 'quotaExceeded' }] })).toBe('quotaExceeded');
+    expect(errorText({ status: 'PERMISSION_DENIED' })).toBe('PERMISSION_DENIED');
+    expect(errorText(6)).toBe('6');
+    expect(errorText('x')).toBe('x');
+  });
+
+  it('ships a searched id only while verified within 30 days of the build, and says so in the review', () => {
+    const t = { id: UC('s'), verified: '2026-12-01' };
+    expect(searchedIdIsFresh(t, '2026-12-31')).toBe(true);
+    expect(searchedIdIsFresh(t, '2027-01-01')).toBe(false);
+    expect(searchedIdIsFresh(t, null)).toBe(true);
+    const rec = { n: 1, id: 'a', name: 'Artist', ytTopic: t, ytTopicSearch: { searched: '2026-12-01', result: 'accepted' } };
+    expect(resolveRecord(rec, {}, '2027-01-01').ids.youtubeMusic).toBeUndefined();
+    expect(resolveRecord(rec, {}, '2026-12-20').ids.youtubeMusic).toBe(UC('s'));
+    const base = Array.from({ length: 2 }, (_, i) => ({ n: i + 1, id: `a${i}`, name: `Artist ${i}` }));
+    const out = buildOutputs({ state: { year: 2027, lastUpdated: null, lastScrape: null, artists: [{ ...base[0], ...rec, n: 1, id: 'a0', name: 'Artist 0' }, base[1]] }, overrides: {}, date: '2027-02-01' });
+    expect(out.review).toContain('1 of the accepted ids were last verified over 30 days ago and are NOT shipped');
+    expect(out.lineup.artists[0].ids.youtubeMusic).toBeUndefined();
+  });
+
+  it('the festival id outranks a searched one in the build, and the stage skips such an artist', () => {
+    const withFestival = { n: 1, id: 'a', name: 'Artist', ytTopic: { id: UC('s'), verified: D }, festival: { links: {} } };
+    expect(needsYoutubeSearch({ n: 1, name: 'Artist' }, {}, D)).toBe(true);
+    expect(needsYoutubeSearch(withFestival, {}, D)).toBe(false); // already has a searched id
+    expect(resolveRecord(withFestival, {}, D).ids.youtubeMusic).toBe(UC('s'));
   });
 });

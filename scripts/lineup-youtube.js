@@ -7,7 +7,7 @@
  * See scripts/lib/youtube.js.
  *
  * Needs YOUTUBE_API_KEY (.env.local); without it the stage says so and exits 0. Budgets (printed at the end):
- * FORTCAST_YT_SEARCH_BUDGET searches per run (default 90; the daily allowance is 100 and resets at midnight
+ * FORTCAST_YT_SEARCH_BUDGET searches per run (default 85; the daily allowance is 100 and resets at midnight
  * Pacific) and 3,000 units for everything else. A spent quota stops the stage cleanly with progress saved.
  *
  * Usage: node scripts/lineup-youtube.js [--refresh]   (--refresh: ignore cached answers)
@@ -29,7 +29,8 @@ import {
   needsYoutubeSearch,
   officialVideoTitles,
   redactKey,
-  sharedTitleKeys,
+  sharedWith,
+  titleOwners,
 } from './lib/youtube.js';
 
 let key = '';
@@ -43,11 +44,14 @@ async function main() {
   }
   const date = today();
   const refreshCache = process.argv.includes('--refresh');
+  const requested = Number.parseInt(envSetting('YT_SEARCH_BUDGET') ?? '', 10);
   const budget = createBudget({
-    searches: Math.max(0, Number.parseInt(envSetting('YT_SEARCH_BUDGET') ?? '', 10) || YT_DEFAULT_SEARCH_BUDGET),
+    searches: Number.isInteger(requested) && requested >= 0 ? requested : YT_DEFAULT_SEARCH_BUDGET,
     otherUnits: YT_OTHER_UNITS_BUDGET,
   });
   const api = createYouTubeApi({ apiKey: key, budget, cacheDir: paths.cache('youtube'), date, useCache: !refreshCache, log: console.log });
+  // Reads only what the cache already holds, for the shared-title check; never sends a request or spends budget.
+  const cacheApi = createYouTubeApi({ apiKey: key, budget: createBudget({ searches: 0, otherUnits: 0 }), cacheDir: paths.cache('youtube'), date, useCache: !refreshCache, cacheOnly: true });
   const mbClient = createClient({
     cacheDir: paths.cache('musicbrainz'),
     useCache: !refreshCache,
@@ -57,6 +61,7 @@ async function main() {
     log: console.log,
   });
   const mbGet = async (path) => (await mbClient.getJson(`https://musicbrainz.org/ws/2/${path}`, { cacheKey: path, classify: musicbrainzClassify })).body;
+  const mbPeek = async (path) => mbClient.peek(path, musicbrainzClassify)?.body ?? null;
 
   const state = loadState();
   const index = indexOverrides(loadOverrides());
@@ -79,7 +84,7 @@ async function main() {
   for (let i = 0; i < stale.length && !stopped; i += 50) {
     const batch = stale.slice(i, i + 50);
     try {
-      const body = await api.channels(batch.map((r) => r.ytTopic.id));
+      const body = await api.channels(batch.map((r) => r.ytTopic.id), { fresh: true });
       const res = applyRefresh(batch, body, date);
       refreshed = { kept: refreshed.kept + res.kept, removed: refreshed.removed + res.removed };
       changed = true;
@@ -88,33 +93,41 @@ async function main() {
       if (err.abort) stopped = err;
     }
   }
+  if (changed) {
+    state.lastUpdated = today();
+    saveState(state);
+  }
   if (stale.length) console.log(`YouTube: re-checked ${stale.length} id(s): kept ${refreshed.kept}, removed ${refreshed.removed}`);
 
   // 2. Search.
   const todo = active.filter((r) => needsYoutubeSearch(r, ov(r), date));
   console.log(`YouTube: ${todo.length} artist(s) without an id to look at; search budget ${budget.limits.searches}, other units ${budget.limits.otherUnits}`);
 
-  // Titles known per artist, gathered when the artist is reached. Titles that several lineup artists share
-  // prove nothing; the shared set grows as more artists' MusicBrainz titles are read.
-  const knownCache = new Map();
-  const mbKeySets = [];
-  const knownFor = async (record) => {
-    if (knownCache.has(record.n)) return knownCache.get(record.n);
+  // Titles known per artist. The shared-title check (titles that several lineup artists hold prove nothing) is built
+  // up front from every active artist's titles that are already in the cache, so the same cache gives the same
+  // decisions in any order and under any budget. An artist whose titles are not cached yet contributes nothing.
+  const titlesOf = async (record, mb, yt) => {
     const mbid = ov(record).mbid ?? record.mbid;
-    const mb = mbid ? await musicbrainzTitles(mbGet, mbid) : [];
     const link = (ov(record).links ?? {}).youtube ?? record.links?.youtube ?? null;
-    const videos = link ? await officialVideoTitles(api, link) : [];
-    const known = buildKnown(mb, videos);
-    mbKeySets.push(known.mb);
-    knownCache.set(record.n, known);
-    return known;
+    const mbTitles = mbid ? await musicbrainzTitles(mb, mbid) : [];
+    const videos = link ? await officialVideoTitles(yt, link) : [];
+    return buildKnown(mbTitles, videos, record.name);
   };
+  const owners = titleOwners(
+    await Promise.all(active.map(async (r) => ({ n: r.n, keys: (await titlesOf(r, mbPeek, cacheApi)).keys })))
+  );
+  const withSources = active.filter((r) => ov(r).mbid ?? r.mbid ?? (ov(r).links ?? {}).youtube ?? r.links?.youtube);
+  const uncached = (await Promise.all(withSources.map(async (r) => (await titlesOf(r, mbPeek, cacheApi)).total === 0))).filter(Boolean).length;
+  console.log(`YouTube: shared-title check built from cached titles of ${active.length - uncached} artist(s) (${uncached} with a MusicBrainz id or official channel have no cached titles yet and add nothing)`);
+
+  const knownCache = new Map();
   const deps = {
-    known: knownFor,
-    search: (name) => api.searchVideos(`${name} - Topic`),
-    get shared() {
-      return sharedTitleKeys(mbKeySets);
+    known: async (record) => {
+      if (!knownCache.has(record.n)) knownCache.set(record.n, await titlesOf(record, mbGet, api));
+      return knownCache.get(record.n);
     },
+    search: (name) => api.searchVideos(`${name} - Topic`),
+    sharedFor: (record) => sharedWith(owners, record.n),
   };
 
   let notSearched = 0;
