@@ -881,6 +881,19 @@ export function appleFailure(err) {
 // or Apple badge appear: only counts and the names of lineup artists.
 
 export const APPLE_PLAYLIST_BUTTON = 'Make an Apple Music playlist';
+export const APPLE_PLAYLIST_NOT_OFFERED = 'Making an Apple Music playlist is not available right now.';
+
+/**
+ * Whether the Apple Music playlist panel may be closed by itself because the button is no longer offered. Never while
+ * a run is going or while a result or failure is on show: an "unconfirmed" or "incomplete" outcome tells the visitor to
+ * look in their library, and stays until they close it or use "Forget my data".
+ * @param {{ offered: boolean, panelOpen: boolean, busy: boolean, outcomeShowing: boolean }} p
+ * @returns {boolean}
+ */
+export function applePlaylistPanelShouldClose({ offered, panelOpen, busy, outcomeShowing }) {
+  return !offered && panelOpen && !busy && !outcomeShowing;
+}
+
 export const APPLE_PLAYLIST_WHERE = 'Look for it under Playlists in your Apple Music library. It can take a moment to appear.';
 
 /**

@@ -34,6 +34,7 @@ export class AppleAuthError extends Error {
 
 let instance = null; // the configured MusicKit instance, once Continue has loaded it
 let loading = null;
+let preparing = null; // the in-flight prepareMusicKit, so two quick Continue clicks configure MusicKit once
 
 /**
  * Keys MusicKit wrote to a storage (by name; this site's own keys never start with "music.").
@@ -137,8 +138,13 @@ export function loadMusicKit({ doc = document, win = window, timeoutMs = LOAD_TI
  * @param {string} developerToken
  * @param {{ doc?: Document, win?: Window, timeoutMs?: number }} [env]
  */
-export async function prepareMusicKit(developerToken, env) {
-  if (instance) return instance;
+export function prepareMusicKit(developerToken, env) {
+  if (instance) return Promise.resolve(instance);
+  if (!preparing) preparing = configureMusicKit(developerToken, env).finally(() => { preparing = null; });
+  return preparing;
+}
+
+async function configureMusicKit(developerToken, env) {
   const MusicKit = await loadMusicKit(env);
   try {
     // suppressErrorDialog: MusicKit would otherwise add its own dialog markup to the page (with inline styles the CSP refuses).
@@ -204,4 +210,5 @@ export async function signOutAppleMusic({ storages } = {}) {
 export function resetAppleAuthForTests() {
   instance = null;
   loading = null;
+  preparing = null;
 }

@@ -8,7 +8,7 @@ import { applePlaylistOpen, applePlaylistPreviewRequested } from '../src/core/si
 import { AppleMusicError, RATE_RETRIES, createAppleApi } from '../src/sources/apple-music.js';
 import { ADD_BATCH_SIZE, DEFAULT_STOREFRONT, SONGS_VIEW_LIMIT, createApplePlaylist } from '../src/sources/apple-playlist.js';
 import {
-  APPLE_PLAYLIST_BUTTON, applePlaylistFailure, applePlaylistIntro, applePlaylistOffered, applePlaylistOutcome, applePlaylistProgressText,
+  APPLE_PLAYLIST_BUTTON, APPLE_PLAYLIST_NOT_OFFERED, applePlaylistPanelShouldClose, applePlaylistFailure, applePlaylistIntro, applePlaylistOffered, applePlaylistOutcome, applePlaylistProgressText,
   leftOutGroups,
 } from '../src/app/state.js';
 
@@ -329,6 +329,20 @@ describe('applePlaylistOffered', () => {
     expect(applePlaylistOffered({ ...ok, importAvailable: 'yes' })).toBe(false);
     expect(applePlaylistOffered({ ...ok, open: 1 })).toBe(false);
     expect(applePlaylistOffered({ ...ok, spotifyCount: undefined })).toBe(true);
+  });
+});
+
+describe('applePlaylistPanelShouldClose', () => {
+  const open = { offered: false, panelOpen: true, busy: false, outcomeShowing: false };
+  it('closes by itself only when nothing needs the visitor to see it', () => {
+    expect(applePlaylistPanelShouldClose(open)).toBe(true);
+    expect(applePlaylistPanelShouldClose({ ...open, offered: true })).toBe(false);
+    expect(applePlaylistPanelShouldClose({ ...open, panelOpen: false })).toBe(false);
+    expect(applePlaylistPanelShouldClose({ ...open, busy: true })).toBe(false);
+    expect(applePlaylistPanelShouldClose({ ...open, outcomeShowing: true })).toBe(false); // an unconfirmed or incomplete outcome stays
+  });
+  it('has wording for a feature that stopped being offered', () => {
+    expect(APPLE_PLAYLIST_NOT_OFFERED).toBe('Making an Apple Music playlist is not available right now.');
   });
 });
 
