@@ -19,13 +19,16 @@
 import { normalizeName } from '../../src/core/normalize.js';
 import { ApiError, createClient } from './http.js';
 import { festivalLinksFor } from './festival.js';
+import { processItems } from './stage.js';
 import {
   MB_RECORDING_PAGES,
   YT_CACHE_MAX_AGE_DAYS,
   YT_LOOSE_TITLE_CHARS,
   YT_SHIP_MAX_AGE_DAYS,
   YT_FEW_KNOWN_TITLES,
+  YT_MAX_PLAYLISTS,
   YT_MIN_INTERVAL_MS,
+  YT_MIN_OWNED_VIDEOS,
   YT_MIN_TITLE_CHARS,
   YT_REFRESH_AFTER_DAYS,
   YT_RESEARCH_AFTER_DAYS,
@@ -281,6 +284,152 @@ export async function findTopicChannel(record, deps, date) {
   return { searched: true, decision };
 }
 
+// ---------------------------------------------------------------- playlist pass
+
+const RELEASE_TITLE = /\b(albums?|eps?|singles?|discography|releases?|lps?|(?:19|20)\d{2})\b/i;
+
+/**
+ * The playlists of an artist's own channel worth scanning: at most YT_MAX_PLAYLISTS, those whose title suggests
+ * releases (album, EP, single, discography, release, a year, the artist's name) first, the rest in the API's order.
+ * @param {object} body playlists.list answer
+ * @param {string} name the artist
+ * @returns {{id: string, title: string}[]}
+ */
+export function orderPlaylists(body, name) {
+  const key = normalizeName(name);
+  const all = (Array.isArray(body?.items) ? body.items : [])
+    .filter((p) => typeof p?.id === 'string' && p.id)
+    .map((p) => ({ id: p.id, title: decodeEntities(p.snippet?.title) }));
+  const preferred = (p) => RELEASE_TITLE.test(p.title) || (key !== '' && normalizeName(p.title).includes(key));
+  return [...all.filter(preferred), ...all.filter((p) => !preferred(p))].slice(0, YT_MAX_PLAYLISTS);
+}
+
+/**
+ * Add the videos in `items` that sit on a channel titled exactly "<name> - Topic" to `owned`
+ * (channel id -> video id -> song title). Videos on any other channel are ignored.
+ * @param {object[]} items playlistItems.list items
+ * @param {string} name
+ * @param {Map<string, Map<string, string>>} owned
+ */
+export function topicVideosIn(items, name, owned) {
+  for (const it of Array.isArray(items) ? items : []) {
+    const s = it?.snippet;
+    const channelId = s?.videoOwnerChannelId;
+    const videoId = s?.resourceId?.videoId;
+    if (typeof channelId !== 'string' || typeof videoId !== 'string' || !isTopicTitleOf(s.videoOwnerChannelTitle, name)) continue;
+    if (!owned.has(channelId)) owned.set(channelId, new Map());
+    owned.get(channelId).set(videoId, decodeEntities(s.title));
+  }
+}
+
+/**
+ * Accept a channel from the playlist pass or say why not. Pure. `owned` holds only channels titled exactly
+ * "<Artist> - Topic". Accepted only when exactly one such channel exists (a second, even with one video, makes it
+ * ambiguous), it owns at least YT_MIN_OWNED_VIDEOS distinct videos and no other lineup artist holds its id.
+ * @param {Map<string, Map<string, string>>} owned
+ * @param {(channelId: string) => boolean} taken true when a different lineup artist already has this id
+ * @returns {{status: 'accepted', channelId: string, videos: number} | {status: 'ambiguous', candidates: number} | {status: 'no-topic'|'one-video'|'taken'}}
+ */
+export function decidePlaylistPass(owned, taken) {
+  if (owned.size === 0) return { status: 'no-topic' };
+  if (owned.size > 1) return { status: 'ambiguous', candidates: owned.size };
+  const [[channelId, videos]] = [...owned];
+  if (videos.size < YT_MIN_OWNED_VIDEOS) return { status: 'one-video' };
+  if (taken(channelId)) return { status: 'taken' };
+  return { status: 'accepted', channelId, videos: videos.size };
+}
+
+/** Every YouTube Music id held by an active artist, from any source: channel id -> set of artist numbers. */
+export function usedYoutubeIds(records, ov) {
+  const used = new Map();
+  for (const r of records) {
+    const ids = [r.ytTopic?.id, r.ids?.youtubeMusic, festivalLinksFor(r).ids.youtubeMusic, ov(r).ids?.youtubeMusic];
+    for (const id of ids) if (typeof id === 'string' && id) (used.get(id) ?? used.set(id, new Set()).get(id)).add(r.n);
+  }
+  return used;
+}
+
+const festivalYoutubeLink = (record) => (typeof record.festival?.links?.youtube === 'string' ? record.festival.links.youtube : null);
+
+/** True when the playlist pass should look at this artist: a festival YouTube link it can follow, no id from anywhere, not looked at within YT_REFRESH_AFTER_DAYS. */
+export function needsYoutubePlaylistPass(record, override, date) {
+  if (record.removed || hasOtherYoutubeMusicId(record, override) || record.ytTopic) return false;
+  const link = festivalYoutubeLink(record);
+  if (!link || !parseChannelUrl(link)) return false;
+  const p = record.ytPlaylistPass;
+  return !p || daysBetween(p.examined, date) >= YT_REFRESH_AFTER_DAYS;
+}
+
+/**
+ * The first-pass lookup for one artist: read the artist's own playlists and accept the Topic channel that owns their
+ * tracks (see decidePlaylistPass). Throws, record unchanged, when any call fails. Costs 1 unit for a handle or user
+ * link, 1 for the playlists and 1 per playlist scanned (at most YT_MAX_PLAYLISTS, first page of 50 items each).
+ * @param {object} record
+ * @param {object} deps {api, taken(channelId), knownPeek?(record)}; knownPeek (cache only) adds a title-hit count, never required
+ * @returns {Promise<{examined: boolean, decision?: object}>} examined false: the link could not be resolved, nothing recorded
+ */
+export async function findTopicFromPlaylists(record, deps, date) {
+  const target = parseChannelUrl(festivalYoutubeLink(record) ?? '');
+  if (!target) return { examined: false };
+  let channelId = target.value;
+  if (target.kind !== 'id') {
+    const body = target.kind === 'handle' ? await deps.api.channelByHandle(target.value) : await deps.api.channelByUsername(target.value);
+    channelId = body?.items?.[0]?.id;
+    if (typeof channelId !== 'string' || !channelId) return { examined: false };
+  }
+  const playlists = orderPlaylists(await deps.api.playlistsOf(channelId), record.name);
+  const owned = new Map();
+  let decision = { status: 'no-topic' };
+  for (const p of playlists) {
+    topicVideosIn((await deps.api.playlistItems(p.id))?.items, record.name, owned);
+    decision = decidePlaylistPass(owned, deps.taken);
+    if (!['no-topic', 'one-video'].includes(decision.status)) break;
+  }
+  record.ytPlaylistPass = { examined: date, result: decision.status, ...(decision.status === 'ambiguous' && { candidates: decision.candidates }) };
+  if (decision.status === 'accepted') {
+    record.ytTopic = { id: decision.channelId, source: 'playlist', found: date, verified: date, videos: decision.videos };
+    const known = deps.knownPeek ? await deps.knownPeek(record) : null;
+    if (known && known.total > 0) record.ytTopic.titleHits = candidateHits([...owned.get(decision.channelId).values()], known, new Set(), record.name).ids.length;
+  }
+  return { examined: true, decision };
+}
+
+/**
+ * Run the playlist pass over the artists that need it, one after another, stopping when the "other units" budget or
+ * the daily quota is spent. `save` is called while running and at the end, so progress is never lost.
+ * @param {object} args {records, api, ov, used, date, save?, log?, key?, knownPeek?}; `used` is usedYoutubeIds(...), updated as ids are accepted
+ */
+export async function runPlaylistPass({ records, api, ov, used, date, save = () => {}, log = () => {}, key = '', knownPeek }) {
+  const todo = records.filter((r) => needsYoutubePlaylistPass(r, ov(r), date));
+  const tally = { eligible: todo.length, examined: 0, accepted: 0, ambiguous: 0, failed: 0, notReached: 0, stopped: null };
+  if (!todo.length) return tally;
+  const result = await processItems(
+    todo,
+    async (record) => {
+      const taken = (id) => [...(used.get(id) ?? [])].some((n) => n !== record.n);
+      const res = await findTopicFromPlaylists(record, { api, taken, knownPeek }, date);
+      if (!res.examined) return;
+      tally.examined++;
+      if (res.decision.status === 'accepted') {
+        tally.accepted++;
+        (used.get(record.ytTopic.id) ?? used.set(record.ytTopic.id, new Set()).get(record.ytTopic.id)).add(record.n);
+      }
+      if (res.decision.status === 'ambiguous') tally.ambiguous++;
+    },
+    {
+      save,
+      onError: (r, err) => {
+        log(`  playlist pass, ${r.name}: ${redactKey(err.message, key)}`);
+        if (err.abort) tally.stopped = err;
+      },
+    }
+  );
+  tally.failed = result.failed.length - (tally.stopped ? 1 : 0);
+  tally.notReached = result.notReached.length;
+  if (result.aborted && !tally.stopped) tally.stopped = new ApiError(result.aborted, { abort: true });
+  return tally;
+}
+
 // ---------------------------------------------------------------- channel urls
 
 /** @returns {{kind: 'id'|'handle'|'user', value: string}|null} how to reach a channel from the festival's or MusicBrainz's link */
@@ -403,6 +552,8 @@ export function createYouTubeApi({ apiKey, budget, cacheDir = null, date = '', f
     channelByHandle: async (handle) => (await call('channels', { part: 'contentDetails', forHandle: handle })).body,
     channelByUsername: async (user) => (await call('channels', { part: 'contentDetails', forUsername: user })).body,
     /** playlistItems.list: 1 unit; a missing playlist answers 404 and gives an empty body */
+    /** playlists.list for one channel, first page of 50: 1 unit. The answer must carry an items list. */
+    playlistsOf: async (channelId) => (await call('playlists', { part: 'snippet', channelId, maxResults: '50' }, { requireItems: true })).body,
     playlistItems: async (playlistId, pageToken) =>
       (await call('playlistItems', { part: 'snippet', maxResults: '50', playlistId, ...(pageToken && { pageToken }) })).body,
   };

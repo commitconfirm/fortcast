@@ -10,7 +10,12 @@
  * FORTCAST_YT_SEARCH_BUDGET searches per run (default 85; the daily allowance is 100 and resets at midnight
  * Pacific) and 3,000 units for everything else. A spent quota stops the stage cleanly with progress saved.
  *
- * Usage: node scripts/lineup-youtube.js [--refresh]   (--refresh: ignore cached answers)
+ * A first pass runs before the search and needs no search: for artists with a festival YouTube link it scans the
+ * artist's own playlists for tracks owned by a channel titled exactly "<Artist> - Topic" (see findTopicFromPlaylists).
+ *
+ * Usage: node scripts/lineup-youtube.js [--refresh] [--playlists-only]
+ *   --refresh: ignore cached answers; --playlists-only: refresh ids and run the playlist pass, no searches
+ *   (FORTCAST_YT_SEARCH_BUDGET=0 also means no searches, and the playlist pass still runs)
  */
 import { envSetting, loadEnv, loadOverrides, loadState, paths, saveState, today } from './lib/store.js';
 import { indexOverrides, overrideFor } from './lib/overrides.js';
@@ -23,6 +28,8 @@ import {
   createBudget,
   createYouTubeApi,
   findTopicChannel,
+  runPlaylistPass,
+  usedYoutubeIds,
   hasOtherYoutubeMusicId,
   musicbrainzTitles,
   needsYoutubeRefresh,
@@ -44,6 +51,7 @@ async function main() {
   }
   const date = today();
   const refreshCache = process.argv.includes('--refresh');
+  const playlistsOnly = process.argv.includes('--playlists-only');
   const requested = Number.parseInt(envSetting('YT_SEARCH_BUDGET') ?? '', 10);
   const budget = createBudget({
     searches: Number.isInteger(requested) && requested >= 0 ? requested : YT_DEFAULT_SEARCH_BUDGET,
@@ -99,10 +107,6 @@ async function main() {
   }
   if (stale.length) console.log(`YouTube: re-checked ${stale.length} id(s): kept ${refreshed.kept}, removed ${refreshed.removed}`);
 
-  // 2. Search.
-  const todo = active.filter((r) => needsYoutubeSearch(r, ov(r), date));
-  console.log(`YouTube: ${todo.length} artist(s) without an id to look at; search budget ${budget.limits.searches}, other units ${budget.limits.otherUnits}`);
-
   // Titles known per artist. The shared-title check (titles that several lineup artists hold prove nothing) is built
   // up front from every active artist's titles that are already in the cache, so the same cache gives the same
   // decisions in any order and under any budget. An artist whose titles are not cached yet contributes nothing.
@@ -113,6 +117,45 @@ async function main() {
     const videos = link ? await officialVideoTitles(yt, link) : [];
     return buildKnown(mbTitles, videos, record.name);
   };
+
+  // 2. First pass, no search: the artist's own playlists. Draws on the other-units budget.
+  let passStop = null;
+  if (!stopped) {
+    const pass = await runPlaylistPass({
+      records: active,
+      api,
+      ov,
+      used: usedYoutubeIds(active, ov),
+      date,
+      key,
+      log: console.log,
+      save: () => {
+        state.lastUpdated = today();
+        saveState(state);
+      },
+      knownPeek: async (r) => titlesOf(r, mbPeek, cacheApi),
+    });
+    if (pass.eligible) {
+      console.log(`YouTube playlist pass: ${pass.eligible} artist(s) with a festival YouTube link and no id; looked at ${pass.examined}, accepted ${pass.accepted}, ambiguous ${pass.ambiguous}, failed ${pass.failed}, not reached ${pass.notReached}`);
+      changed = true;
+    }
+    passStop = pass.stopped;
+  }
+  if (passStop) {
+    console.log(`  stopped: ${redactKey(passStop.message, key)}`);
+    console.log(`  used: ${budget.used.searches} of ${budget.limits.searches} searches, ${budget.used.other} of ${budget.limits.otherUnits} other units, ${budget.units()} units in all; from cache ${api.stats.cached}`);
+    if (!passStop.clean) process.exit(1);
+    return;
+  }
+  if (playlistsOnly) {
+    console.log(`  used: ${budget.used.searches} of ${budget.limits.searches} searches, ${budget.used.other} of ${budget.limits.otherUnits} other units, ${budget.units()} units in all; from cache ${api.stats.cached}`);
+    return;
+  }
+
+  // 3. Search.
+  const todo = active.filter((r) => needsYoutubeSearch(r, ov(r), date));
+  console.log(`YouTube: ${todo.length} artist(s) without an id to look at; search budget ${budget.limits.searches}, other units ${budget.limits.otherUnits}`);
+
   const owners = titleOwners(
     await Promise.all(active.map(async (r) => ({ n: r.n, keys: (await titlesOf(r, mbPeek, cacheApi)).keys })))
   );
