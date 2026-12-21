@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cleanPlatformUrl, isAllowedUrlForAnyPlatform, spotifyArtistUrl } from '../src/core/links.js';
+import { cleanPlatformUrl, isAllowedUrlForAnyPlatform, spotifyArtistUrl, appleLibraryPlaylistUrl } from '../src/core/links.js';
 
 describe('cleanPlatformUrl', () => {
   it('accepts https on the platform host and strips the fragment', () => {
@@ -36,5 +36,14 @@ describe('cleanPlatformUrl', () => {
     expect(spotifyArtistUrl('4Z8W4fKeB5YxbusRsdQV/b')).toBeNull();
     expect(spotifyArtistUrl(undefined)).toBeNull();
     expect(spotifyArtistUrl(42)).toBeNull();
+  });
+});
+
+describe('appleLibraryPlaylistUrl', () => {
+  it('builds the owner-only library address from a valid id', () => {
+    expect(appleLibraryPlaylistUrl('p.7PkeL3zh8ADZ2')).toBe('https://music.apple.com/library/playlist/p.7PkeL3zh8ADZ2');
+  });
+  it('gives none for a malformed id', () => {
+    for (const id of ['', 'p/../x', 'p.a b', 'p.a?x=1', 'p.a#b', null, undefined, 5, 'x'.repeat(65)]) expect(appleLibraryPlaylistUrl(id)).toBeNull();
   });
 });

@@ -58,7 +58,11 @@ export function renderPlaylistOutcome(container, vm, { lineup, service }) {
   const heading = h('h4', { className: 'playlist-result-heading', text: vm.heading, attrs: { tabindex: '-1' } });
   container.append(heading);
   for (const line of vm.lines) container.append(h('p', { text: line }));
-  if (vm.link) {
+  if (vm.link?.plain) {
+    // A plain link, no service logo or colour: opens the playlist for the signed-in owner only.
+    container.append(h('p', { className: 'playlist-open' }, externalLink(vm.link.url, vm.link.text, { className: 'btn btn-primary', label: vm.link.label })));
+    for (const line of vm.afterLink ?? []) container.append(h('p', { text: line }));
+  } else if (vm.link) {
     // The playlist's open.spotify.com page, as "Open Spotify" with the logo (white on this black button).
     const open = externalLink(vm.link.url, vm.link.text, { className: 'btn btn-primary btn-spotify', label: vm.link.label });
     if (open.tagName === 'A') open.replaceChildren(spotifyLogo({ on: 'dark' }), h('span', { text: vm.link.text }));

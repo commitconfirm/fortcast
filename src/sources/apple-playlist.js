@@ -23,6 +23,7 @@
 import { AppleMusicError, CONCURRENCY } from './apple-music.js';
 import { mapLimit } from './spotify.js';
 import { APPLE_PLAYLIST_DESCRIPTION, LEFT_OUT, TRACKS_PER_ARTIST, batches, chooseAppleSongs, playlistName } from '../core/playlist.js';
+import { appleLibraryPlaylistUrl } from '../core/links.js';
 import { log } from '../log.js';
 
 /** Songs asked for in one top-songs view; only the first few that pass the song rules are used. Apple states no maximum; 10 worked in a live run on 2026-12-21 (48 artists, 144 songs), the true maximum is unknown. */
@@ -102,7 +103,7 @@ async function lookupSongs(api, plan, storefront, { emit, concurrency }) {
  * Makes the playlist. See the header for the request sequence and the failure rules.
  * @param {{ api: { get: Function, post: Function }, plan: { artists: { n: number, name: string, appleIds: string[] }[], leftOut?: object[] },
  *   year: number|string, now?: Date, onProgress?: (p: object) => void, concurrency?: number }} options
- * @returns {Promise<{ status: 'created'|'incomplete'|'unconfirmed'|'empty', playlistId: string|null, name: string,
+ * @returns {Promise<{ status: 'created'|'incomplete'|'unconfirmed'|'empty', playlistId: string|null, playlistUrl: string|null, name: string,
  *   songCount: number, artistCount: number, plannedSongs: number, leftOut: { n: number, name: string, reason: string }[],
  *   stopReason: string|null, error: object|null }>}
  *   rejects before anything was created on a 401, 403, a network failure during lookups, a 429 or other 4xx on the
@@ -130,7 +131,7 @@ export async function createApplePlaylist({ api, plan, year, now = new Date(), o
   ];
   const name = playlistName(year, now);
   const result = {
-    status: 'empty', playlistId: null, name,
+    status: 'empty', playlistId: null, playlistUrl: null, name,
     songCount: 0, artistCount: 0, plannedSongs: songIds.length,
     leftOut, stopReason: found.stopReason, error: null,
   };
@@ -155,6 +156,7 @@ export async function createApplePlaylist({ api, plan, year, now = new Date(), o
   const id = created?.data?.[0]?.id;
   if (typeof id !== 'string' || !ID_RE.test(id)) return unconfirmed('response'); // a 2xx answer: Apple did make something
   result.playlistId = id;
+  result.playlistUrl = appleLibraryPlaylistUrl(id); // opens it for its owner; Apple's answer carries no ready-made web address
 
   let added = 0;
   try {
