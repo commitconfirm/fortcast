@@ -1,4 +1,13 @@
 {
+  "Almost Heaven": {
+    "links": {
+      "appleMusic": "https://music.apple.com/us/artist/1625944016"
+    },
+    "ids": {
+      "appleMusic": "1625944016"
+    },
+    "note": "2026-12-21: Apple Music artist 1625944016 added by hand: exact name match in the iTunes Search API and its albums match MusicBrainz release group Raw Cranium (Apple lists RAW CRANIUM)."
+  },
   "Ann Tique": {
     "spotifyIds": [],
     "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Agua de Annique). Kept as not on Spotify."
@@ -29,7 +38,13 @@
   },
   "GZA": {
     "lastfmName": "GZA/Genius",
-    "note": "2026-12-13: Last.fm keeps GZA under \"GZA/Genius\" (same artist)."
+    "note": "2026-12-13: Last.fm keeps GZA under \"GZA/Genius\" (same artist). 2026-12-21: Apple Music artist 64434 added by hand: exact name match in the iTunes Search API and its albums match MusicBrainz release groups Liquid Swords, Grandmasters.",
+    "links": {
+      "appleMusic": "https://music.apple.com/us/artist/64434"
+    },
+    "ids": {
+      "appleMusic": "64434"
+    }
   },
   "Girl Ultra": {
     "spotifyIds": [
@@ -72,6 +87,24 @@
     "spotifyIds": [],
     "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Joshua Baraka). Kept as not on Spotify."
   },
+  "Landon Wordswell": {
+    "links": {
+      "appleMusic": "https://music.apple.com/us/artist/1115817127"
+    },
+    "ids": {
+      "appleMusic": "1115817127"
+    },
+    "note": "2026-12-21: Apple Music artist 1115817127 added by hand: exact name match in the iTunes Search API and its albums match MusicBrainz release groups Remember to Breathe, Prayer and Whiskey."
+  },
+  "Monophonics": {
+    "links": {
+      "appleMusic": "https://music.apple.com/us/artist/266465205"
+    },
+    "ids": {
+      "appleMusic": "266465205"
+    },
+    "note": "2026-12-21: Apple Music artist 266465205 added by hand: exact name match in the iTunes Search API and its albums match MusicBrainz release groups It's Only Us, Sage Motel, Sound of Sinning, Like Yesterday."
+  },
   "Mr Grant Olsen": {
     "spotifyIds": [],
     "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Amy Grant). Kept as not on Spotify."
@@ -86,6 +119,15 @@
   "Pace Jackson": {
     "spotifyIds": [],
     "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (The Jackson 5). Kept as not on Spotify."
+  },
+  "Palehound": {
+    "links": {
+      "appleMusic": "https://music.apple.com/us/artist/719548070"
+    },
+    "ids": {
+      "appleMusic": "719548070"
+    },
+    "note": "2026-12-21: Apple Music artist 719548070 added by hand: exact name match in the iTunes Search API and its albums match MusicBrainz release groups Dry Food, Eye on the Bat, A Place I'll Always Go, YMCA Pool."
   },
   "Paul Arbor and The Stumps": {
     "spotifyIds": [],
@@ -113,9 +155,13 @@
     "lastfmName": null,
     "links": {
       "bandcamp": null,
-      "youtube": null
+      "youtube": null,
+      "appleMusic": "https://music.apple.com/us/artist/1622901332"
     },
-    "note": "2026-12-13: kept as not on Spotify. The Spotify and MusicBrainz match is a Nashville noise-rock band; the festival act is from Boise. The MusicBrainz match, its Bandcamp and YouTube links and the Last.fm data fetched for that band are not used."
+    "note": "2026-12-13: kept as not on Spotify. The Spotify and MusicBrainz match is a Nashville noise-rock band; the festival act is from Boise. The MusicBrainz match, its Bandcamp and YouTube links and the Last.fm data fetched for that band are not used. 2026-12-21: Apple Music artist 1622901332 added by hand: exact name match in the iTunes Search API and its albums match MusicBrainz release group Wearing a Wire.",
+    "ids": {
+      "appleMusic": "1622901332"
+    }
   },
   "Sautrah": {
     "spotifyIds": [],
@@ -136,6 +182,24 @@
   "The Only Living Boys": {
     "spotifyIds": [],
     "note": "2026-12-13: no festival Spotify link; Spotify search returned a different artist (Wills Van Doorn). Kept as not on Spotify."
+  },
+  "Thee Sacred Souls": {
+    "links": {
+      "appleMusic": "https://music.apple.com/us/artist/1498110847"
+    },
+    "ids": {
+      "appleMusic": "1498110847"
+    },
+    "note": "2026-12-21: Apple Music artist 1498110847 added by hand: exact name match in the iTunes Search API and its albums match MusicBrainz release groups Thee Sacred Souls, Got a Story to Tell, Can I Call You Rose?."
+  },
+  "ZEA MAYS": {
+    "links": {
+      "appleMusic": "https://music.apple.com/us/artist/1614471864"
+    },
+    "ids": {
+      "appleMusic": "1614471864"
+    },
+    "note": "2026-12-21: Apple Music artist 1614471864 added by hand: exact name match in the iTunes Search API and its albums match MusicBrainz release groups Era, Da, Harrobian, Morphina, Zea Mays."
   },
   "daddybaby": {
     "spotifyIds": [],
