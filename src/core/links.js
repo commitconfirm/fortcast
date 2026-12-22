@@ -174,3 +174,16 @@ export function spotifyArtistUrl(id) {
 export function lastfmUrl(artist) {
   return cleanPlatformUrl('lastfm', artist?.links?.lastfm);
 }
+
+const APPLE_LIBRARY_PLAYLIST_ID = /^[A-Za-z0-9._-]{1,64}$/;
+
+/**
+ * The address that opens a library playlist for the person who owns it (signed in to Apple Music), or null when the id
+ * is not one. Not a share link: nobody else can open it. The form is not in Apple's API documentation.
+ * @param {unknown} id a library playlist id such as "p.7PkeL3zh8ADZ2"
+ * @returns {string|null}
+ */
+export function appleLibraryPlaylistUrl(id) {
+  if (typeof id !== 'string' || !APPLE_LIBRARY_PLAYLIST_ID.test(id)) return null;
+  return `https://music.apple.com/library/playlist/${id}`;
+}

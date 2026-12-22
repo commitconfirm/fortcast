@@ -183,7 +183,7 @@ describe('createApplePlaylist: the request sequence', () => {
     expect(posts[1].body.data).toHaveLength(ADD_BATCH_SIZE);
     expect(posts[2].body.data).toHaveLength(5);
     expect(posts[1].body.data[0]).toEqual({ id: '1000', type: 'songs' });
-    expect(r).toMatchObject({ status: 'created', playlistId: 'p.NEW123', songCount: 30, artistCount: 10, plannedSongs: 30, leftOut: [], error: null });
+    expect(r).toMatchObject({ status: 'created', playlistId: 'p.NEW123', playlistUrl: 'https://music.apple.com/library/playlist/p.NEW123', songCount: 30, artistCount: 10, plannedSongs: 30, leftOut: [], error: null });
     expect(progress.map((p) => p.phase)).toEqual(['lookup', ...Array(10).fill('lookup'), 'create', 'add', 'add']);
     expect(progress.at(-1)).toEqual({ phase: 'add', done: 30, total: 30 });
   });
@@ -406,14 +406,32 @@ describe('Apple Music playlist wording', () => {
     const g = leftOutGroups([{ n: 1, name: 'A', reason: 'no-apple' }, { n: 2, name: 'B', reason: 'no-tracks' }, { n: 3, name: 'C', reason: 'quota' }], 'apple');
     expect(g.map((x) => x.label)).toEqual(['No Apple Music artist page that we know of:', 'No songs found on Apple Music:', 'Apple Music stopped answering lookups before we got to them:']);
   });
-  it('created: counts and where to look, no link, no visibility, no song titles', () => {
+  it('created: counts, a plain link to the playlist, then where to look; no visibility, no song titles', () => {
     const vm = applePlaylistOutcome(base, { beyondCap: 2 });
     expect(vm.heading).toBe('Your playlist is ready');
-    expect(vm.lines).toEqual([`6 songs from 2 artists are in “${NAME}”.`, 'Look for it under Playlists in your Apple Music library. It can take a moment to appear.']);
-    expect(vm.link).toBeNull();
+    expect(vm.lines).toEqual([`6 songs from 2 artists are in “${NAME}”.`]);
+    expect(vm.link).toMatchObject({ url: 'https://music.apple.com/library/playlist/p.1', text: 'Open the playlist in Apple Music' });
+    expect(vm.afterLink).toEqual(['It can take a moment to appear. If the link does not open it, look under Playlists in your Apple Music library.']);
     expect(vm.visibility).toBe(false);
     expect(vm.capNote).toContain('2 of your picks were further down');
     expect(vm.announce).toBe('Your playlist is ready: 6 songs from 2 artists.');
+  });
+  it('without a playlist id the wording stays as before and there is no link', () => {
+    for (const playlistId of [null, undefined, 'p.bad/../x', '']) {
+      const vm = applePlaylistOutcome({ ...base, playlistId });
+      expect(vm.link).toBeNull();
+      expect(vm.afterLink).toEqual([]);
+      expect(vm.lines).toEqual([`6 songs from 2 artists are in “${NAME}”.`, 'Look for it under Playlists in your Apple Music library. It can take a moment to appear.']);
+    }
+  });
+  it('incomplete and unconfirmed carry the link when an id is known, empty never does', () => {
+    const inc = applePlaylistOutcome({ ...base, status: 'incomplete', songCount: 25, plannedSongs: 60 });
+    expect(inc.link.url).toBe('https://music.apple.com/library/playlist/p.1');
+    expect(inc.lines).toHaveLength(1);
+    expect(inc.afterLink[0]).toContain('Making a playlist again would create a second one');
+    expect(applePlaylistOutcome({ ...base, status: 'unconfirmed' }).link).not.toBeNull();
+    expect(applePlaylistOutcome({ ...base, status: 'empty' }).link).toBeNull();
+    expect(applePlaylistOutcome(undefined).link).toBeNull();
   });
   it('a playlist that may exist never says to try again', () => {
     const outcomes = [

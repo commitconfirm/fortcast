@@ -8,7 +8,7 @@ import { normalizeName } from '../core/normalize.js';
 import { addPicked, addTyped, clearSource, MAX_POOL_ENTRIES, SOURCE_PICKED, SOURCE_TYPED } from '../core/pool.js';
 import { matchPool } from '../core/match.js';
 import { recommend, BAND_GOOD, BAND_STRONG } from '../core/recommend.js';
-import { listenLinks, spotifyArtistUrl } from '../core/links.js';
+import { appleLibraryPlaylistUrl, listenLinks, spotifyArtistUrl } from '../core/links.js';
 import { decodeShare, encodeShare } from '../core/share.js';
 import { LEFT_OUT, MAX_PLAYLIST_ARTISTS, TRACKS_PER_ARTIST, planEstimate } from '../core/playlist.js';
 
@@ -896,6 +896,8 @@ export function applePlaylistPanelShouldClose({ offered, panelOpen, busy, outcom
 }
 
 export const APPLE_PLAYLIST_WHERE = 'Look for it under Playlists in your Apple Music library. It can take a moment to appear.';
+export const APPLE_PLAYLIST_WHERE_LINKED = 'It can take a moment to appear. If the link does not open it, look under Playlists in your Apple Music library.';
+export const APPLE_PLAYLIST_LINK_TEXT = 'Open the playlist in Apple Music';
 
 /**
  * Whether "Make an Apple Music playlist" is offered. All of these must hold: an Apple Music library is connected
@@ -959,14 +961,16 @@ const APPLE_STOP_TEXT = {
  * What the panel says after createApplePlaylist resolved. Reads `status` first and never `error`.
  * @param {object} result from createApplePlaylist
  * @param {{ beyondCap?: number }} [options] the plan's count of picks beyond the cap
- * @returns {{ status: string, heading: string, lines: string[], link: null, visibility: boolean, notes: string[],
+ * @returns {{ status: string, heading: string, lines: string[], link: { url: string, text: string, label: string }|null, afterLink: string[], visibility: boolean, notes: string[],
  *   capNote: string|null, newest: null, leftOut: { reason: string, label: string, artists: { n: number, name: string }[] }[], announce: string }}
  */
 export function applePlaylistOutcome(result, { beyondCap = 0 } = {}) {
   const status = result?.status;
   const name = typeof result?.name === 'string' && result.name ? result.name : '';
   const quoted = name ? `“${name}”` : 'the playlist';
-  const base = { link: null, visibility: false, newest: null };
+  const url = status === 'empty' ? null : appleLibraryPlaylistUrl(result?.playlistId);
+  const link = url ? { url, text: APPLE_PLAYLIST_LINK_TEXT, label: `${APPLE_PLAYLIST_LINK_TEXT} (opens for the account that made it)`, plain: true } : null;
+  const base = { link, afterLink: [], visibility: false, newest: null };
   if (status !== 'created' && status !== 'incomplete' && status !== 'empty') {
     return {
       ...base,
@@ -1011,8 +1015,9 @@ export function applePlaylistOutcome(result, { beyondCap = 0 } = {}) {
         songCount > 0
           ? `Apple Music stopped accepting songs part-way. At least ${formatCount(songCount)} of ${formatCount(plannedSongs)} songs are in ${quoted}.`
           : `Apple Music stopped accepting songs before any were confirmed, so ${quoted} may be empty.`,
-        `${APPLE_PLAYLIST_WHERE} Making a playlist again would create a second one; it would not finish this one.`,
+        ...(link ? [] : [`${APPLE_PLAYLIST_WHERE} Making a playlist again would create a second one; it would not finish this one.`]),
       ],
+      ...(link ? { afterLink: [`${APPLE_PLAYLIST_WHERE_LINKED} Making a playlist again would create a second one; it would not finish this one.`] } : {}),
       notes,
       capNote,
       leftOut,
@@ -1023,7 +1028,8 @@ export function applePlaylistOutcome(result, { beyondCap = 0 } = {}) {
     ...base,
     status,
     heading: 'Your playlist is ready',
-    lines: [`${songs} from ${artists} ${songCount === 1 ? 'is' : 'are'} in ${quoted}.`, APPLE_PLAYLIST_WHERE],
+    lines: [`${songs} from ${artists} ${songCount === 1 ? 'is' : 'are'} in ${quoted}.`, ...(link ? [] : [APPLE_PLAYLIST_WHERE])],
+    ...(link ? { afterLink: [APPLE_PLAYLIST_WHERE_LINKED] } : {}),
     notes,
     capNote,
     leftOut,
