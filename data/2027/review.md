@@ -1,6 +1,6 @@
 # Lineup review, 2027
 
-State last updated 2026-12-21. 413 artists on the lineup.
+State last updated 2026-12-22. 413 artists on the lineup.
 Fix anything below by adding an entry to `data/2027/overrides.json`, then run `npm run lineup:build`.
 
 similarity.json: reverse-index cutoff 0.1 (lowest that fits the size budget), 18138 names, 574.4 KB raw.
@@ -172,11 +172,13 @@ Events with performers not on the lineup: 0 (0 distinct performer ids). Events w
 The festival has not published set times yet.
 
 ## YouTube Music ids found by search
-Searched 76; accepted 68 (evidence: MusicBrainz titles 32, official channel titles 1, both 22); ambiguous 1; no candidate 16; no evidence 4.
-Ids by source: MusicBrainz 24, search 55, playlist 13. 321 artists have no YouTube Music id.
+Searched 161; accepted 119 (evidence: MusicBrainz titles 68, official channel titles 1, both 37); ambiguous 3; no candidate 31; no evidence 12.
+Ids by source: MusicBrainz 24, search 106, playlist 13. 270 artists have no YouTube Music id.
 Artists the playlist pass looked at: 197.
-### Ambiguous, several channels with this title and similar evidence (1)
+### Ambiguous, several channels with this title and similar evidence (3)
 - Kate Stephenson (3 channels)
+- Jeffrey Martin (2 channels)
+- Landon Wordswell (3 channels)
 ### Ambiguous in the playlist pass, several channels titled exactly like the artist's Topic channel (2)
 - Amber Ryann (2 channels)
 - Teens in Trouble (2 channels)

@@ -1,6 +1,6 @@
 {
   "year": 2027,
-  "lastUpdated": "2026-12-21",
+  "lastUpdated": "2026-12-22",
   "lastScrape": {
     "date": "2026-12-14",
     "added": [],
@@ -7173,7 +7173,12 @@
           "website": "https://www.whoiscaiola.com/"
         }
       },
-      "ytmFetched": "7be0a917-99be-4252-aaad-47d73dde5f35"
+      "ytmFetched": "7be0a917-99be-4252-aaad-47d73dde5f35",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "held",
+        "hits": 4
+      }
     },
     {
       "n": 24,
@@ -12353,6 +12358,11 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "held",
+        "hits": 3
       }
     },
     {
@@ -20957,6 +20967,11 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "one-video"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "held",
+        "hits": 3
       }
     },
     {
@@ -28390,7 +28405,12 @@
           "instagram": "https://www.instagram.com/love_letter_band/?hl=en"
         }
       },
-      "ytmFetched": "382f82dd-94ab-4202-94c8-3e638f6efa41"
+      "ytmFetched": "382f82dd-94ab-4202-94c8-3e638f6efa41",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "held",
+        "hits": 4
+      }
     },
     {
       "n": 95,
@@ -36023,6 +36043,11 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "held",
+        "hits": 2
       }
     },
     {
@@ -37555,6 +37580,10 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-candidate"
       }
     },
     {
@@ -37870,6 +37899,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCIRSol4-GrclaTdwTu4g76A",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 17,
+        "evidence": "both"
       }
     },
     {
@@ -38186,6 +38227,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCXT62O6G7LEimV_NgStwwhw",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 36,
+        "evidence": "both"
       }
     },
     {
@@ -38931,7 +38984,19 @@
           "website": "https://www.robertlesterfolsom.com/"
         }
       },
-      "ytmFetched": "851ed4f5-5754-4175-a566-77ab082f72cc"
+      "ytmFetched": "851ed4f5-5754-4175-a566-77ab082f72cc",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCo9lR_HvPYv14s6_VC5uFnw",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 32,
+        "evidence": "musicbrainz"
+      }
     },
     {
       "n": 131,
@@ -39232,7 +39297,19 @@
           "website": "https://rockierode.com/?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAZXh0bgNhZW0CMTEAcGRvZgJzcnRjBmFwcF9pZA85MzY2MTk3NDMzOTI0NTkAAad2ajzWF9d9EzKTIp3tB7n26BMGBZv5auJn1HNCZ9CwF44nWXPaNbH8yZ73xQ_aem_l-ssSZT2XAHtfI1AM9Q1yw"
         }
       },
-      "ytmFetched": "f2d8acf4-8768-43e2-ab4d-b0cfd25b3965"
+      "ytmFetched": "f2d8acf4-8768-43e2-ab4d-b0cfd25b3965",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UC3iIVqbw0VIPjU0bdBdGWeQ",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 19,
+        "evidence": "musicbrainz"
+      }
     },
     {
       "n": 132,
@@ -39548,6 +39625,10 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "one-video"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-candidate"
       }
     },
     {
@@ -39597,7 +39678,19 @@
           "instagram": "https://www.instagram.com/samandlouisesullivan/?hl=en"
         }
       },
-      "ytmFetched": "81bdb2d6-2e40-407a-aab8-dd59c5909236"
+      "ytmFetched": "81bdb2d6-2e40-407a-aab8-dd59c5909236",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UChDwa1TZGfPved7lvze3Ehg",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 28,
+        "evidence": "musicbrainz"
+      }
     },
     {
       "n": 134,
@@ -39909,6 +40002,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCemMNfZ_SKzZYAziqokRXYQ",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 14,
+        "evidence": "both"
       }
     },
     {
@@ -40248,7 +40353,19 @@
           "website": "https://savestheday.com/"
         }
       },
-      "ytmFetched": "593f8594-83ad-4df4-a9b8-e4d225f55440"
+      "ytmFetched": "593f8594-83ad-4df4-a9b8-e4d225f55440",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCT5AcCrJwHP8Z-8XRakP85g",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 27,
+        "evidence": "both"
+      }
     },
     {
       "n": 137,
@@ -40554,6 +40671,10 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-candidate"
       }
     },
     {
@@ -41486,6 +41607,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCzeAKiKe85Vz9RMe-8Q-Yyw",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 5,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -41816,6 +41949,10 @@
         "links": {
           "soundcloud": "https://soundcloud.com/sootsounds"
         }
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-candidate"
       }
     },
     {
@@ -43424,6 +43561,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UC0rKR2aFuadeb12z5TV5vLA",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 19,
+        "evidence": "both"
       }
     },
     {
@@ -43731,7 +43880,19 @@
           "website": "https://www.telenovella.world/?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAZXh0bgNhZW0CMTEAc3J0YwZhcHBfaWQPOTM2NjE5NzQzMzkyNDU5AAGnSwXnbrmHEERKTBcG5lpFiT7iXkRKctyWTGOycn8cx41D0wv2t9ojoIXqmSY_aem_76-CQiTK9KEVIMFXYx4V4A"
         }
       },
-      "ytmFetched": "e2c42d76-43ac-4f6b-9d04-a9929094b98e"
+      "ytmFetched": "e2c42d76-43ac-4f6b-9d04-a9929094b98e",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCPjazZr51UmJwWET0LR4zQg",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 35,
+        "evidence": "musicbrainz"
+      }
     },
     {
       "n": 151,
@@ -44337,7 +44498,11 @@
           "x": "https://www.twitter.com/thaogetstaydown"
         }
       },
-      "ytmFetched": "27ab1ef7-7f44-4900-b963-0efe97d74a40"
+      "ytmFetched": "27ab1ef7-7f44-4900-b963-0efe97d74a40",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-candidate"
+      }
     },
     {
       "n": 153,
@@ -44649,6 +44814,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UClgwylR8lyJSwzJ5ll3CK2w",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 20,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -44950,7 +45127,19 @@
           "x": "https://x.com/TheAnimerosBand"
         }
       },
-      "ytmFetched": "9ab7af83-5717-4831-a354-0bde3a32ebdd"
+      "ytmFetched": "9ab7af83-5717-4831-a354-0bde3a32ebdd",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UC-FpNk_Hboejlh07dums3tQ",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 15,
+        "evidence": "musicbrainz"
+      }
     },
     {
       "n": 155,
@@ -45937,6 +46126,10 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-evidence"
       }
     },
     {
@@ -47435,6 +47628,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCcA_Tm76YyBV195mK66JWiw",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 14,
+        "evidence": "both"
       }
     },
     {
@@ -47753,6 +47958,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UC6PnAv5kzAHJS4NgVcP43zA",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 35,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -48109,7 +48326,19 @@
           "youtube": "https://www.youtube.com/c/theesacredsouls"
         }
       },
-      "ytmFetched": "32b87bbc-2363-457a-97b4-3103a569f3a7"
+      "ytmFetched": "32b87bbc-2363-457a-97b4-3103a569f3a7",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCgGIZ3hJxYNdHR7JspoxWFQ",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 7,
+        "evidence": "musicbrainz"
+      }
     },
     {
       "n": 167,
@@ -48422,6 +48651,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCfwF2mHL44uGQ9u1pN52zAw",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 23,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -48727,6 +48968,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCCvbW0urHjvuzRqJXYcCMdw",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 24,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -49043,6 +49296,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UC5gsNP5JdDmo5ZxIllijbNw",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 35,
+        "evidence": "both"
       }
     },
     {
@@ -50070,6 +50335,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCMv6iMlzXnYW0S5faSe3JPg",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 6,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -50382,6 +50659,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UC8gaRys1rIkiU-dH_yhHj0w",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 17,
+        "evidence": "both"
       }
     },
     {
@@ -50993,7 +51282,11 @@
           "youtube": "https://www.youtube.com/c/twenbandtv"
         }
       },
-      "ytmFetched": "9987f4cb-15a4-492d-964b-7afb5bf05470"
+      "ytmFetched": "9987f4cb-15a4-492d-964b-7afb5bf05470",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-candidate"
+      }
     },
     {
       "n": 177,
@@ -51588,7 +51881,19 @@
           "website": "https://www.victorylandmusic.com/"
         }
       },
-      "ytmFetched": "c03ce9b2-6351-41c8-8014-0b82f50bd2b9"
+      "ytmFetched": "c03ce9b2-6351-41c8-8014-0b82f50bd2b9",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCa8wwXkYW7eR4Kd-HnqrKqQ",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 18,
+        "evidence": "both"
+      }
     },
     {
       "n": 179,
@@ -51902,6 +52207,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCw7CZ10-EJw5VQuxNDTNCdA",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 9,
+        "evidence": "both"
       }
     },
     {
@@ -52204,7 +52521,19 @@
           "website": "https://www.waylonwyatt.com/"
         }
       },
-      "ytmFetched": "92d62a2e-0e1d-4b6b-9327-6d4e2360eb08"
+      "ytmFetched": "92d62a2e-0e1d-4b6b-9327-6d4e2360eb08",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCpia38cfhee6eKVXZvU6G-w",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 20,
+        "evidence": "musicbrainz"
+      }
     },
     {
       "n": 181,
@@ -52519,6 +52848,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCwlwpaL28YWo2TsRhAxA3Uw",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 40,
+        "evidence": "both"
       }
     },
     {
@@ -52833,6 +53174,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCNMi0UqGbuRQ0uvjojcgYYA",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 31,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -53146,6 +53499,10 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-evidence"
       }
     },
     {
@@ -53462,6 +53819,10 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-candidate"
       }
     },
     {
@@ -53773,6 +54134,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCzP2u8lpOjsYA_9C8YUwnpQ",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 39,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -54082,6 +54455,10 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-evidence"
       }
     },
     {
@@ -54632,7 +55009,19 @@
           "youtube": "https://www.youtube.com/c/ZeaMaysOfficial"
         }
       },
-      "ytmFetched": "ebbff461-2251-49bd-9fd4-cf9e9be1c7ed"
+      "ytmFetched": "ebbff461-2251-49bd-9fd4-cf9e9be1c7ed",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCA3UMf64RKB06mrt0dmxFew",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 29,
+        "evidence": "musicbrainz"
+      }
     },
     {
       "n": 189,
@@ -55885,6 +56274,10 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-evidence"
       }
     },
     {
@@ -56245,6 +56638,18 @@
         "examined": "2026-12-21",
         "result": "ambiguous",
         "candidates": 2
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCC2TQWF8Wqpkd4KAqRHYbCQ",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 32,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -56892,6 +57297,10 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-candidate"
       }
     },
     {
@@ -57811,6 +58220,11 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "held",
+        "hits": 2
       }
     },
     {
@@ -58141,6 +58555,11 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "held",
+        "hits": 2
       }
     },
     {
@@ -59668,6 +60087,10 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-evidence"
       }
     },
     {
@@ -62657,7 +63080,19 @@
           ["rock", 24]
         ]
       },
-      "ytmFetched": "3ac482b8-1494-4071-a0e9-f192f9d2c2b0"
+      "ytmFetched": "3ac482b8-1494-4071-a0e9-f192f9d2c2b0",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCrMHecWO6fui7O2d9dnpEZg",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 10,
+        "evidence": "both"
+      }
     },
     {
       "n": 225,
@@ -63572,6 +64007,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UC-eYYI-OBlWcB6zQsWwkl6g",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 18,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -64177,6 +64624,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCuSIKdqzo9v5fOWDZYrg-EA",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 32,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -64863,6 +65322,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCv0rUsRp49IQVSK-V7i5bEg",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 12,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -65456,6 +65927,10 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-evidence"
       }
     },
     {
@@ -65763,7 +66238,11 @@
           ["psychedelic", 17]
         ]
       },
-      "ytmFetched": "1951caa6-cb19-4492-8abb-c4e138ac1e98"
+      "ytmFetched": "1951caa6-cb19-4492-8abb-c4e138ac1e98",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-candidate"
+      }
     },
     {
       "n": 237,
@@ -66425,7 +66904,19 @@
           ["arizona", 13]
         ]
       },
-      "ytmFetched": "42f0a4aa-644b-4bb6-aca0-07207562e8cb"
+      "ytmFetched": "42f0a4aa-644b-4bb6-aca0-07207562e8cb",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCiQwb4Djbk_Vyb6fgivGvsw",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 7,
+        "evidence": "musicbrainz"
+      }
     },
     {
       "n": 240,
@@ -66732,7 +67223,19 @@
           ["blues", 15]
         ]
       },
-      "ytmFetched": "7de336ea-298e-430b-9fcf-5e574256c6e6"
+      "ytmFetched": "7de336ea-298e-430b-9fcf-5e574256c6e6",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCoPTtb6E_Z6J7gVa6E8Z_Jw",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 31,
+        "evidence": "both"
+      }
     },
     {
       "n": 241,
@@ -67263,6 +67766,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCGpBpSPrr3wBvBgVJuJ5dZw",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 6,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -68165,6 +68680,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCE4Zs1HUqpY4GTAcuuYzNRQ",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 8,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -68218,6 +68745,10 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-evidence"
       }
     },
     {
@@ -68519,6 +69050,10 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-candidate"
       }
     },
     {
@@ -68834,6 +69369,10 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-candidate"
       }
     },
     {
@@ -71546,6 +72085,10 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-candidate"
       }
     },
     {
@@ -71851,6 +72394,10 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-candidate"
       }
     },
     {
@@ -72162,6 +72709,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCvC0g7cl8xwS4KKKsER-07A",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 33,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -72472,6 +73031,11 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "held",
+        "hits": 2
       }
     },
     {
@@ -73076,6 +73640,18 @@
         "examined": "2026-12-21",
         "result": "no-topic",
         "partial": true
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UC5wpqD21ZgEcS78Nft4t5Bw",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 29,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -73382,6 +73958,10 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-candidate"
       }
     },
     {
@@ -73690,6 +74270,10 @@
         "examined": "2026-12-21",
         "result": "one-video",
         "partial": true
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-candidate"
       }
     },
     {
@@ -75192,7 +75776,12 @@
           ["rock", 18]
         ]
       },
-      "ytmFetched": "6cbe1e63-5895-4168-ac7e-f0d2836ba0c1"
+      "ytmFetched": "6cbe1e63-5895-4168-ac7e-f0d2836ba0c1",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "held",
+        "hits": 2
+      }
     },
     {
       "n": 281,
@@ -75491,7 +76080,19 @@
           ["hip hop", 10]
         ]
       },
-      "ytmFetched": "550cb78b-4995-4873-baea-76ef265531f5"
+      "ytmFetched": "550cb78b-4995-4873-baea-76ef265531f5",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UC--gj3l4eBnO_hxJsalqIFg",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 13,
+        "evidence": "musicbrainz"
+      }
     },
     {
       "n": 282,
@@ -76753,7 +77354,19 @@
           ["lo-fi", 12]
         ]
       },
-      "ytmFetched": "53477174-604a-4405-be1d-39a521bed5c1"
+      "ytmFetched": "53477174-604a-4405-be1d-39a521bed5c1",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCI5yMqj9CO8SLvlugbSlR5g",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 36,
+        "evidence": "musicbrainz"
+      }
     },
     {
       "n": 288,
@@ -77545,7 +78158,11 @@
           ["pornogrind", 10]
         ]
       },
-      "ytmFetched": "ef0ac7cb-3c08-437a-bd16-2895633ee92c"
+      "ytmFetched": "ef0ac7cb-3c08-437a-bd16-2895633ee92c",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "no-evidence"
+      }
     },
     {
       "n": 292,
@@ -77945,6 +78562,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCSgAEkLCBiJ4Nn7ZXLo5mLA",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 13,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -78590,7 +79219,12 @@
           ["folk", 11]
         ]
       },
-      "ytmFetched": "77012f22-ad7b-4e2e-824a-cd98039a07d1"
+      "ytmFetched": "77012f22-ad7b-4e2e-824a-cd98039a07d1",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "ambiguous",
+        "candidates": 2
+      }
     },
     {
       "n": 299,
@@ -78898,6 +79532,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "one-video"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCUm6VbOkkHFr5iSB47Switg",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 16,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -81150,7 +81796,12 @@
           ["hip-hop", 100]
         ]
       },
-      "ytmFetched": "0c6f2857-7905-42a7-acdc-9c8aba961deb"
+      "ytmFetched": "0c6f2857-7905-42a7-acdc-9c8aba961deb",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "ambiguous",
+        "candidates": 3
+      }
     },
     {
       "n": 315,
@@ -81450,6 +82101,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCNm8VBy8hNXtyaRBIU-lMLQ",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 8,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -83155,6 +83818,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCEcwi8aAxDJqriqOunWI8-w",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 6,
+        "evidence": "both"
       }
     },
     {
@@ -84311,6 +84986,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCBbLVnLVAONiZu8bhL1sSYA",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 15,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -84618,6 +85305,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCMMnqZaAr5PPhwTlJ7VWSzA",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 18,
+        "evidence": "both"
       }
     },
     {
@@ -85256,7 +85955,19 @@
         ],
         "tags": []
       },
-      "ytmFetched": "3981463c-0546-4bf3-b07a-389e3232b177"
+      "ytmFetched": "3981463c-0546-4bf3-b07a-389e3232b177",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCKy8HEtWqVzMBFXs-W8CEEQ",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 21,
+        "evidence": "musicbrainz"
+      }
     },
     {
       "n": 339,
@@ -85546,7 +86257,19 @@
         ],
         "tags": []
       },
-      "ytmFetched": "084acb0e-0eb8-4a01-be14-f74a94997e27"
+      "ytmFetched": "084acb0e-0eb8-4a01-be14-f74a94997e27",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UC2D3AwjmyxMARfqf-fTzSyQ",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 19,
+        "evidence": "musicbrainz"
+      }
     },
     {
       "n": 340,
@@ -85894,6 +86617,18 @@
       "ytPlaylistPass": {
         "examined": "2026-12-21",
         "result": "no-topic"
+      },
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UCy5n3VFr_dFCymU2bcuJlhw",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 20,
+        "evidence": "musicbrainz"
       }
     },
     {
@@ -86251,7 +86986,19 @@
           ["indie", 29]
         ]
       },
-      "ytmFetched": "d0d25805-3446-49eb-bf6b-b4fa821c3a7f"
+      "ytmFetched": "d0d25805-3446-49eb-bf6b-b4fa821c3a7f",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UClCPJwkAaw3Nj_pHSGYabqA",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 28,
+        "evidence": "musicbrainz"
+      }
     },
     {
       "n": 345,
@@ -86905,7 +87652,19 @@
           ["stoner rock", 16]
         ]
       },
-      "ytmFetched": "01dab8e8-0fbe-47ee-ba32-1608514c5abe"
+      "ytmFetched": "01dab8e8-0fbe-47ee-ba32-1608514c5abe",
+      "ytTopicSearch": {
+        "searched": "2026-12-22",
+        "result": "accepted"
+      },
+      "ytTopic": {
+        "id": "UC1D3pat6yzOZ4y3JSVq0nCw",
+        "source": "search",
+        "found": "2026-12-22",
+        "verified": "2026-12-22",
+        "hits": 9,
+        "evidence": "musicbrainz"
+      }
     },
     {
       "n": 349,
