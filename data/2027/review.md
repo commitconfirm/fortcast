@@ -8,7 +8,7 @@ similarity.json: reverse-index cutoff 0.1 (lowest that fits the size budget), 18
 ## Lineup source
 Source this run: the vendor API. 413 performers included.
 Excluded by status (0): none.
-Excluded by tag, not matched against music services (37):
+Excluded by tag, not matched against music services (38):
 - Adelaide Faith (Storyfort, 🫶 Treefort For Good, Forts)
 - Allie Rowbottom (Storyfort, 🫶 Treefort For Good, Forts)
 - Amanda Giacomini (Yogafort, Forts)
@@ -35,6 +35,7 @@ Excluded by tag, not matched against music services (37):
 - JJQ and Q Brothers (🫶 Treefort For Good, Forts, All Ages, Kidfort)
 - Kim Farbota (Hackfort, Forts)
 - Legendary Papi Juicy & Virgo 007 (Dragfort, Forts)
+- Marcy Midnight (Yogafort)
 - Marisa Radha Weppner (Yogafort, Forts)
 - Masood Ali Khan (Yogafort, Forts)
 - Matt Baker (🫶 Treefort For Good, Forts, All Ages, Kidfort)
